@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f3f5fb" />
   <title>Kinematik-Labor · Bewegung verstehen</title>
-  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFzLWdyYWRpZW50IiB4MT0iOCIgeTE9IjgiIHgyPSI1NiIgeTI9IjU2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM2ZjgzZDYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzU2YjhiMiIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2FzLWdyYWRpZW50KSIgLz4KICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjE1IiByPSIxMCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC4xMyIgLz4KICA8dGV4dCB4PSIzMSIgeT0iNDIiIGZpbGw9IiNmZmZmZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iLTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFTPC90ZXh0Pgo8L3N2Zz4K" type="image/svg+xml" />
-  <style data-bundled-from="kinematik-labor.css">
+  <link rel="icon" href="https://alecstrassen.github.io/favicon.svg" type="image/svg+xml" />
+  <style>
     :root {
       --bg: #f3f5fb;
       --card: rgba(252, 253, 255, 0.9);
@@ -1621,7 +1621,8 @@
         transition-duration: 0.01ms !important;
       }
     }
-  </style>
+
+</style>
 </head>
 <body>
   <main class="app-shell">
@@ -1631,7 +1632,7 @@
         <h1>Kinematik-Labor</h1>
         <p class="subtitle">Bewegungen beobachten, Diagramme lesen und das Gelernte direkt im Quiz prüfen.</p>
       </div>
-      <a class="back-link" id="backLink" href="../">← Zurück zur Physik-Seite</a>
+      <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/">← Zurück zur Physik-Seite</a>
     </header>
 
     <nav class="level-picker" id="levelPicker" role="radiogroup" aria-label="Lernlevel auswählen">
@@ -1788,7 +1789,7 @@
     <p class="sr-only" id="simulationStatus" aria-live="polite"></p>
   </main>
 
-  <script data-bundled-from="kinematik-labor.js">
+  <script>
     (function () {
       "use strict";
 
@@ -2134,8 +2135,8 @@
 
       function setupBackLink() {
         var targets = {
-          gymnasium: { href: "../gymi/simulationen/", label: "← Zurück zu Gymnasium-Simulationen" },
-          fms: { href: "../fms/simulationen/", label: "← Zurück zu FMS-Simulationen" }
+          gymnasium: { href: "https://alecstrassen.github.io/physik/gymi/simulationen/", label: "← Zurück zu Gymnasium-Simulationen" },
+          fms: { href: "https://alecstrassen.github.io/physik/fms/simulationen/", label: "← Zurück zu FMS-Simulationen" }
         };
         var params = new URLSearchParams(window.location.search);
         var localAudience = document.body.getAttribute("data-audience");
@@ -4871,6 +4872,7 @@
       });
       renderMode();
     }());
+
 </script>
 </body>
 </html>
