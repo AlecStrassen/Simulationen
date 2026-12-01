@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5fb">
+  <title>2D-Bewegungslabor · Bewegungen überlagern</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235574b8'/%3E%3Cpath d='M16 16v32h32M16 48l29-29' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5fb; --card: rgba(252,253,255,.94); --text: #354158;
+      --muted: #68768d; --line: #dce3ef; --blue: #7f9fe3; --x: #5574b8;
+      --green: #81c9a1; --y: #39845b; --orange: #e9a078; --boat: #a65f36;
+      --water: #347e90; --dark: #39485f; --shadow: 0 20px 48px rgba(72,86,112,.08);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--text); font-family: Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background: radial-gradient(circle at 8% 10%,rgba(163,184,230,.25),transparent 34%),radial-gradient(circle at 95% 5%,rgba(169,215,222,.24),transparent 30%),linear-gradient(180deg,#fafbff,var(--bg)); }
+    button,input,select { font: inherit; }
+    button,a,input,summary { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    :focus-visible { outline: 3px solid #7f9fe3; outline-offset: 3px; }
+    button { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 9px 13px; font-weight: 750; transition: background .15s,border-color .15s; }
+    button:hover:not(:disabled) { background: #edf2fc; border-color: #adbee2; }
+    button[aria-pressed="true"] { background: #e9effb; border-color: #9bb2e2; color: var(--x); }
+    .app-shell { width: min(1680px,calc(100% - 28px)); margin: auto; padding: 20px 0 24px; }
+    .app-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .eyebrow,.kicker { display: block; color: var(--x); font-size: .7rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 4px 0 6px; font-size: clamp(1.8rem,3vw,2.5rem); letter-spacing: -.05em; line-height: 1.1; }
+    h2,h3,p { margin: 0; }
+    h2 { font-size: 1.02rem; letter-spacing: -.02em; }
+    .subtitle { color: var(--muted); font-size: .92rem; }
+    .back-link { flex: 0 0 auto; padding: 12px 16px; border: 1px solid var(--line); border-radius: 999px; background: #ffffffb8; text-decoration: none; color: var(--x); font-size: .84rem; font-weight: 750; }
+    .level-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 7px; background: #fcfdffb8; border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 13px 34px #4856700b; }
+    .level-button { display: flex; align-items: center; gap: 12px; border-color: transparent; border-radius: 16px; background: transparent; text-align: left; padding: 10px 14px; }
+    .level-button[aria-pressed="true"] { background: #fff; color: var(--text); border-color: #b9c9e8; box-shadow: 0 6px 18px #4856700b; }
+    .level-number { flex-shrink: 0; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: var(--x); background: #edf2fc; }
+    .level-button[aria-pressed="true"] .level-number { background: linear-gradient(145deg,#8eabe9,#6f91d9); color: #fff; }
+    .level-copy strong,.level-copy small { display: block; }
+    .level-copy strong { font-size: .94rem; }
+    .level-copy small { font-weight: 450; color: var(--muted); font-size: .77rem; margin-top: 3px; }
+    .intro { padding: 14px 5px 16px; color: var(--muted); font-size: .88rem; line-height: 1.55; max-width: 1100px; }
+    .workspace { display: grid; grid-template-columns: 246px minmax(0,1fr); gap: 14px; align-items: start; }
+    .panel { min-width: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .panel-heading { padding: 17px 18px 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #e5eaf3; }
+    .panel-heading h2 { margin-top: 4px; }
+    .controls { grid-row: span 2; }
+    .controls-body { padding: 17px; }
+    .control { display: block; margin: 0 0 17px; }
+    .control-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: .82rem; font-weight: 700; }
+    .control-label output { font-variant-numeric: tabular-nums; color: var(--x); white-space: nowrap; font-size: .9rem; }
+    .control small,.small-note { display: block; font-size: .74rem; color: var(--muted); line-height: 1.5; }
+    input[type="range"] { display: block; width: 100%; height: 34px; margin: 4px 0; accent-color: var(--x); cursor: pointer; touch-action: pan-y; }
+    input[type="range"]::-webkit-slider-thumb { min-width: 22px; min-height: 22px; }
+    .direction { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 7px 0 17px; }
+    .direction button { font-size: .78rem; padding-inline: 7px; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    legend { font-size: .82rem; font-weight: 750; margin-bottom: 7px; padding: 0; }
+    .divider { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+    .check { display: flex; align-items: center; gap: 10px; min-height: 42px; font-size: .81rem; cursor: pointer; }
+    .check input { width: 19px; height: 19px; margin: 0; accent-color: var(--x); }
+    .fixed-physics { padding: 9px 11px; border-radius: 10px; background: #f0f4fa; color: var(--muted); font-size: .76rem; line-height: 1.6; margin-bottom: 13px; }
+    .simulation { min-width: 0; }
+    .status { font-size: .73rem; padding: 6px 10px; background: #edf2fc; color: var(--x); border-radius: 999px; white-space: nowrap; }
+    .stage-wrap { padding: 12px 12px 0; }
+    .stage-canvas { display: block; width: 100%; height: 362px; border-radius: 16px; background: #f5f8fc; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .scene-box { min-width: 0; border: 1px solid #e0e7f0; border-radius: 16px; overflow: hidden; background: #f7f9fc; }
+    .scene-label { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; justify-content: space-between; gap: 4px 10px; min-height: 58px; padding: 12px 13px 0; }
+    .scene-label h3 { font-size: .84rem; }
+    .scene-label span { font-size: .73rem; color: var(--muted); }
+    .scene-box .stage-canvas { height: 324px; border-radius: 0; background: transparent; }
+    .scale-note { padding: 10px 4px 0; color: var(--muted); font-size: .72rem; line-height: 1.5; }
+    .view-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 10px; }
+    .view-tools .scale-note { flex: 1 1 200px; padding: 0 4px; }
+    .view-tools button { font-size: .76rem; flex: 0 0 auto; }
+    .vector-note { margin: 0; padding: 0 17px 12px; color: var(--muted); font-size: .72rem; line-height: 1.5; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 17px; padding: 12px 17px; color: var(--muted); font-size: .74rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: currentColor; }
+    .x { color: var(--x); } .y { color: var(--y); } .boat-color { color: var(--boat); } .water-color { color: var(--water); }
+    .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 12px 16px; border-top: 1px solid #e5eaf3; background: #f9fbfe; }
+    .transport button { font-size: .81rem; padding-inline: 11px; }
+    .transport .primary { background: var(--x); border-color: var(--x); color: #fff; }
+    .transport .primary:hover { background: #4665a6; }
+    .clock { display: flex; align-items: baseline; gap: 7px; margin-left: auto; color: var(--muted); font-size: .82rem; white-space: nowrap; }
+    .clock output { font-size: 1.38rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .timeline { padding: 0 17px 12px; background: #f9fbfe; display: flex; gap: 12px; align-items: center; }
+    .timeline label { font-size: .73rem; color: var(--muted); }
+    .timeline input { min-width: 60px; flex: 1; margin: 0; }
+    .timeline output { white-space: nowrap; color: var(--muted); font-size: .74rem; font-variant-numeric: tabular-nums; }
+    .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-top: 1px solid #e5eaf3; }
+    .metric { padding: 12px 14px; min-width: 0; border-right: 1px solid #e5eaf3; }
+    .metric:last-child { border-right: 0; }
+    .metric span { display: block; font-size: .73rem; font-weight: 650; margin-bottom: 3px; }
+    .metric output { font-size: .99rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .additional-values { padding: 9px 16px; display: flex; flex-wrap: wrap; gap: 5px 17px; font-size: .76rem; background: #f7f9fc; border-top: 1px solid #e5eaf3; font-variant-numeric: tabular-nums; }
+    .analysis { grid-column: 2; }
+    .analysis .panel-heading { align-items: start; }
+    .analysis-caption { padding: 11px 16px 0; font-size: .75rem; line-height: 1.5; color: var(--muted); }
+    .plots-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; padding: 13px; }
+    .plot-card { min-width: 0; border: 1px solid #e0e7f0; border-radius: 15px; background: #fff; overflow: hidden; }
+    .plot-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 13px 0; }
+    .plot-heading h3 { font-size: .83rem; }
+    .plot-heading span { font-size: .69rem; color: var(--muted); text-align: right; }
+    .plot-area { position: relative; }
+    .plot-canvas { display: block; width: 100%; height: 210px; touch-action: pan-y; cursor: crosshair; }
+    .plot-tooltip { pointer-events: none; position: absolute; z-index: 1; right: 8px; top: 6px; max-width: calc(100% - 18px); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: #fffffff5; box-shadow: 0 4px 12px #35415812; font-size: .72rem; line-height: 1.5; color: var(--text); white-space: pre-line; font-variant-numeric: tabular-nums; }
+    .plot-value { display: block; min-height: 33px; margin: 0 13px; padding: 0 0 9px; font-size: .73rem; font-variant-numeric: tabular-nums; }
+    .analysis-tabs { display: flex; gap: 7px; padding: 0 13px; }
+    .analysis-tabs button { flex: 1; min-width: 0; font-size: .79rem; padding: 8px; }
+    .plot-help { margin: 0; padding: 0 16px 14px; color: var(--muted); font-size: .72rem; line-height: 1.5; }
+    .insight { margin-top: 14px; background: #fcfdffb8; border: 1px solid var(--line); border-radius: 17px; }
+    .insight summary { min-height: 48px; cursor: pointer; padding: 14px 18px; font-size: .86rem; font-weight: 750; }
+    .insight-content { padding: 0 18px 17px; font-size: .86rem; line-height: 1.7; max-width: 1080px; }
+    .formula { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 30px; margin-top: 13px; }
+    .formula math { font-size: 1.1rem; padding: 5px 0; }
+    .vector-equation { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    sub { font-size: .75em; line-height: 0; }
+    .footer-note { margin: 12px 4px 0; color: var(--muted); font-size: .72rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (min-width: 1480px) {
+      .workspace { grid-template-columns: 236px minmax(0,1.15fr) minmax(0,1fr); }
+      .controls { grid-row: auto; }
+      .analysis { grid-column: 3; }
+      .stage-canvas { height: 427px; }
+      .scene-box .stage-canvas { height: 389px; }
+      .plot-canvas { height: 221px; }
+      .plot-heading { flex-wrap: wrap; gap: 3px; }
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 220px minmax(0,1fr); gap: 11px; }
+      .controls { grid-row: auto; }
+      .analysis { grid-column: 1 / -1; }
+      .controls-body { padding: 14px; }
+      .stage-canvas { height: 380px; }
+      .scene-box .stage-canvas { height: 342px; }
+      .transport { padding-inline: 12px; }
+      .clock { flex-basis: 100%; justify-content: flex-end; }
+      .metric { padding-inline: 8px; }
+      .metric output { font-size: .87rem; }
+    }
+    @media (max-width: 700px) {
+      .app-shell { width: calc(100% - 20px); padding-top: 15px; }
+      .app-header { align-items: flex-start; }
+      .back-link { padding: 10px; font-size: .72rem; max-width: 112px; text-align: center; }
+      .subtitle { font-size: .79rem; }
+      .level-button { padding: 8px; gap: 8px; }
+      .level-number { width: 29px; height: 32px; border-radius: 9px; }
+      .level-copy strong { font-size: .8rem; }
+      .level-copy small { font-size: .68rem; }
+      .workspace { display: flex; flex-direction: column; }
+      .workspace > * { width: 100%; }
+      .controls { order: 2; }
+      .simulation { order: 1; }
+      .analysis { order: 3; }
+      .clock { flex-basis: auto; }
+      .stage-wrap { padding: 8px 8px 0; }
+      .comparison { gap: 6px; }
+      .scene-label { padding-inline: 9px; min-height: 51px; }
+      .scene-label h3 { font-size: .76rem; }
+      .stage-canvas { height: 310px; }
+      .scene-box .stage-canvas { height: 286px; }
+      .controls-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+      .controls-body > .divider { display: none; }
+      .controls-body > .small-note { grid-column: 1 / -1; padding-top: 8px; }
+      .plots-grid { gap: 8px; padding: 9px; }
+      .plot-heading { flex-wrap: wrap; padding-inline: 9px; }
+      .plot-canvas { height: 200px; }
+      .metric output { font-size: .79rem; }
+    }
+    @media (max-width: 470px) {
+      .plots-grid { grid-template-columns: 1fr; }
+      .plot-canvas { height: 215px; }
+      .transport button { font-size: .75rem; padding-inline: 9px; }
+      .clock { flex-basis: 100%; }
+      .controls-body { gap: 0 16px; }
+      .control-label { flex-wrap: wrap; gap: 2px; }
+      .comparison .stage-canvas { height: 255px; }
+      .metric { padding-inline: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+<main class="app-shell">
+  <header class="app-header">
+    <div><span class="eyebrow">Interaktive Simulation</span><h1>2D-Bewegungslabor</h1><p class="subtitle">Zwei Richtungen. Eine gemeinsame Bewegung.</p></div>
+    <a class="back-link" id="backLink" href="https://alecstrassen.github.io/astrassen/physik/">← Zurück zur Physik-Seite</a>
+  </header>
+  <nav class="level-picker" aria-label="Lernlevel auswählen">
+    <button class="level-button" type="button" data-level="river" aria-pressed="true"><span class="level-number">1</span><span class="level-copy"><strong>Über den Fluss</strong><small>Boot und Strömung · Draufsicht</small></span></button>
+    <button class="level-button" type="button" data-level="fall" aria-pressed="false"><span class="level-number">2</span><span class="level-copy"><strong>Horizontaler Wurf</strong><small>Zwei Bälle · Seitenansicht</small></span></button>
+  </nav>
+  <p class="intro" id="levelIntro">Steuere das Boot über den Fluss. Verändere Strömung, Bootsgeschwindigkeit und Steuerwinkel und beobachte die Bahn und die Zeitdiagramme.</p>
+  <div class="workspace">
+    <aside class="panel controls" aria-labelledby="controlsTitle">
+      <div class="panel-heading"><div><span class="kicker">Einstellungen</span><h2 id="controlsTitle">Bewegung festlegen</h2></div></div>
+      <div class="controls-body">
+        <div id="riverControls">
+          <label class="control" for="flow"><span class="control-label">Strömung <output id="flowValue" for="flow"></output></span><input type="range" id="flow" min="0" max="4" step="0.1" value="1.2"></label>
+          <fieldset><legend>Strömungsrichtung</legend><div class="direction"><button type="button" data-direction="-1" aria-pressed="false">← nach links</button><button type="button" data-direction="1" aria-pressed="true">nach rechts →</button></div></fieldset>
+          <label class="control" for="boatSpeed"><span class="control-label">Boot im Wasser <output id="boatSpeedValue" for="boatSpeed"></output></span><input type="range" id="boatSpeed" min="0.5" max="6" step="0.1" value="2"></label>
+          <label class="control" for="angle"><span class="control-label">Steuerwinkel θ <output id="angleValue" for="angle"></output></span><input type="range" id="angle" min="-80" max="80" step="1" value="0"><small>0°: quer zum Ufer<br>−: nach links · +: nach rechts</small></label>
+          <div class="fixed-physics">Flussbreite: 20 m<br>Geschwindigkeiten bleiben konstant.</div>
+        </div>
+        <div id="fallControls" hidden>
+          <label class="control" for="launchSpeed"><span class="control-label"><span>Anfangstempo v<sub>0x</sub></span><output id="launchSpeedValue" for="launchSpeed"></output></span><input type="range" id="launchSpeed" min="0" max="15" step="0.5" value="8"><small>Nur der rechte Ball erhält einen horizontalen Anstoss.</small></label>
+          <label class="control" for="height"><span class="control-label"><span>Starthöhe y<sub>0</sub></span><output id="heightValue" for="height"></output></span><input type="range" id="height" min="2" max="30" step="0.5" value="15"><small>Gleiche Höhe für beide Bälle.</small></label>
+          <div class="fixed-physics">v₀ᵧ = 0 m/s · g = 9,81 m/s²<br>Ohne Luftwiderstand</div>
+        </div>
+        <hr class="divider">
+        <fieldset class="visibility"><legend>In der Animation anzeigen</legend>
+          <label class="check"><input type="checkbox" id="showVectors" checked><span id="vectorLabel">Geschwindigkeitsvektoren</span></label>
+          <label class="check"><input type="checkbox" id="showComponents" checked>Komponenten vₓ und vᵧ</label>
+          <label class="check"><input type="checkbox" id="showPath" checked>Bahnkurve</label>
+          <label class="check"><input type="checkbox" id="showGuides" checked>Hilfslinien</label>
+          <label class="check" id="gravityControl" hidden><input type="checkbox" id="showGravity" checked>Beschleunigung a = g</label>
+          <label class="check" id="dotsControl" hidden><input type="checkbox" id="showDots">Positionen alle 0,2 s</label>
+        </fieldset>
+        <p class="small-note">Änderungen an den Bewegungswerten setzen die Zeit zurück.</p>
+      </div>
+    </aside>
+
+    <section class="panel simulation" aria-labelledby="sceneTitle">
+      <div class="panel-heading"><div><span class="kicker" id="sceneKicker">Level 1 · Draufsicht</span><h2 id="sceneTitle">Die Bahn im Raum</h2></div><span class="status" id="status" role="status">Bereit</span></div>
+      <div class="stage-wrap">
+        <canvas id="riverCanvas" class="stage-canvas" role="img" aria-label="Draufsicht auf den Fluss mit Boot, Bahn und Geschwindigkeitsvektoren"></canvas>
+        <div class="comparison" id="comparison" hidden>
+          <article class="scene-box"><div class="scene-label"><h3>Freier Fall</h3><span>v₀ₓ = 0</span></div><canvas id="dropCanvas" class="stage-canvas" role="img" aria-label="Seitenansicht: Ball fällt senkrecht nach unten"></canvas></article>
+          <article class="scene-box"><div class="scene-label"><h3>Horizontaler Wurf</h3><span id="throwSpeedLabel">v₀ₓ = 8 m/s</span></div><canvas id="throwCanvas" class="stage-canvas" role="img" aria-label="Seitenansicht: Ball fliegt mit horizontaler Anfangsgeschwindigkeit"></canvas></article>
+        </div>
+        <div class="view-tools" id="fallViewTools" hidden><p class="scale-note" id="scaleNote">Gleiche Massstäbe für beide Bälle. Die Ansicht bleibt beim Verändern der Werte bestehen und wird nur bei Platzbedarf erweitert. x und y sind separat skaliert.</p><button type="button" id="fitViewButton">Ansicht einpassen</button></div>
+      </div>
+      <div class="legend" aria-label="Farblegende">
+        <span class="x"><i class="swatch"></i>x-Richtung</span><span class="y"><i class="swatch"></i>y-Richtung</span>
+        <span class="boat-color" data-river-legend><i class="swatch"></i>Boot/Wasser</span><span class="water-color" data-river-legend><i class="swatch"></i>Wasser/Ufer</span>
+        <span><i class="swatch" style="color:var(--dark)"></i><span id="resultLegend">Boot/Ufer</span></span>
+      </div>
+      <p class="vector-note" id="riverVectorNote" data-river-legend>Pfeilkette: Boot/Wasser + Wasser/Ufer. Der dunkle Pfeil zeigt die Summe. Deckungsgleiche Pfeile sind mehrfarbig.</p>
+      <div class="transport" aria-label="Zeitsteuerung">
+        <button type="button" id="startButton" class="primary">▶ Start</button><button type="button" id="pauseButton" disabled>Ⅱ Pause</button><button type="button" id="resetButton">↺ Zurücksetzen</button><button type="button" id="slowButton" aria-pressed="false">Zeitlupe · ¼×</button>
+        <div class="clock">t = <output id="timeOutput" for="timeSlider">0,00 s</output></div>
+      </div>
+      <div class="timeline"><label for="timeSlider">Zeitpunkt</label><input type="range" id="timeSlider" min="0" max="10" step="0.001" value="0" aria-label="Simulationszeit einstellen"><output id="endTime" for="timeSlider">10,00 s</output></div>
+      <div class="metrics" aria-label="Momentane Werte">
+        <div class="metric x"><span id="xLabel">x</span><output id="xOutput"></output></div><div class="metric y"><span id="yLabel">y</span><output id="yOutput"></output></div><div class="metric x"><span id="vxLabel">vₓ</span><output id="vxOutput"></output></div><div class="metric y"><span id="vyLabel">vᵧ</span><output id="vyOutput"></output></div>
+      </div>
+      <div class="additional-values" id="additionalValues" hidden><span class="x">Freier Fall: x = 0 m · vₓ = 0 m/s</span><span class="x">beide: aₓ = 0 m/s²</span><span class="y">beide: aᵧ = −9,81 m/s²</span></div>
+    </section>
+
+    <section class="panel analysis" aria-labelledby="analysisTitle">
+      <div class="panel-heading"><div><span class="kicker">Analyse</span><h2 id="analysisTitle">Die Bewegung über der Zeit</h2></div><span class="status">gleiche Zeit t</span></div>
+      <p class="analysis-caption" id="analysisCaption">x: entlang des Flusses · y: quer zum Fluss</p>
+      <div class="plots-grid" id="positionPlots"></div>
+      <div class="analysis-tabs" role="tablist" aria-label="Weitere Zeitdiagramme">
+        <button id="velocityTab" type="button" role="tab" aria-selected="true" aria-controls="detailPlots" tabindex="0" data-detail="velocity">Geschwindigkeit</button>
+        <button id="accelerationTab" type="button" role="tab" aria-selected="false" aria-controls="detailPlots" tabindex="-1" data-detail="acceleration" hidden>Beschleunigung</button>
+      </div>
+      <div class="plots-grid" id="detailPlots" role="tabpanel" aria-labelledby="velocityTab"></div>
+      <p class="plot-help">Kurven wachsen mit der Zeit. Überfahren oder berühren: Werte ablesen. Auf eine Kurve tippen: an diesem Zeitpunkt pausieren. Der Zeitregler bewegt alle Ansichten gemeinsam.</p>
+    </section>
+  </div>
+  <details class="insight" id="insight"><summary>Erkenntnis einblenden</summary><div class="insight-content" id="insightContent"></div></details>
+  <p class="footer-note" id="modelNote">Ideales Modell · gleichmässige Strömung · Entfernungen in Metern · Pfeillängen separat skaliert</p>
+  <noscript><p>Bitte aktiviere JavaScript, um die Simulation zu verwenden.</p></noscript>
+</main>
+<script>
+(() => {
+  'use strict';
+
+  // PHYSIK: reine Funktionen, SI-Einheiten; unabhängig von Oberfläche und Uhr.
+  const Physics = Object.freeze({
+    g: 9.81,
+    riverWidth: 20,
+    river(parameters) {
+      const theta = parameters.angle * Math.PI / 180;
+      const boatX = parameters.boatSpeed * Math.sin(theta);
+      const boatY = parameters.boatSpeed * Math.cos(theta);
+      const flowX = parameters.flow * parameters.direction;
+      return Object.freeze({ level: 'river', duration: this.riverWidth / boatY,
+        vx: boatX + flowX, vy: boatY, boatX, boatY, flowX, theta, width: this.riverWidth });
+    },
+    fall(parameters) {
+      return Object.freeze({ level: 'fall', duration: Math.sqrt(2 * parameters.height / this.g),
+        vx: parameters.launchSpeed, height: parameters.height, g: this.g });
+    },
+    at(run, time, object = 'throw') {
+      const t = Math.min(run.duration, Math.max(0, time));
+      if (run.level === 'river') return { t, x: run.vx * t, y: Math.min(run.width, run.vy * t),
+        vx: run.vx, vy: run.vy, ax: 0, ay: 0 };
+      const vx = object === 'drop' ? 0 : run.vx;
+      // Der Endzustand ist der Moment unmittelbar vor dem Bodenkontakt.
+      return { t, x: vx * t, y: t >= run.duration ? 0 : Math.max(0, run.height - .5 * run.g * t * t),
+        vx, vy: -run.g * t, ax: 0, ay: -run.g };
+    }
+  });
+
+  // SIMULATIONSZUSTAND: genau eine Uhr für Bewegung, Messwerte und Diagramme.
+  const state = {
+    level: 'river', time: 0, playing: false, slow: false, lastFrame: null, detail: 'velocity',
+    parameters: { flow: 1.2, direction: 1, boatSpeed: 2, angle: 0, launchSpeed: 8, height: 15 },
+    view: { vectors: true, components: true, path: true, guides: true, gravity: true, dots: false },
+    run: null, data: null, sceneBounds: null, dirty: true, hover: null, drag: null,
+    fallBounds: { xmax: 30, ymax: 20 }
+  };
+  const C = { x: '#5574b8', y: '#39845b', water: '#347e90', boat: '#a65f36',
+    dark: '#39485f', muted: '#68768d', line: '#e4e9f2', zero: '#9aa9bf' };
+  const $ = id => document.getElementById(id);
+  const fmt = (value, digits = 2) => (Math.abs(value) < .5 * 10 ** -digits ? 0 : value).toLocaleString('de-CH', {
+    minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false
+  }).replace('.', ',');
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const clean = (value, min, max, fallback) => Number.isFinite(Number(value)) ? clamp(Number(value), min, max) : fallback;
+  const plots = [];
+  const surfaces = new Map();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // DIAGRAMMDATEN: feste Abtastpunkte und Grenzen pro Versuch. Nur der bereits
+  // erreichte Teil wird gezeichnet; der aktuelle Zeitpunkt wird exakt ergänzt.
+  function niceStep(span, target = 4) {
+    const rough = Math.max(span, 1e-9) / target;
+    const magnitude = 10 ** Math.floor(Math.log10(rough));
+    const fraction = rough / magnitude;
+    return (fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 2.5 ? 2.5 : fraction <= 5 ? 5 : 10) * magnitude;
+  }
+  function axisRange(values) {
+    let min = Math.min(0, ...values), max = Math.max(0, ...values);
+    if (max - min < .1) { min -= 1; max += 1; }
+    const pad = (max - min) * .1;
+    const step = niceStep(max - min + 2 * pad);
+    return { min: Math.floor((min - pad) / step) * step, max: Math.ceil((max + pad) / step) * step, step };
+  }
+  function makeData(run) {
+    const samples = Array.from({ length: 401 }, (_, i) => Physics.at(run, run.duration * i / 400));
+    const axes = {};
+    for (const key of ['x','y','vx','vy','ax','ay']) axes[key] = axisRange(samples.map(sample => sample[key]));
+    const tStep = niceStep(run.duration, 4);
+    if (run.level === 'fall') {
+      // Die zulässigen Eingabebereiche bestimmen gemeinsame Vergleichsachsen.
+      // So werden unterschiedliche Würfe auch im Diagramm nicht gleich gross.
+      Object.assign(axes, {
+        x: { min: 0, max: 40, step: 10 }, y: { min: 0, max: 35, step: 5 },
+        vx: { min: 0, max: 16, step: 4 }, vy: { min: -25, max: 0, step: 5 },
+        ax: { min: -1, max: 1, step: .5 }, ay: { min: -12, max: 0, step: 3 }
+      });
+      return { samples, axes, timeMax: 2.5, tStep: .5 };
+    }
+    return { samples, axes, timeMax: Math.ceil(run.duration / tStep) * tStep, tStep };
+  }
+  function makeSceneBounds(run, fallBounds = { xmax: 30, ymax: 20 }) {
+    if (run.level === 'river') {
+      const endX = run.vx * run.duration;
+      return { xmin: Math.min(0, endX) - 5, xmax: Math.max(0, endX) + 5, ymin: -5, ymax: run.width + 5 };
+    }
+    return { xmin: 0, xmax: fallBounds.xmax, ymin: 0, ymax: fallBounds.ymax };
+  }
+  function fittedExtent(value, minimum) {
+    const wanted = Math.max(minimum, value * 1.18);
+    const step = niceStep(wanted, 4);
+    return Math.ceil(wanted / step) * step;
+  }
+  function updateFallBounds(fit = false) {
+    const run = state.run;
+    if (run.level !== 'fall') return;
+    for (const [key, value, minimum] of [['xmax', run.vx * run.duration, 5], ['ymax', run.height, 4]]) {
+      if (fit || value > state.fallBounds[key] * .94) state.fallBounds[key] = fittedExtent(value, minimum);
+    }
+  }
+
+  function configureRun() {
+    state.run = Physics[state.level](state.parameters);
+    updateFallBounds();
+    state.data = makeData(state.run);
+    state.sceneBounds = makeSceneBounds(state.run, state.fallBounds);
+    state.time = 0; state.playing = false; state.lastFrame = null; state.hover = null; state.drag = null;
+    $('timeSlider').max = String(state.run.duration);
+    $('timeSlider').value = '0';
+    $('endTime').textContent = fmt(state.run.duration) + ' s';
+    updateParameterLabels(); updateTransport(); invalidate();
+  }
+  function invalidate() { state.dirty = true; }
+  function updateParameterLabels() {
+    for (const [key, digits, unit] of [['flow',1,'m/s'],['boatSpeed',1,'m/s'],['angle',0,'°'],['launchSpeed',1,'m/s'],['height',1,'m']]) {
+      $(key + 'Value').textContent = fmt(state.parameters[key], digits) + (unit === '°' ? '' : ' ') + unit;
+      $(key).setAttribute('aria-valuetext', $(key + 'Value').textContent);
+    }
+    $('throwSpeedLabel').textContent = 'v₀ₓ = ' + fmt(state.parameters.launchSpeed,1) + ' m/s';
+  }
+  function updateTransport() {
+    const ended = state.time >= state.run.duration;
+    $('startButton').disabled = state.playing;
+    $('startButton').textContent = ended ? '↻ Erneut starten' : state.time > 0 ? '▶ Weiter' : '▶ Start';
+    $('pauseButton').disabled = !state.playing;
+    $('slowButton').setAttribute('aria-pressed', String(state.slow));
+    $('status').textContent = ended ? (state.level === 'river' ? 'Ufer erreicht' : 'Beide am Boden') : state.playing ? (state.slow ? 'Zeitlupe · ¼×' : 'Läuft') : state.time > 0 ? 'Pausiert' : 'Bereit';
+  }
+  function seek(time) {
+    state.time = clean(time, 0, state.run.duration, state.time);
+    state.playing = false; state.lastFrame = null; state.hover = null;
+    updateTransport(); invalidate();
+  }
+  function selectLevel(level) {
+    if (level === state.level) return;
+    state.level = level; state.detail = 'velocity';
+    const river = level === 'river';
+    document.querySelectorAll('[data-level]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.level === level)));
+    $('riverControls').hidden = !river; $('fallControls').hidden = river;
+    $('riverCanvas').hidden = !river; $('comparison').hidden = river;
+    for (const id of ['gravityControl','dotsControl','additionalValues','accelerationTab','fallViewTools']) $(id).hidden = river;
+    document.querySelectorAll('[data-river-legend]').forEach(element => element.hidden = !river);
+    $('sceneKicker').textContent = river ? 'Level 1 · Draufsicht' : 'Level 2 · Seitenansicht';
+    $('sceneTitle').textContent = river ? 'Die Bahn im Raum' : 'Zwei Bahnen, ein gemeinsamer Start';
+    $('levelIntro').textContent = river ? 'Steuere das Boot über den Fluss. Verändere Strömung, Bootsgeschwindigkeit und Steuerwinkel und beobachte die Bahn und die Zeitdiagramme.' : 'Lass zwei Bälle gleichzeitig aus derselben Höhe starten: links ohne Anstoss, rechts mit horizontalem Anstoss. Verändere Tempo und Höhe und vergleiche ihre Bahnen und Zeitdiagramme.';
+    $('analysisCaption').textContent = river ? 'x: entlang des Flusses · y: quer zum Fluss' : 'Durchgezogen: horizontaler Wurf · gestrichelt: freier Fall. Identische Kurven liegen aufeinander. Feste Diagrammachsen zum Vergleichen.';
+    $('resultLegend').textContent = river ? 'Boot/Ufer' : 'Geschwindigkeit v';
+    $('xLabel').textContent = river ? 'x' : 'x · Wurf'; $('vxLabel').textContent = river ? 'vₓ' : 'vₓ · Wurf';
+    $('yLabel').textContent = river ? 'y' : 'y · beide'; $('vyLabel').textContent = river ? 'vᵧ' : 'vᵧ · beide';
+    $('modelNote').textContent = river ? 'Ideales Modell · gleichmässige Strömung · Entfernungen in Metern · Pfeillängen separat skaliert' : 'Ideales Modell · ohne Luftwiderstand · Geschwindigkeitspfeile folgen der Achsenskalierung · Beschleunigungspfeil separat skaliert · Endwerte unmittelbar vor dem Aufprall';
+    $('insight').open = false;
+    updateInsight(); configureRun(); configurePlots();
+  }
+  function updateInsight() {
+    // Native MathML hält Indizes, Vektorpfeile, Brüche und Wurzeln zusammen.
+    const math = (body, color = '') => `<math xmlns="http://www.w3.org/1998/Math/MathML" class="${color}">${body}</math>`;
+    const sub = (symbol, index) => `<msub><mi>${symbol}</mi><mtext>${index}</mtext></msub>`;
+    const vector = index => `<msub><mover accent="true"><mi>v</mi><mo>→</mo></mover><mtext>${index}</mtext></msub>`;
+    const time = '<mo>(</mo><mi>t</mi><mo>)</mo>';
+    const riverFormula = '<div class="formula"><div class="vector-equation">'
+      + math(vector('Boot/Ufer') + '<mo>=</mo>')
+      + math(vector('Boot/Wasser') + '<mo>+</mo>' + vector('Wasser/Ufer')) + '</div></div><div class="formula">'
+      + math('<mi>x</mi>' + time + '<mo>=</mo>' + sub('v','x') + '<mi>t</mi>', 'x')
+      + math('<mi>y</mi>' + time + '<mo>=</mo>' + sub('v','y') + '<mi>t</mi>', 'y') + '</div>';
+    const fallFormula = '<div class="formula">'
+      + math(sub('x','Wurf') + time + '<mo>=</mo>' + sub('v','0x') + '<mi>t</mi>', 'x')
+      + math(sub('x','Fall') + time + '<mo>=</mo><mn>0</mn>', 'x')
+      + math('<mi>y</mi>' + time + '<mo>=</mo>' + sub('y','0') + '<mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>g</mi><msup><mi>t</mi><mn>2</mn></msup>', 'y')
+      + math(sub('v','y') + time + '<mo>=</mo><mo>−</mo><mi>g</mi><mi>t</mi>', 'y')
+      + math(sub('t','Boden') + '<mo>=</mo><msqrt><mfrac><mrow><mn>2</mn>' + sub('y','0') + '</mrow><mi>g</mi></mfrac></msqrt>') + '</div>';
+    $('insightContent').innerHTML = state.level === 'river'
+      ? '<p>Die Eigenbewegung des Boots und die Strömung überlagern sich. Die Geschwindigkeit gegenüber dem Ufer ist ihre Vektorsumme. Die Bewegungen entlang des Flusses und quer zum Fluss lassen sich getrennt beschreiben und laufen gleichzeitig ab.</p>' + riverFormula
+      : '<p>Horizontal bleibt die Geschwindigkeit konstant, denn <span class="x">a<sub>x</sub> = 0</span>. Vertikal werden beide Bälle gleich beschleunigt: <span class="y">a<sub>y</sub> = −g</span>. Der horizontale Anstoss verändert die Fallbewegung nicht: Beide Bälle sind zu jeder Zeit gleich hoch und treffen gleichzeitig auf den Boden. Beim horizontalen Wurf ergeben die beiden Teilbewegungen eine parabelförmige Bahn. Schon beim Start gilt v<sub>y</sub> = 0, während die Erdbeschleunigung nach unten wirkt.</p>' + fallFormula;
+  }
+
+  function setupNavigation() {
+    const params = new URLSearchParams(window.location.search);
+    const path = window.location.pathname;
+    const source = document.body.getAttribute('data-audience') || params.get('from')
+      || (/\/gymi\/simulationen\//.test(path + document.referrer) ? 'gymnasium'
+        : /\/fms\/simulationen\//.test(path + document.referrer) ? 'fms' : '');
+    const section = source === 'gymnasium' ? 'gymi' : source === 'fms' ? 'fms' : '';
+    // Beim direkten Öffnen einer Datei führt der Link ebenfalls zur Website.
+    const match = path.match(/^(.*\/physik\/)/);
+    const base = window.location.protocol !== 'file:' && match
+      ? new URL(match[1], window.location.href).href
+      : 'https://alecstrassen.github.io/astrassen/physik/';
+    $('backLink').href = base + (section ? section + '/simulationen/' : '');
+    $('backLink').textContent = section ? '← Zurück zu ' + (section === 'gymi' ? 'Gymnasium' : 'FMS') + '-Simulationen' : '← Zurück zur Physik-Seite';
+    if (params.get('level') === '2') selectLevel('fall');
+  }
+
+  // DARSTELLUNG: CSS-Pixel auf Canvas. Vergleichsmassstäbe bleiben bei neuen
+  // Versuchen erhalten; eine engere Ansicht wird nur ausdrücklich eingestellt.
+  function surface(canvas) {
+    let result = surfaces.get(canvas);
+    const width = Math.round(canvas.clientWidth), height = Math.round(canvas.clientHeight);
+    if (!width || !height) return null;
+    const dpr = window.devicePixelRatio || 1;
+    if (!result || result.width !== width || result.height !== height || result.dpr !== dpr) {
+      canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+      result = { ctx: canvas.getContext('2d'), width, height, dpr };
+      surfaces.set(canvas, result);
+    }
+    result.ctx.setTransform(dpr,0,0,dpr,0,0);
+    result.ctx.clearRect(0,0,width,height);
+    result.ctx.lineCap = 'round'; result.ctx.lineJoin = 'round';
+    return result;
+  }
+  function text(ctx, label, x, y, color = C.muted, size = 12, align = 'left', weight = 500) {
+    ctx.fillStyle = color; ctx.font = `${weight} ${size}px Inter,system-ui,sans-serif`;
+    ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(label,x,y);
+  }
+  function line(ctx, x1,y1,x2,y2,color,width = .85,dash = []) {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+    ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  function dot(ctx,x,y,r,fill,stroke = '',width = 2) {
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle = fill; ctx.fill();
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+  }
+  function label(ctx, value, x, y, color, align = 'left') {
+    ctx.font = '650 11px Inter,system-ui,sans-serif';
+    const w = ctx.measureText(value).width + 8;
+    const left = align === 'right' ? x-w+4 : x-4;
+    ctx.fillStyle = '#ffffffdf'; ctx.fillRect(left,y-8,w,16);
+    text(ctx,value,x,y,color,11,align,650);
+  }
+  function arrow(ctx,x,y,dx,dy,color,caption = '',dash = [],width = 2) {
+    const length = Math.hypot(dx,dy);
+    if (length < .5) return;
+    line(ctx,x,y,x+dx,y+dy,color,width,dash);
+    const a = Math.atan2(dy,dx), head = Math.min(6.5,Math.max(3.5,length*.22));
+    ctx.beginPath(); ctx.moveTo(x+dx,y+dy);
+    ctx.lineTo(x+dx-head*Math.cos(a-.45),y+dy-head*Math.sin(a-.45));
+    ctx.lineTo(x+dx-head*Math.cos(a+.45),y+dy-head*Math.sin(a+.45)); ctx.closePath(); ctx.fillStyle=color; ctx.fill();
+    if (caption) label(ctx,caption,x+dx+(dx < -2 ? -6 : 6),y+dy+(dy > 2 ? 9 : -8),color,dx < -2 ? 'right' : 'left');
+  }
+  function drawVectors(ctx, vectors) {
+    const visible = vectors.filter(v => Math.hypot(v.dx,v.dy) >= .5);
+    const paint = (v, halo) => {
+      const length = Math.hypot(v.dx,v.dy), ux = v.dx/length, uy = v.dy/length;
+      const head = Math.min(8.5,length*.65);
+      const half = Math.min(head*.36,head*.22+v.width*.18);
+      const tipX = v.x+v.dx, tipY = v.y+v.dy;
+      const baseX = tipX-head*ux, baseY = tipY-head*uy;
+      const color = halo ? '#fffffff0' : v.color;
+      // Der Schaft endet innerhalb der Spitze: keine breite, runde Pfeilnase.
+      line(ctx,v.x,v.y,tipX-head*.55*ux,tipY-head*.55*uy,color,v.width+(halo?1.4:0));
+      ctx.beginPath();ctx.moveTo(tipX,tipY);
+      ctx.lineTo(baseX-half*uy,baseY+half*ux);
+      ctx.lineTo(baseX+half*uy,baseY-half*ux);ctx.closePath();
+      ctx.fillStyle=color;ctx.fill();
+      if(halo){ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.stroke();}
+    };
+    // Erst alle hellen Konturen, dann alle Farben. So bleiben deckungsgleiche
+    // Komponenten als schmale Farbränder sichtbar und werden nicht übermalt.
+    visible.forEach(v=>paint(v,true));
+    visible.forEach(v=>paint(v,false));
+    for(const v of visible) if(v.caption) label(ctx,v.caption,
+      v.x+v.dx+(v.dx < -2 ? -6 : 6),v.y+v.dy+(v.dy > 2 ? 9 : -8),v.color,v.dx < -2 ? 'right' : 'left');
+  }
+  function transform(width,height,bounds,padding = { left: 38, right: 28, top: 22, bottom: 34 }) {
+    const scale = Math.min((width-padding.left-padding.right)/(bounds.xmax-bounds.xmin), (height-padding.top-padding.bottom)/(bounds.ymax-bounds.ymin));
+    const ox = padding.left + ((width-padding.left-padding.right)-(bounds.xmax-bounds.xmin)*scale)/2 - bounds.xmin*scale;
+    const oy = padding.top + ((height-padding.top-padding.bottom)-(bounds.ymax-bounds.ymin)*scale)/2 + bounds.ymax*scale;
+    return { scale, x: value => ox+value*scale, y: value => oy-value*scale };
+  }
+  function fallTransform(width, height, bounds) {
+    const left = 36, right = 38, top = 30, bottom = 64;
+    const scaleX = Math.max(1, width-left-right) / bounds.xmax;
+    const scaleY = Math.max(1, height-top-bottom) / bounds.ymax;
+    return { scaleX, scaleY, x: value => left + value*scaleX,
+      y: value => height-bottom - value*scaleY };
+  }
+  function riverTransform(width, height, bounds) {
+    const left = 116, right = 78, top = 104, bottom = 76;
+    const riverHeight = Math.max(80, height-top-bottom);
+    const scaleX = Math.min(Math.max(1, width-left-right)/(bounds.xmax-bounds.xmin), riverHeight/20);
+    // Ein langer Abdriftweg darf den Fluss nicht zu einem schmalen Streifen machen.
+    const scaleY = Math.max(scaleX, riverHeight/20*.82);
+    const ox = left+(width-left-right-(bounds.xmax-bounds.xmin)*scaleX)/2-bounds.xmin*scaleX;
+    const near = height-bottom;
+    return { scaleX, scaleY, x: value => ox+value*scaleX, y: value => near-value*scaleY };
+  }
+  function drawRiver() {
+    const s = surface($('riverCanvas')); if (!s) return;
+    const { ctx,width:w,height:h } = s, run = state.run, b = state.sceneBounds;
+    const T = riverTransform(w,h,b);
+    const p = Physics.at(run,state.time), px = T.x(p.x), py = T.y(p.y);
+    const near = T.y(0), far = T.y(run.width);
+    ctx.fillStyle = '#e5eedf'; ctx.fillRect(0,0,w,far); ctx.fillRect(0,near,w,h-near);
+    const water = ctx.createLinearGradient(0,far,0,near); water.addColorStop(0,'#e1f1f4'); water.addColorStop(.55,'#d5eaf0'); water.addColorStop(1,'#e4f2f4');
+    ctx.fillStyle = water; ctx.fillRect(0,far,w,near-far);
+    line(ctx,0,far,w,far,'#a4bba0',1.6); line(ctx,0,near,w,near,'#a4bba0',1.6);
+    ctx.save(); ctx.beginPath(); ctx.rect(0,far+4,w,Math.max(0,near-far-8)); ctx.clip();
+    const phase = reducedMotion ? 0 : run.flowX*state.time*T.scaleX;
+    for (let row=0;row<6;row++) for(let col=-1;col<=Math.ceil(w/100);col++) {
+      const rx = ((col*100+row*31+phase)%(w+180)+(w+180))%(w+180)-90;
+      const ry = far+(row+1)*(near-far)/7;
+      line(ctx,rx,ry,rx+24,ry,'#a6cbd35c',1);
+      if (run.flowX !== 0) arrow(ctx,rx+42,ry,Math.sign(run.flowX)*17,0,'#a5c7cf99','',[],.85);
+    }
+    ctx.restore();
+    // Beschriftungen haben feste Randbereiche ausserhalb der bewegten Pfeile.
+    text(ctx,'Gegenüberliegendes Ufer',w/2,19,C.muted,11,'center');
+    text(ctx,'Startufer · y = 0 m',w/2,h-12,C.muted,11,'center');
+    if (state.view.guides) {
+      line(ctx,T.x(0),far,T.x(0),near,'#819ead80',.8,[4,6]);
+      line(ctx,px,py,px,near+32,'#5574b845',.75,[3,5]); line(ctx,px,py,54,py,'#39845b45',.75,[3,5]);
+    }
+    const axisY = near+32;
+    arrow(ctx,58,axisY,w-78,0,C.x,'',[],1.1);
+    const xstep = niceStep(b.xmax-b.xmin,Math.max(2,(w-140)/65));
+    for(let x=Math.ceil(b.xmin/xstep)*xstep; x<=b.xmax; x+=xstep) {
+      if (T.x(x)<64 || T.x(x)>w-30) continue;
+      line(ctx,T.x(x),axisY-3,T.x(x),axisY+3,C.x);
+      text(ctx,fmt(x,xstep<1?1:0),T.x(x),axisY+14,C.x,10,'center');
+    }
+    arrow(ctx,44,near,0,far-near-12,C.y,'',[],1.1);
+    text(ctx,'y (m)',18,far-27,C.y,11);
+    text(ctx,'x (m)',w-14,h-12,C.x,11,'right');
+    for (let y=0;y<=20;y+=5) {
+      line(ctx,41,T.y(y),47,T.y(y),C.y);
+      text(ctx,String(y),34,T.y(y),C.y,10,'right');
+    }
+    if (state.view.path && state.time>0) line(ctx,T.x(0),T.y(0),px,py,C.dark+'b3',1.4,[5,4]);
+    dot(ctx,T.x(0),near,4,'#fff',C.dark,1.5);
+    line(ctx,T.x(0)-5,far-5,T.x(0)+5,far+5,C.dark,1.8); line(ctx,T.x(0)-5,far+5,T.x(0)+5,far-5,C.dark,1.8);
+    // Vektoren folgen der Raumprojektion; ein gemeinsamer Zeitfaktor begrenzt
+    // ihre Länge. Die reservierten Ränder halten alle Spitzen im Bild.
+    const projected = Math.max(Math.hypot(run.boatX*T.scaleX,run.boatY*T.scaleY),
+      Math.abs(run.flowX*T.scaleX),Math.hypot(run.vx*T.scaleX,run.vy*T.scaleY));
+    const factor = 64/Math.max(1,projected);
+    const bx = run.boatX*T.scaleX*factor, by = -run.boatY*T.scaleY*factor;
+    const fx = run.flowX*T.scaleX*factor, rx = bx+fx;
+    const vectors = [];
+    if (state.view.components) {
+      vectors.push({x:px,y:py,dx:rx,dy:0,color:C.x,width:2.7},
+        {x:px+rx,y:py,dx:0,dy:by,color:C.y,width:2.7});
+    }
+    if (state.view.vectors) {
+      if (state.view.guides) {
+        line(ctx,px,py,px+fx,py,'#4f91a045',.75,[3,5]);
+        line(ctx,px+fx,py,px+rx,py+by,'#b96f4945',.75,[3,5]);
+      }
+      vectors.push({x:px,y:py,dx:bx,dy:by,color:C.boat,width:2.2});
+      // Wasser/Ufer ist parallel verschoben: Spitze an Schaft ergibt die Summe.
+      vectors.push({x:px+bx,y:py+by,dx:fx,dy:0,color:C.water,width:2.1},
+        {x:px,y:py,dx:rx,dy:by,color:C.dark,width:1.7});
+    }
+    drawVectors(ctx,vectors);
+    ctx.save(); ctx.translate(px,py); ctx.rotate(Math.atan2(run.boatX*T.scaleX,run.boatY*T.scaleY));
+    ctx.beginPath(); ctx.moveTo(0,-15); ctx.bezierCurveTo(10,-7,10,10,5,14); ctx.lineTo(-5,14); ctx.bezierCurveTo(-10,10,-10,-7,0,-15);
+    ctx.fillStyle='#fffaf3'; ctx.fill(); ctx.strokeStyle=C.boat; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='#dca17a'; ctx.fillRect(-4,-3,8,10); line(ctx,0,-10,0,-5,C.boat,2); ctx.restore();
+    dot(ctx,px,py,2.5,C.dark);
+    const stretched = Math.abs(T.scaleX-T.scaleY)>.01;
+    $('riverVectorNote').textContent = 'Pfeilkette: Boot/Wasser + Wasser/Ufer. Der dunkle Pfeil zeigt die Summe. Deckungsgleiche Pfeile sind mehrfarbig.'
+      + (stretched ? ' x und y sind separat skaliert.' : '');
+  }
+
+  function drawFall(canvas,object) {
+    const s=surface(canvas); if(!s) return;
+    const {ctx,width:w,height:h}=s,run=state.run;
+    const T=fallTransform(w,h,state.sceneBounds);
+    const p=Physics.at(run,state.time,object),px=T.x(p.x),py=T.y(p.y),ground=T.y(0);
+    ctx.fillStyle='#e7eddf';ctx.fillRect(0,ground,w,h-ground);
+    line(ctx,0,ground,w,ground,'#a3b699',1.4);
+    const xstep=niceStep(state.sceneBounds.xmax,Math.max(2,w/100));
+    const ystep=niceStep(state.sceneBounds.ymax,4);
+    if(state.view.guides) {
+      for(let y=ystep;y<=state.sceneBounds.ymax+.01;y+=ystep) line(ctx,T.x(0),T.y(y),w-12,T.y(y),'#e0e7f0',.7);
+      line(ctx,T.x(0),py,px,py,C.y+'70',.75,[3,5]);
+      line(ctx,px,py,px,ground,C.x+'70',.75,[3,5]);
+    }
+    const axisTop=18;
+    arrow(ctx,T.x(0),ground,0,axisTop-ground,C.y,'',[],1.1);
+    arrow(ctx,T.x(0),ground,w-T.x(0)-12,0,C.x,'',[],1.1);
+    text(ctx,'y (m)',T.x(0)-4,Math.max(9,axisTop-8),C.y,10);
+    text(ctx,'x (m)',w-10,Math.min(h-9,ground+22),C.x,10,'right');
+    for(let y=0;y<=state.sceneBounds.ymax+.01;y+=ystep) {
+      text(ctx,fmt(y,ystep<1?1:0),T.x(0)-6,T.y(y),C.y,10,'right');
+      line(ctx,T.x(0)-3,T.y(y),T.x(0)+3,T.y(y),C.y);
+    }
+    for(let x=xstep;x<=state.sceneBounds.xmax;x+=xstep) {
+      if(T.x(x)>w-25) continue;
+      line(ctx,T.x(x),ground-3,T.x(x),ground+3,C.x);
+      text(ctx,fmt(x,xstep<1?1:0),T.x(x),ground+11,C.x,10,'center');
+    }
+    // Kleine Plattform am definierten Abwurfpunkt, Ballposition = Modellpunkt.
+    line(ctx,T.x(0)-9,T.y(run.height)+9,T.x(0)+9,T.y(run.height)+9,'#aebdce',3);
+    if(state.view.path && state.time>0) {
+      ctx.beginPath(); ctx.strokeStyle=C.dark+'b3'; ctx.lineWidth=1.35; ctx.setLineDash(object==='drop'?[4,4]:[]);
+      for(let i=0;i<=100;i++) { const q=Physics.at(run,state.time*i/100,object); i?ctx.lineTo(T.x(q.x),T.y(q.y)):ctx.moveTo(T.x(q.x),T.y(q.y)); }
+      ctx.stroke();ctx.setLineDash([]);
+    }
+    if(state.view.dots) for(let t=0;t<=state.time+1e-9;t+=.2) { const q=Physics.at(run,t,object); dot(ctx,T.x(q.x),T.y(q.y),3,'#b9c6d8'); }
+    if(state.view.guides) {
+      // Dieselbe Höhenmarke in beiden Teilansichten.
+      line(ctx,w-20,py,w-9,py,C.y,2); text(ctx,fmt(p.y,1)+' m',w-9,py-12,C.y,10,'right');
+    }
+    // Derselbe Zeitfaktor für beide Komponenten hält den Pfeil tangential
+    // zur dargestellten Bahn, auch bei unterschiedlichen Achsenmassstäben.
+    const projectedEndSpeed=Math.hypot(15*T.scaleX,Math.sqrt(2*run.g*30)*T.scaleY);
+    const vectorTime=Math.min(44,Math.max(24,Math.min(w,h)*.23))/Math.max(1,projectedEndSpeed);
+    const dx=p.vx*T.scaleX*vectorTime,dy=-p.vy*T.scaleY*vectorTime;
+    const vectors=[];
+    // Beschleunigung hat eine eigene, konstante Skala. Der Pfeil zeigt auch bei t=0 nach unten.
+    if(state.view.gravity) vectors.push({x:Math.min(w-24,px+15),y:py,dx:0,dy:Math.min(42,h*.14),color:C.y,width:2,caption:'g'});
+    if(state.view.components) {
+      vectors.push({x:px,y:py,dx,dy:0,color:C.x,width:2.7},
+        {x:px,y:py,dx:0,dy,color:C.y,width:2.7});
+    }
+    if(state.view.vectors) vectors.push({x:px,y:py,dx,dy,color:C.dark,width:1.7,caption:'v'});
+    drawVectors(ctx,vectors);
+    if(state.view.components) {
+      if(dx>.5) label(ctx,'vₓ',px+dx*.5,py-13,C.x);
+      if(dy>.5) label(ctx,'vᵧ',px-7,py+dy*.5,C.y,'right');
+    }
+    // Der markierte Modellpunkt liegt an der Unterkante des Balls: Bei y=0
+    // berührt das Symbol den Boden, ohne darunter zu verschwinden.
+    dot(ctx,px,py-8,7,object==='drop'?'#fcfdff':'#e9a078',C.dark,2);
+    dot(ctx,px,py,1.8,C.dark);
+  }
+
+  function plotSpec(key) {
+    const axis=key.endsWith('x')?'x':'y';
+    const quantity=key.length===1?'Ort':key[0]==='v'?'Geschwindigkeit':'Beschleunigung';
+    const symbol={x:'x',y:'y',vx:'vₓ',vy:'vᵧ',ax:'aₓ',ay:'aᵧ'}[key];
+    const unit=key.length===1?'m':key[0]==='v'?'m/s':'m/s²';
+    return { key,axis,quantity,symbol,unit,color:C[axis] };
+  }
+  function createPlot(key,container) {
+    const spec=plotSpec(key),card=document.createElement('article');
+    card.className='plot-card';
+    card.innerHTML=`<div class="plot-heading"><h3 class="${spec.axis}">${spec.symbol}(t) · ${spec.quantity}</h3><span>${spec.axis}-Richtung</span></div><div class="plot-area"><canvas class="plot-canvas" tabindex="0" role="img" aria-label="${spec.quantity}-Zeit-Diagramm ${spec.symbol} in ${spec.unit}; Pfeiltasten ändern den Zeitpunkt"></canvas><output class="plot-tooltip" hidden></output></div><output class="plot-value ${spec.axis}"></output>`;
+    container.append(card);
+    const plot={...spec,card,canvas:card.querySelector('canvas'),tooltip:card.querySelector('.plot-tooltip'),value:card.querySelector('.plot-value'),geometry:null};
+    plots.push(plot); resizeObserver.observe(plot.canvas);
+    const getTime=event=>{
+      const rect=plot.canvas.getBoundingClientRect(),g=plot.geometry;
+      return g?clamp((event.clientX-rect.left-g.left)/g.pw*state.data.timeMax,0,state.drag?.limit??state.time):0;
+    };
+    plot.canvas.addEventListener('pointermove',event=>{
+      if(state.drag?.key===key) seek(getTime(event));
+      state.hover={key,t:getTime(event)};invalidate();
+    });
+    plot.canvas.addEventListener('pointerdown',event=>{
+      if(event.button!==0) return;
+      state.drag={key,limit:state.time};
+      const t=getTime(event); seek(t);state.hover={key,t};
+      plot.canvas.setPointerCapture(event.pointerId);invalidate();
+    });
+    const release=()=>{ state.drag=null; };
+    plot.canvas.addEventListener('pointerup',release);
+    plot.canvas.addEventListener('pointercancel',()=>{release();state.hover=null;invalidate();});
+    plot.canvas.addEventListener('lostpointercapture',release);
+    plot.canvas.addEventListener('pointerleave',()=>{ if(!state.drag){state.hover=null;invalidate();} });
+    plot.canvas.addEventListener('keydown',event=>{
+      if(event.key==='ArrowLeft'||event.key==='ArrowRight') {event.preventDefault();seek(state.time+(event.key==='ArrowRight'?1:-1)*state.run.duration/100);}
+      if(event.key==='Home'||event.key==='End') {event.preventDefault();seek(event.key==='Home'?0:state.run.duration);}
+    });
+  }
+  function configurePlots() {
+    for(const plot of plots) {resizeObserver.unobserve(plot.canvas); surfaces.delete(plot.canvas);}
+    plots.length=0; $('positionPlots').replaceChildren(); $('detailPlots').replaceChildren();
+    createPlot('x',$('positionPlots')); createPlot('y',$('positionPlots'));
+    const keys=state.detail==='velocity'?['vx','vy']:['ax','ay'];
+    keys.forEach(key=>createPlot(key,$('detailPlots')));
+    document.querySelectorAll('[data-detail]').forEach(button=>{
+      const selected=button.dataset.detail===state.detail;
+      button.setAttribute('aria-selected',String(selected));button.setAttribute('aria-pressed',String(selected));button.tabIndex=selected?0:-1;
+    });
+    $('detailPlots').setAttribute('aria-labelledby',state.detail==='velocity'?'velocityTab':'accelerationTab');
+    state.hover=null; state.drag=null; invalidate();
+  }
+  function drawPlot(plot) {
+    const s=surface(plot.canvas);if(!s)return;
+    const {ctx,width:w,height:h}=s,range=state.data.axes[plot.key];
+    const left=w<230?43:50,right=14,top=29,bottom=32,pw=w-left-right,ph=h-top-bottom;
+    const X=t=>left+t/state.data.timeMax*pw,Y=v=>top+(range.max-v)/(range.max-range.min)*ph;
+    plot.geometry={left,pw};
+    const tickDigits=range.step<1?Math.min(3,Math.ceil(-Math.log10(range.step))+(String(range.step).includes('25')?1:0)):range.step%1?1:0;
+    for(let i=0;i<=Math.round((range.max-range.min)/range.step);i++) {
+      const value=range.min+i*range.step,zero=Math.abs(value)<1e-8;
+      line(ctx,left,Y(value),w-right,Y(value),zero?C.zero:C.line,zero?1.2:.7);
+      text(ctx,fmt(value,tickDigits),left-7,Y(value),zero?C.dark:C.muted,11,'right');
+    }
+    const timeStep=niceStep(state.data.timeMax,w<260?3:5),timeDigits=timeStep<1?Math.ceil(-Math.log10(timeStep)):timeStep%1?1:0;
+    for(let t=0;t<=state.data.timeMax+1e-8;t+=timeStep) {
+      line(ctx,X(t),top,X(t),h-bottom,t===0?C.zero:C.line,t===0?1.2:.7);
+      text(ctx,fmt(t,timeDigits),X(t),h-bottom+13,C.muted,11,'center');
+    }
+    text(ctx,plot.symbol+' ('+plot.unit+')',left,13,plot.color,12,'left',700);
+    text(ctx,'t (s)',w-right,h-7,C.muted,11,'right');
+    const sample=Physics.at(state.run,state.time),value=sample[plot.key];
+    ctx.save(); ctx.beginPath();ctx.rect(left-1,top-3,pw+3,ph+6);ctx.clip();
+    const trace=(object,dashed)=>{
+      ctx.beginPath();ctx.strokeStyle=plot.color;ctx.lineWidth=dashed?1.6:2;ctx.setLineDash(dashed?[6,5]:[]);
+      let first=true;
+      for(const q of state.data.samples) {
+        if(q.t>state.time)break;
+        const v=object==='drop'&&(plot.key==='x'||plot.key==='vx')?0:q[plot.key];
+        first?ctx.moveTo(X(q.t),Y(v)):ctx.lineTo(X(q.t),Y(v));first=false;
+      }
+      const current=Physics.at(state.run,state.time,object)[plot.key];
+      if(first)ctx.moveTo(X(state.time),Y(current));else ctx.lineTo(X(state.time),Y(current));
+      ctx.stroke();ctx.setLineDash([]);
+    };
+    trace('throw',false);
+    if(state.level==='fall') {
+      if((plot.key==='x'||plot.key==='vx')&&state.run.vx!==0) trace('drop',true);
+      else {
+        // Deckungsgleiche Kurven: gemeinsame Linie mit feinem gestricheltem Kern.
+        ctx.beginPath();ctx.strokeStyle='#ffffffc0';ctx.lineWidth=.7;ctx.setLineDash([5,5]);let first=true;
+        for(const q of state.data.samples) {if(q.t>state.time)break;first?ctx.moveTo(X(q.t),Y(q[plot.key])):ctx.lineTo(X(q.t),Y(q[plot.key]));first=false;}
+        ctx.lineTo(X(state.time),Y(value));ctx.stroke();ctx.setLineDash([]);
+      }
+    }
+    line(ctx,X(state.time),top,X(state.time),h-bottom,'#697a9270',1,[4,4]);
+    dot(ctx,X(state.time),Y(value),4.5,plot.color,'#fff',1.5);
+    if(state.level==='fall'&&(plot.key==='x'||plot.key==='vx')&&state.run.vx!==0) dot(ctx,X(state.time),Y(0),4.5,'#fff',plot.color,2);
+    const hover=state.hover?.key===plot.key?state.hover:null;
+    if(hover) {
+      const q=Physics.at(state.run,hover.t);
+      line(ctx,X(hover.t),top,X(hover.t),h-bottom,'#8996a9',1,[2,3]);
+      dot(ctx,X(hover.t),Y(q[plot.key]),5,'#fff',plot.color,2);
+      const prefix=state.level==='fall'&&(plot.key==='x'||plot.key==='vx')?'Wurf: ':'';
+      plot.tooltip.textContent='t = '+fmt(hover.t)+' s\n'+prefix+plot.symbol+' = '+fmt(q[plot.key])+' '+plot.unit+(prefix?'\nFall: '+plot.symbol+' = 0 '+plot.unit:'');
+    }
+    plot.tooltip.hidden=!hover;ctx.restore();
+    const separate=state.level==='fall'&&(plot.key==='x'||plot.key==='vx');
+    plot.value.textContent=(separate?'Wurf: ':state.level==='fall'?'Beide: ':'')+plot.symbol+' = '+fmt(value)+' '+plot.unit+(separate?' · Fall: 0 '+plot.unit:'');
+  }
+  function render() {
+    const p=Physics.at(state.run,state.time);
+    $('timeOutput').textContent=fmt(state.time)+' s';$('timeSlider').value=String(state.time);
+    $('timeSlider').setAttribute('aria-valuetext',fmt(state.time)+' Sekunden');
+    for(const key of ['x','y','vx','vy']) $(key+'Output').textContent=fmt(p[key])+(key.length===1?' m':' m/s');
+    if(state.level==='river') drawRiver();else {drawFall($('dropCanvas'),'drop');drawFall($('throwCanvas'),'throw');}
+    plots.forEach(drawPlot);state.dirty=false;
+  }
+  // Eine einzige requestAnimationFrame-Schleife; Pausen und Hintergrundtabs
+  // erzeugen keinen Zeitsprung. Das analytische Ende wird exakt getroffen.
+  function frame(timestamp) {
+    if(state.playing) {
+      if(state.lastFrame!==null) {
+        const dt=Math.min(.1,Math.max(0,(timestamp-state.lastFrame)/1000));
+        state.time=Math.min(state.run.duration,state.time+dt*(state.slow ? .25 : 1));
+        if(state.time>=state.run.duration) {state.playing=false;updateTransport();}
+      }
+      state.lastFrame=timestamp;invalidate();
+    }
+    if(state.dirty)render();
+    requestAnimationFrame(frame);
+  }
+  const resizeObserver=new ResizeObserver(invalidate);
+  for(const id of ['riverCanvas','dropCanvas','throwCanvas']) resizeObserver.observe($(id));
+  window.addEventListener('resize',invalidate);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.playing)seek(state.time);});
+  $('fitViewButton').addEventListener('click',()=>{
+    if(state.level!=='fall') return;
+    updateFallBounds(true);
+    state.sceneBounds=makeSceneBounds(state.run,state.fallBounds);
+    invalidate();
+  });
+  $('startButton').addEventListener('click',()=>{
+    if(state.time>=state.run.duration) {state.time=0;state.hover=null;}
+    state.playing=true;state.lastFrame=null;state.hover=null;updateTransport();invalidate();
+  });
+  $('pauseButton').addEventListener('click',()=>seek(state.time));
+  $('resetButton').addEventListener('click',configureRun);
+  $('slowButton').addEventListener('click',()=>{state.slow=!state.slow;state.lastFrame=null;updateTransport();invalidate();});
+  $('timeSlider').addEventListener('input',event=>seek(event.target.value));
+  document.querySelectorAll('[data-level]').forEach(button=>button.addEventListener('click',()=>selectLevel(button.dataset.level)));
+  document.querySelectorAll('[data-direction]').forEach(button=>button.addEventListener('click',()=>{
+    state.parameters.direction=Number(button.dataset.direction);
+    document.querySelectorAll('[data-direction]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    configureRun();
+  }));
+  for(const key of ['flow','boatSpeed','angle','launchSpeed','height']) $(key).addEventListener('input',event=>{
+    const input=event.target;
+    state.parameters[key]=clean(input.value,Number(input.min),Number(input.max),state.parameters[key]);
+    input.value=String(state.parameters[key]);configureRun();
+  });
+  for(const [id,key] of [['showVectors','vectors'],['showComponents','components'],['showPath','path'],['showGuides','guides'],['showGravity','gravity'],['showDots','dots']]) {
+    $(id).addEventListener('change',event=>{state.view[key]=event.target.checked;invalidate();});
+  }
+  const chooseDetail=button=>{state.detail=button.dataset.detail;configurePlots();};
+  document.querySelectorAll('[data-detail]').forEach(button=>{
+    button.addEventListener('click',()=>chooseDetail(button));
+    button.addEventListener('keydown',event=>{
+      if(state.level==='fall'&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+        event.preventDefault(); const next=event.key==='Home'?$('velocityTab'):event.key==='End'?$('accelerationTab'):button===$('velocityTab')?$('accelerationTab'):$('velocityTab');
+        chooseDetail(next);next.focus();
+      }
+    });
+  });
+  configureRun();updateInsight();configurePlots();setupNavigation();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

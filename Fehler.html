@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fehlerdetektiv: Pendelzeit messen</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: rgba(255,255,255,0.91);
+      --text: #26344d;
+      --muted: #6d7c94;
+      --line: #d8e2ef;
+      --line-strong: #c5d2e4;
+      --blue: #5d83d6;
+      --blue-dark: #345ca8;
+      --blue-soft: #eaf2ff;
+      --cyan: #1ab4c6;
+      --green: #17a66b;
+      --green-soft: #e8f8f1;
+      --orange: #d99335;
+      --orange-soft: #fff4e2;
+      --red-soft: #ffe9ed;
+      --shadow: 0 14px 34px rgba(39, 55, 82, 0.12);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 6%, rgba(93, 131, 214, 0.15), transparent 28%),
+        radial-gradient(circle at 90% 6%, rgba(26, 180, 198, 0.12), transparent 28%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+    }
+
+    .page {
+      height: 100dvh;
+      width: min(1640px, calc(100vw - 24px));
+      margin: 0 auto;
+      padding: 12px 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 58px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.7vw, 3.1rem);
+      line-height: 0.96;
+      letter-spacing: -0.055em;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      max-width: 980px;
+      color: var(--muted);
+      font-size: clamp(0.82rem, 1vw, 1rem);
+      line-height: 1.3;
+    }
+
+    .status-chip {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--blue-dark);
+      box-shadow: 0 8px 18px rgba(39, 55, 82, 0.08);
+      font-size: 0.9rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .app {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 320px minmax(420px, 1.12fr) minmax(420px, 1fr);
+      gap: 12px;
+    }
+
+    .panel {
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+
+    .panel-inner {
+      height: 100%;
+      padding: clamp(12px, 1.5vh, 18px);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.02rem, 1.4vw, 1.22rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .help {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: clamp(0.76rem, 0.9vw, 0.92rem);
+      line-height: 1.28;
+    }
+
+    .mini-steps {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .mini-step {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #ffffff;
+      color: #4c5b73;
+      font-size: clamp(0.74rem, 0.85vw, 0.88rem);
+      font-weight: 750;
+      line-height: 1.16;
+    }
+
+    .mini-step span {
+      display: grid;
+      place-items: center;
+      width: 23px;
+      height: 23px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-size: 0.75rem;
+      font-weight: 950;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      background: #ffffff;
+      color: #33425f;
+      padding: clamp(8px, 1.2vh, 12px) 10px;
+      font: inherit;
+      font-size: clamp(0.76rem, 0.9vw, 0.92rem);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(93, 131, 214, 0.56);
+      box-shadow: 0 10px 20px rgba(93, 131, 214, 0.14);
+    }
+
+    button.primary {
+      color: #ffffff;
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--blue), #83a7ed);
+      box-shadow: 0 11px 20px rgba(93, 131, 214, 0.20);
+    }
+
+    button.cyan {
+      color: #07515b;
+      border-color: rgba(26, 180, 198, 0.34);
+      background: linear-gradient(135deg, #dffbff, #ffffff);
+    }
+
+    button.orange {
+      color: #73470d;
+      border-color: rgba(217, 147, 53, 0.34);
+      background: linear-gradient(135deg, #fff6e8, #ffffff);
+    }
+
+    .guess-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .guess {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: clamp(7px, 1vh, 10px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.78);
+      cursor: pointer;
+      color: #40506a;
+      font-size: clamp(0.72rem, 0.82vw, 0.88rem);
+      font-weight: 750;
+      line-height: 1.18;
+    }
+
+    .guess:hover {
+      border-color: rgba(93, 131, 214, 0.46);
+      background: #ffffff;
+    }
+
+    input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--blue);
+    }
+
+    .feedback {
+      margin-top: auto;
+      padding: clamp(9px, 1.2vh, 12px);
+      min-height: 64px;
+      max-height: 96px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #ffffff;
+      color: var(--muted);
+      font-size: clamp(0.70rem, 0.80vw, 0.86rem);
+      line-height: 1.22;
+      overflow-wrap: anywhere;
+    }
+
+    .feedback.info {
+      color: #27508b;
+      background: var(--blue-soft);
+      border-color: rgba(93, 131, 214, 0.24);
+    }
+
+    .feedback.good {
+      color: #116844;
+      background: var(--green-soft);
+      border-color: rgba(23, 166, 107, 0.24);
+    }
+
+    .feedback.bad {
+      color: #8b3140;
+      background: var(--red-soft);
+      border-color: rgba(201, 79, 95, 0.24);
+    }
+
+    .sim-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .panel-titlebar {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.72);
+    }
+
+    .panel-titlebar h2 { margin: 0; }
+
+    .sim-stage {
+      min-height: 0;
+      background:
+        radial-gradient(circle, rgba(125, 142, 170, 0.20) 1.1px, transparent 1.1px),
+        linear-gradient(180deg, #fbfdff 0%, #f6f9fd 100%);
+      background-size: 32px 32px, auto;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .pendulum-arm {
+      transform-origin: 380px 76px;
+      animation: swing 2.05s ease-in-out infinite alternate;
+    }
+
+    @keyframes swing {
+      from { transform: rotate(-12deg); }
+      to { transform: rotate(12deg); }
+    }
+
+    .measure-flash {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .measure-flash.flash-run {
+      animation: measureFlash 0.95s ease-out 1;
+    }
+
+    @keyframes measureFlash {
+      0% { opacity: 0; transform: scale(0.96); }
+      14% { opacity: 1; transform: scale(1); }
+      72% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.98); }
+    }
+
+    .bob-ring {
+      opacity: 0;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid var(--line);
+      background: rgba(255,255,255,0.78);
+    }
+
+    .metric {
+      min-height: 58px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #ffffff;
+    }
+
+    .metric span {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: clamp(0.66rem, 0.75vw, 0.8rem);
+      line-height: 1.05;
+    }
+
+    .metric strong {
+      color: #2a3852;
+      font-size: clamp(0.92rem, 1.15vw, 1.12rem);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .analysis-panel .panel-inner { gap: 10px; }
+
+    .chart-wrap {
+      min-height: 0;
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      gap: 8px;
+    }
+
+    .chart-box {
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      overflow: hidden;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: clamp(0.68rem, 0.78vw, 0.82rem);
+      font-weight: 900;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border: 1px solid rgba(93, 131, 214, 0.20);
+      white-space: nowrap;
+    }
+
+    .badge.green {
+      color: #116844;
+      background: var(--green-soft);
+      border-color: rgba(23, 166, 107, 0.22);
+    }
+
+    .badge.orange {
+      color: #7b4b0d;
+      background: var(--orange-soft);
+      border-color: rgba(217, 147, 53, 0.22);
+    }
+
+    .solution-box {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #ffffff;
+      min-height: 208px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .solution-box h2 { margin-bottom: 8px; }
+
+    .solution-box p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: clamp(0.72rem, 0.86vw, 0.9rem);
+      line-height: 1.32;
+    }
+
+    .reference-note {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border: 1px solid rgba(201, 79, 95, 0.30);
+      border-radius: 16px;
+      background: var(--red-soft);
+      color: #8b3140;
+      font-size: clamp(0.70rem, 0.8vw, 0.84rem);
+      line-height: 1.28;
+      font-weight: 850;
+    }
+
+    .reference-note strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #7e2634;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+    }
+
+    @media (max-width: 1180px) {
+      body { overflow: auto; }
+      .page {
+        height: auto;
+        min-height: 100dvh;
+      }
+      .app { grid-template-columns: 1fr; }
+      .panel { min-height: 360px; }
+      .control-panel { min-height: auto; }
+      .sim-panel, .analysis-panel { min-height: 520px; }
+    }
+
+    @media (max-height: 760px) and (min-width: 1181px) {
+      .subtitle { display: none; }
+      .page {
+        padding: 8px 0;
+        gap: 8px;
+      }
+      header { min-height: 46px; }
+      .mini-steps {
+        gap: 5px;
+        margin-bottom: 8px;
+      }
+      .button-grid { margin-bottom: 8px; }
+      .feedback { min-height: 40px; }
+      .solution-box { min-height: 185px; }
+    }
+
+    @media (max-height: 660px) and (min-width: 1181px) {
+      .mini-steps, .help { display: none; }
+      h2 { margin-bottom: 6px; }
+      .solution-box { min-height: 165px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>Fehlerdetektiv: Pendelzeit messen</h1>
+        <p class="subtitle">
+          Messen Sie mehrfach. Zuerst sieht man nur Streuung und Mittelwert; ein systematischer Fehler wird erst durch einen Referenzwert erkennbar.
+        </p>
+      </div>
+      <div class="status-chip" id="caseChip">Fall verborgen</div>
+    </header>
+
+    <main class="app">
+      <aside class="panel control-panel">
+        <div class="panel-inner">
+          <h2>Anleitung</h2>
+          <div class="mini-steps">
+            <div class="mini-step"><span>1</span> Mehrfach messen.</div>
+            <div class="mini-step"><span>2</span> Streuung beobachten.</div>
+            <div class="mini-step"><span>3</span> Referenz und Antwort prüfen.</div>
+          </div>
+
+          <h2>1. Messen</h2>
+          <p class="help">Die wahre Periodendauer bleibt zuerst verborgen.</p>
+
+          <div class="button-grid">
+            <button class="primary" id="newCaseBtn">Neuer Fall</button>
+            <button class="cyan" id="measureBtn">Messen</button>
+            <button id="measureTenBtn">10 Messungen</button>
+            <button id="resetBtn">Zurücksetzen</button>
+          </div>
+
+          <h2>2. Vermutung</h2>
+          <div class="guess-list">
+            <label class="guess">
+              <input type="radio" name="guess" value="statistisch">
+              <span>hauptsächlich statistischer Fehler</span>
+            </label>
+            <label class="guess">
+              <input type="radio" name="guess" value="systematisch">
+              <span>hauptsächlich systematischer Fehler</span>
+            </label>
+            <label class="guess">
+              <input type="radio" name="guess" value="beides">
+              <span>statistischer und systematischer Fehler</span>
+            </label>
+            <label class="guess">
+              <input type="radio" name="guess" value="unklar">
+              <span>ohne Referenz nicht entscheidbar</span>
+            </label>
+          </div>
+
+          <div class="button-grid">
+            <button class="orange" id="referenceBtn">Referenz anzeigen</button>
+            <button class="primary" id="answerBtn">Antwort anzeigen</button>
+          </div>
+
+          <div class="feedback info" id="feedback">
+            Starten Sie einen Fall und sammeln Sie mehrere Messwerte.
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel sim-panel">
+        <div class="panel-titlebar">
+          <h2>Simulation</h2>
+        </div>
+
+        <div class="sim-stage">
+          <svg id="pendulumSvg" viewBox="0 0 760 500" role="img" aria-label="Pendel und Messanzeige">
+            <defs>
+              <linearGradient id="bobGrad" x1="0" x2="1">
+                <stop offset="0%" stop-color="#5d83d6" />
+                <stop offset="55%" stop-color="#a9c2f5" />
+                <stop offset="100%" stop-color="#4b6fc1" />
+              </linearGradient>
+              <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
+                <feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#31415f" flood-opacity="0.18" />
+              </filter>
+            </defs>
+
+            <text x="380" y="42" text-anchor="middle" font-size="17" font-weight="900" fill="#738199">Pendel</text>
+            <line x1="230" y1="76" x2="530" y2="76" stroke="#26344d" stroke-width="12" stroke-linecap="round" opacity="0.88" />
+            <rect x="285" y="58" width="190" height="12" rx="6" fill="#c9d4e5" />
+
+            <g class="pendulum-arm">
+              <line x1="380" y1="76" x2="380" y2="295" stroke="#33425f" stroke-width="5" stroke-linecap="round" />
+              <circle cx="380" cy="76" r="9" fill="#ffffff" stroke="#33425f" stroke-width="4" />
+              <circle id="bobRing" class="bob-ring" cx="380" cy="315" r="42" fill="none" stroke="#1ab4c6" stroke-width="5">
+                <animate id="ringRadiusAnim" attributeName="r" from="42" to="82" dur="0.85s" begin="indefinite" fill="freeze" />
+                <animate id="ringOpacityAnim" attributeName="opacity" values="0;0.78;0" keyTimes="0;0.22;1" dur="0.85s" begin="indefinite" fill="freeze" />
+              </circle>
+              <circle cx="380" cy="315" r="40" fill="url(#bobGrad)" stroke="#345ca8" stroke-width="3" filter="url(#softShadow)" />
+              <circle cx="365" cy="300" r="9" fill="#ffffff" opacity="0.48" />
+            </g>
+
+         <g id="measureFlash" class="measure-flash">
+            <rect x="525" y="216" width="192" height="52" rx="20"
+                    fill="#ffffff"
+                    fill-opacity="0.96"
+                    stroke="#bde4ee"
+                    stroke-width="2" />
+
+            <text id="flashText"
+                    x="620"
+                    y="249"
+                    text-anchor="middle"
+                    font-size="20"
+                    font-weight="950"
+                    fill="#26344d">
+                2.00 s
+            </text>
+            </g>
+
+            <g>
+              <rect x="230" y="456" width="300" height="30" rx="15" fill="#ffffff" stroke="#d8e2ef" />
+              <text id="stageText" x="380" y="476" text-anchor="middle" font-size="14" font-weight="900" fill="#2d3a52">Klicken Sie auf „Messen“.</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="dashboard">
+          <div class="metric">
+            <span>Anzahl</span>
+            <strong id="countMetric">0</strong>
+          </div>
+          <div class="metric">
+            <span>Mittelwert</span>
+            <strong id="meanMetric">–</strong>
+          </div>
+          <div class="metric">
+            <span>Spannweite</span>
+            <strong id="rangeMetric">–</strong>
+          </div>
+          <div class="metric">
+            <span>Streuung</span>
+            <strong id="scatterMetric">–</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel analysis-panel">
+        <div class="panel-inner">
+          <h2>Diagramm und Auswertung</h2>
+          <p class="help">Die Referenzlinie kann separat eingeblendet werden.</p>
+
+          <div class="chart-wrap">
+            <div class="chart-box">
+              <svg id="chartSvg" viewBox="0 0 620 390" role="img" aria-label="Diagramm der Pendelmessungen">
+                <rect x="0" y="0" width="620" height="390" fill="transparent" />
+                <g id="chartGrid"></g>
+                <g id="chartAxes"></g>
+                <g id="chartLines"></g>
+                <g id="chartPoints"></g>
+                <g id="chartLabels"></g>
+              </svg>
+            </div>
+
+            <div class="legend-row">
+              <span class="badge">● Messwerte</span>
+              <span class="badge">— Mittelwert</span>
+              <span class="badge green">— Referenz</span>
+            </div>
+
+            <div class="solution-box">
+              <h2>Referenz und Antwort</h2>
+              <div class="legend-row">
+                <span class="badge" id="trueValueBadge">Referenz: verborgen</span>
+                <span class="badge orange" id="diffBadge">Abweichung: verborgen</span>
+                <span class="badge green" id="typeBadge">Fehlertyp: verborgen</span>
+              </div>
+              <p id="solutionText">
+                Erst messen, dann optional die Referenz anzeigen. Die Antwort zum Fehlertyp erscheint separat.
+              </p>
+              <div class="reference-note">
+                Ohne Referenzwert kann man einen systematischen Fehler nicht sicher erkennen. Man sieht vorher nur, ob die Messwerte stark oder wenig streuen.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const TRUE_PERIOD = 2.00;
+
+    const state = {
+      caseType: "statistisch",
+      bias: 0,
+      sigma: 0.12,
+      measurements: [],
+      referenceVisible: false,
+      answerVisible: false
+    };
+
+    const configs = {
+      statistisch: {
+        label: "Statistischer Fehler",
+        sigma: 0.14,
+        bias: 0,
+        explanation: "Die Messwerte streuen zufällig um die Referenz. Der Mittelwert liegt ungefähr beim wahren Wert."
+      },
+      systematisch: {
+        label: "Systematischer Fehler",
+        sigma: 0.035,
+        bias: 0.25,
+        explanation: "Die Messwerte streuen wenig, aber ihr Mittelwert ist gegenüber der Referenz dauerhaft verschoben."
+      },
+      beides: {
+        label: "Statistischer und systematischer Fehler",
+        sigma: 0.13,
+        bias: 0.25,
+        explanation: "Die Messwerte streuen und ihr Mittelwert ist gegenüber der Referenz verschoben."
+      }
+    };
+
+    const els = {
+      caseChip: document.getElementById("caseChip"),
+      newCaseBtn: document.getElementById("newCaseBtn"),
+      measureBtn: document.getElementById("measureBtn"),
+      measureTenBtn: document.getElementById("measureTenBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      referenceBtn: document.getElementById("referenceBtn"),
+      answerBtn: document.getElementById("answerBtn"),
+      feedback: document.getElementById("feedback"),
+      guessInputs: Array.from(document.querySelectorAll("input[name='guess']")),
+      stageText: document.getElementById("stageText"),
+      measureFlash: document.getElementById("measureFlash"),
+      bobRing: document.getElementById("bobRing"),
+      ringRadiusAnim: document.getElementById("ringRadiusAnim"),
+      ringOpacityAnim: document.getElementById("ringOpacityAnim"),
+      flashText: document.getElementById("flashText"),
+      countMetric: document.getElementById("countMetric"),
+      meanMetric: document.getElementById("meanMetric"),
+      rangeMetric: document.getElementById("rangeMetric"),
+      scatterMetric: document.getElementById("scatterMetric"),
+      chartGrid: document.getElementById("chartGrid"),
+      chartAxes: document.getElementById("chartAxes"),
+      chartLines: document.getElementById("chartLines"),
+      chartPoints: document.getElementById("chartPoints"),
+      chartLabels: document.getElementById("chartLabels"),
+      trueValueBadge: document.getElementById("trueValueBadge"),
+      diffBadge: document.getElementById("diffBadge"),
+      typeBadge: document.getElementById("typeBadge"),
+      solutionText: document.getElementById("solutionText")
+    };
+
+    function svgEl(tag, attrs, text) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function clear(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function gaussian() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    function round2(value) {
+      return Math.round(value * 100) / 100;
+    }
+
+    function mean(values) {
+      if (!values.length) return NaN;
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+
+    function range(values) {
+      if (!values.length) return NaN;
+      return Math.max(...values) - Math.min(...values);
+    }
+
+    function scatterLabel(span) {
+      if (!Number.isFinite(span)) return "–";
+      if (span < 0.10) return "klein";
+      if (span < 0.35) return "mittel";
+      return "gross";
+    }
+
+    function selectedGuess() {
+      const checked = els.guessInputs.find(input => input.checked);
+      return checked ? checked.value : "";
+    }
+
+    function setFeedback(text, type = "info") {
+      els.feedback.className = "feedback " + type;
+      els.feedback.textContent = text;
+    }
+
+    function newCase() {
+      const types = ["statistisch", "systematisch", "beides"];
+      const type = types[Math.floor(Math.random() * types.length)];
+      const config = configs[type];
+
+      state.caseType = type;
+      state.bias = type === "statistisch" ? 0 : (Math.random() < 0.5 ? config.bias : -config.bias);
+      state.sigma = config.sigma;
+      state.measurements = [];
+      state.referenceVisible = false;
+      state.answerVisible = false;
+
+      els.guessInputs.forEach(input => input.checked = false);
+      setFeedback("Neuer Fall gestartet. Messen Sie mehrfach und beobachten Sie Streuung und Mittelwert.", "info");
+      updateAll();
+    }
+
+    function resetMeasurements() {
+      state.measurements = [];
+      state.referenceVisible = false;
+      state.answerVisible = false;
+      setFeedback("Die Messwerte wurden gelöscht. Der aktuelle Fall bleibt gleich.", "info");
+      updateAll();
+    }
+
+    function makeMeasurement() {
+      const raw = TRUE_PERIOD + state.bias + gaussian() * state.sigma;
+      return Math.max(1.45, Math.min(2.55, round2(raw)));
+    }
+
+    function showMeasureFlash(value) {
+      els.flashText.textContent = `Messung: ${value.toFixed(2)} s`;
+
+      for (const el of [els.measureFlash]) {
+        el.classList.remove("flash-run");
+        void el.getBoundingClientRect();
+        el.classList.add("flash-run");
+      }
+
+      els.bobRing.setAttribute("r", "42");
+      els.bobRing.setAttribute("opacity", "0");
+      els.ringRadiusAnim.beginElement();
+      els.ringOpacityAnim.beginElement();
+    }
+
+    function measureOnce() {
+      const value = makeMeasurement();
+      state.measurements.push(value);
+      state.answerVisible = false;
+      els.stageText.textContent = `Letzte Messung: ${value.toFixed(2)} s`;
+      showMeasureFlash(value);
+      setFeedback("Messwert übernommen. Das Diagramm bleibt stabil; der neue Punkt wird ergänzt.", "info");
+      updateAll();
+    }
+
+    function measureTen() {
+      let last = null;
+      for (let i = 0; i < 10; i++) {
+        last = makeMeasurement();
+        state.measurements.push(last);
+      }
+      state.answerVisible = false;
+      els.stageText.textContent = `Letzte Messung: ${last.toFixed(2)} s`;
+      showMeasureFlash(last);
+      setFeedback("Zehn Messungen wurden übernommen. Vergleichen Sie Punkte und Mittelwert.", "info");
+      updateAll();
+    }
+
+    function showReference() {
+      if (state.measurements.length < 1) {
+        setFeedback("Führen Sie zuerst mindestens eine Messung durch.", "bad");
+        return;
+      }
+      state.referenceVisible = true;
+      setFeedback("Die Referenz ist eingeblendet. Vergleichen Sie nun Mittelwert und Referenzlinie.", "info");
+      updateAll();
+    }
+
+    function showAnswer() {
+      if (state.measurements.length < 3) {
+        setFeedback("Führen Sie zuerst mindestens drei Messungen durch.", "bad");
+        return;
+      }
+      state.referenceVisible = true;
+      state.answerVisible = true;
+
+      const guess = selectedGuess();
+      if (!guess) {
+        setFeedback("Wählen Sie zuerst eine Vermutung aus. Die Antwort wird trotzdem angezeigt.", "bad");
+      } else if (guess === state.caseType) {
+        setFeedback("Richtig erkannt. Ihre Vermutung passt zu den Messwerten.", "good");
+      } else if (guess === "unklar") {
+        setFeedback("Vor der Referenz war das vorsichtig korrekt. Mit Referenz sieht man jetzt den tatsächlichen Fehlertyp.", "info");
+      } else {
+        setFeedback("Noch nicht ganz. Vergleichen Sie Streuung, Mittelwert und Referenz.", "bad");
+      }
+
+      updateAll();
+    }
+
+    function updateMetrics() {
+      const values = state.measurements;
+      const m = mean(values);
+      const r = range(values);
+
+      els.countMetric.textContent = values.length;
+      els.meanMetric.textContent = values.length ? `${m.toFixed(2)} s` : "–";
+      els.rangeMetric.textContent = values.length ? `${r.toFixed(2)} s` : "–";
+      els.scatterMetric.textContent = values.length ? scatterLabel(r) : "–";
+    }
+
+    function chartCoord(i, value, count) {
+      const left = 62;
+      const right = 590;
+      const top = 26;
+      const bottom = 325;
+      const xMax = Math.max(10, count);
+      const x = left + ((i - 1) / Math.max(1, xMax - 1)) * (right - left);
+      const yMin = 1.45;
+      const yMax = 2.55;
+      const y = bottom - ((value - yMin) / (yMax - yMin)) * (bottom - top);
+      return { x, y };
+    }
+
+    function drawChart() {
+      clear(els.chartGrid);
+      clear(els.chartAxes);
+      clear(els.chartLines);
+      clear(els.chartPoints);
+      clear(els.chartLabels);
+
+      const left = 62;
+      const right = 590;
+      const top = 26;
+      const bottom = 325;
+      const values = state.measurements;
+      const count = values.length;
+      const xCount = Math.max(10, count);
+
+      for (let yv = 1.5; yv <= 2.51; yv += 0.25) {
+        const p = chartCoord(1, yv, xCount);
+        const strong = Math.abs((yv * 2) - Math.round(yv * 2)) < 0.01;
+        els.chartGrid.appendChild(svgEl("line", {
+          x1: left, x2: right, y1: p.y, y2: p.y,
+          stroke: strong ? "#d8e2ef" : "#edf2f8",
+          "stroke-width": strong ? 1.5 : 1
+        }));
+        if (strong) {
+          els.chartAxes.appendChild(svgEl("text", {
+            x: left - 12, y: p.y + 4, "text-anchor": "end",
+            "font-size": 12, "font-weight": 800, fill: "#6d7c94"
+          }, yv.toFixed(1)));
+        }
+      }
+
+      for (let xv = 1; xv <= xCount; xv += Math.max(1, Math.ceil(xCount / 10))) {
+        const p = chartCoord(xv, 1.45, xCount);
+        els.chartGrid.appendChild(svgEl("line", {
+          x1: p.x, x2: p.x, y1: top, y2: bottom,
+          stroke: "#edf2f8", "stroke-width": 1
+        }));
+      }
+
+      els.chartAxes.appendChild(svgEl("line", {
+        x1: left, x2: right, y1: bottom, y2: bottom,
+        stroke: "#8b9ab1", "stroke-width": 2
+      }));
+      els.chartAxes.appendChild(svgEl("line", {
+        x1: left, x2: left, y1: top, y2: bottom,
+        stroke: "#8b9ab1", "stroke-width": 2
+      }));
+
+      els.chartLabels.appendChild(svgEl("text", {
+        x: 326, y: 368, "text-anchor": "middle",
+        "font-size": 13, "font-weight": 900, fill: "#506178"
+      }, "Messung Nr."));
+
+      els.chartLabels.appendChild(svgEl("text", {
+        x: 18, y: 178, "text-anchor": "middle",
+        transform: "rotate(-90 18 178)",
+        "font-size": 13, "font-weight": 900, fill: "#506178"
+      }, "Zeit in s"));
+
+      if (count) {
+        const m = mean(values);
+        const pm = chartCoord(1, m, xCount);
+        els.chartLines.appendChild(svgEl("line", {
+          x1: left, x2: right, y1: pm.y, y2: pm.y,
+          stroke: "#5d83d6", "stroke-width": 3,
+          "stroke-dasharray": "9 6",
+          "stroke-linecap": "round"
+        }));
+        els.chartLabels.appendChild(svgEl("text", {
+          x: right - 6, y: pm.y - 8, "text-anchor": "end",
+          "font-size": 12, "font-weight": 900, fill: "#345ca8"
+        }, "Mittelwert"));
+
+        if (state.referenceVisible) {
+          const pt = chartCoord(1, TRUE_PERIOD, xCount);
+          els.chartLines.appendChild(svgEl("line", {
+            x1: left, x2: right, y1: pt.y, y2: pt.y,
+            stroke: "#17a66b", "stroke-width": 3,
+            "stroke-dasharray": "4 6",
+            "stroke-linecap": "round"
+          }));
+          els.chartLabels.appendChild(svgEl("text", {
+            x: right - 6, y: pt.y + 18, "text-anchor": "end",
+            "font-size": 12, "font-weight": 900, fill: "#116844"
+          }, "Referenz"));
+        }
+
+        values.forEach((value, index) => {
+          const p = chartCoord(index + 1, value, xCount);
+          els.chartPoints.appendChild(svgEl("circle", {
+            cx: p.x, cy: p.y, r: 6.2,
+            fill: "#5d83d6", stroke: "#ffffff", "stroke-width": 2.3
+          }));
+        });
+      }
+    }
+
+    function updateSolution() {
+      const values = state.measurements;
+      const m = mean(values);
+      const diff = m - TRUE_PERIOD;
+
+      if (!values.length) {
+        els.caseChip.textContent = "Fall verborgen";
+        els.trueValueBadge.textContent = "Referenz: verborgen";
+        els.diffBadge.textContent = "Abweichung: verborgen";
+        els.typeBadge.textContent = "Fehlertyp: verborgen";
+        els.solutionText.textContent = "Erst messen, dann optional die Referenz anzeigen. Die Antwort zum Fehlertyp erscheint separat.";
+        return;
+      }
+
+      if (state.referenceVisible) {
+        els.trueValueBadge.textContent = `Referenz: ${TRUE_PERIOD.toFixed(2)} s`;
+        els.diffBadge.textContent = `Mittelwert − Referenz: ${diff >= 0 ? "+" : ""}${diff.toFixed(2)} s`;
+      } else {
+        els.trueValueBadge.textContent = "Referenz: verborgen";
+        els.diffBadge.textContent = "Abweichung: verborgen";
+      }
+
+      if (state.answerVisible) {
+        const config = configs[state.caseType];
+        els.caseChip.textContent = config.label;
+        els.typeBadge.textContent = `Fehlertyp: ${config.label}`;
+        els.solutionText.textContent = config.explanation;
+      } else {
+        els.caseChip.textContent = "Fall verborgen";
+        els.typeBadge.textContent = "Fehlertyp: verborgen";
+        els.solutionText.textContent = state.referenceVisible
+          ? "Die Referenz ist sichtbar. Wählen Sie Ihre Vermutung und klicken Sie danach auf „Antwort anzeigen“."
+          : "Erst messen, dann optional die Referenz anzeigen. Die Antwort zum Fehlertyp erscheint separat.";
+      }
+    }
+
+    function updateAll() {
+      updateMetrics();
+      drawChart();
+      updateSolution();
+
+      if (!state.measurements.length) {
+        els.stageText.textContent = "Klicken Sie auf „Messen“. ";
+      }
+    }
+
+    els.newCaseBtn.addEventListener("click", newCase);
+    els.measureBtn.addEventListener("click", measureOnce);
+    els.measureTenBtn.addEventListener("click", measureTen);
+    els.resetBtn.addEventListener("click", resetMeasurements);
+    els.referenceBtn.addEventListener("click", showReference);
+    els.answerBtn.addEventListener("click", showAnswer);
+
+    newCase();
+  </script>
+</body>
+</html>

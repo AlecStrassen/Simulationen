@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interaktive Simulation einer Säure-Base-Titrationskurve">
+  <title>Interaktive Säure-Base-Titration</title>
+  <style>
+    :root {
+      --bg-a: #eef4ff;
+      --bg-b: #f7f5ff;
+      --card: rgba(255, 255, 255, 0.94);
+      --ink: #17223b;
+      --muted: #67728b;
+      --line: #dfe5f0;
+      --blue: #3767e8;
+      --blue-dark: #284db8;
+      --violet: #8357d9;
+      --green: #1ea77b;
+      --orange: #ed8f3b;
+      --shadow: 0 18px 45px rgba(45, 56, 95, 0.11);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(72, 121, 237, 0.13), transparent 30rem),
+        radial-gradient(circle at 100% 15%, rgba(132, 87, 217, 0.12), transparent 27rem),
+        linear-gradient(135deg, var(--bg-a), var(--bg-b));
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    .shell {
+      width: min(1480px, calc(100% - 40px));
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: clamp(12px, 2.5vh, 26px) 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: clamp(10px, 1.8vh, 18px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 7px;
+      color: var(--blue);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 5px rgba(30, 167, 123, 0.12);
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.85rem, 3vw, 2.75rem);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+
+    .subtitle {
+      max-width: 710px;
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .mode-pill {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border: 1px solid rgba(55, 103, 232, 0.15);
+      border-radius: 999px;
+      color: var(--blue-dark);
+      background: rgba(255, 255, 255, 0.68);
+      font-size: 0.84rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(310px, 365px);
+      gap: clamp(12px, 1.6vw, 22px);
+      min-height: 0;
+      height: 100%;
+      align-items: stretch;
+    }
+
+    .card {
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .chart-card {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+      min-height: 0;
+      height: 100%;
+      padding: clamp(13px, 1.5vw, 22px);
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .card-head h2,
+    .controls-card h2 {
+      margin: 0;
+      font-size: 1.06rem;
+      letter-spacing: -0.015em;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+    .legend i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .legend .eq-dot { background: var(--violet); }
+    .legend .current-dot { background: var(--green); }
+
+    .plot-wrap {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid #e5eaf3;
+      border-radius: 17px;
+      background: linear-gradient(180deg, #fcfdff, #f8faff);
+    }
+
+    #chart {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      touch-action: none;
+    }
+
+    .tooltip {
+      position: absolute;
+      z-index: 4;
+      min-width: 122px;
+      padding: 8px 10px;
+      border: 1px solid rgba(37, 56, 98, 0.1);
+      border-radius: 10px;
+      color: white;
+      background: rgba(23, 34, 59, 0.92);
+      box-shadow: 0 8px 20px rgba(23, 34, 59, 0.18);
+      font-size: 0.76rem;
+      line-height: 1.45;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, calc(-100% - 13px));
+      transition: opacity 120ms ease;
+    }
+
+    .tooltip.show { opacity: 1; }
+
+    .readouts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metric {
+      min-width: 0;
+      padding: 12px 13px;
+      border: 1px solid #e7ebf3;
+      border-radius: 14px;
+      background: #fbfcff;
+    }
+
+    .metric-label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      display: block;
+      overflow: hidden;
+      font-size: 1.05rem;
+      font-weight: 780;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .metric.ph .metric-value { color: var(--blue); }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 43px;
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      color: #245044;
+      background: rgba(30, 167, 123, 0.09);
+      font-size: 0.88rem;
+      font-weight: 720;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-row::before {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--green);
+      content: "";
+    }
+
+    .status-row.jump {
+      color: #75491f;
+      background: rgba(237, 143, 59, 0.13);
+    }
+
+    .status-row.jump::before { background: var(--orange); }
+
+    .explanation {
+      position: relative;
+      height: 78px;
+      margin-top: 14px;
+      padding: 16px 17px 16px 48px;
+      border: 1px solid rgba(131, 87, 217, 0.13);
+      border-radius: 15px;
+      color: #4d4964;
+      background: linear-gradient(135deg, rgba(131, 87, 217, 0.075), rgba(55, 103, 232, 0.045));
+      font-size: 0.89rem;
+      overflow: hidden;
+    }
+
+    .explanation::before {
+      position: absolute;
+      top: 15px;
+      left: 16px;
+      display: grid;
+      width: 23px;
+      height: 23px;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--violet);
+      font-size: 0.78rem;
+      font-weight: 800;
+      content: "i";
+    }
+
+    .explanation strong { color: #3c3658; }
+
+    .controls-card {
+      position: static;
+      min-height: 0;
+      height: 100%;
+      padding: clamp(14px, 1.5vw, 21px);
+      overflow: hidden;
+    }
+
+    .controls-card > h2 { margin-bottom: 17px; }
+
+    .field { margin-bottom: 17px; }
+
+    .field-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+    }
+
+    label {
+      color: #36415b;
+      font-size: 0.82rem;
+      font-weight: 720;
+    }
+
+    .unit { color: #8a93a7; font-size: 0.7rem; }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid #dce2ed;
+      border-radius: 10px;
+      color: var(--ink);
+      outline: none;
+      background: #fff;
+      font: inherit;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    select {
+      height: 43px;
+      padding: 0 34px 0 12px;
+      cursor: pointer;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(55, 103, 232, 0.11);
+    }
+
+    .input-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 83px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="number"] {
+      height: 36px;
+      padding: 0 8px;
+      text-align: right;
+      font-size: 0.82rem;
+      font-weight: 680;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 5px;
+      margin: 0;
+      border-radius: 999px;
+      outline: none;
+      background: linear-gradient(90deg, var(--blue) var(--fill, 50%), #dfe5ef var(--fill, 50%));
+      appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 17px;
+      height: 17px;
+      border: 3px solid white;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 2px 7px rgba(38, 66, 132, 0.35);
+      cursor: pointer;
+      appearance: none;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 3px solid white;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 2px 7px rgba(38, 66, 132, 0.35);
+      cursor: pointer;
+    }
+
+    .current-field {
+      margin: 4px -9px 17px;
+      padding: 14px 9px;
+      border: 1px solid rgba(30, 167, 123, 0.16);
+      border-radius: 14px;
+      background: rgba(30, 167, 123, 0.055);
+    }
+
+    .current-field input[type="range"] {
+      background: linear-gradient(90deg, var(--green) var(--fill, 50%), #dfe5ef var(--fill, 50%));
+    }
+
+    .current-field input[type="range"]::-webkit-slider-thumb { background: var(--green); }
+    .current-field input[type="range"]::-moz-range-thumb { background: var(--green); }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 3px;
+      padding-top: 16px;
+      border-top: 1px solid #e8ecf3;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      accent-color: var(--violet);
+    }
+
+    .check-row span { color: #4d5770; font-size: 0.82rem; font-weight: 680; }
+
+    .equivalence-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 5px 12px;
+      margin-top: 15px;
+      padding: 13px;
+      border-radius: 13px;
+      color: #5a5273;
+      background: #f7f5fc;
+      font-size: 0.78rem;
+    }
+
+    .equivalence-box strong { color: var(--violet); text-align: right; }
+
+    .hidden { display: none !important; }
+
+    /* SVG styling */
+    .grid-line { stroke: #e7ebf2; stroke-width: 1; }
+    .grid-line.major { stroke: #dce2ec; }
+    .axis-line { stroke: #8f99ad; stroke-width: 1.2; }
+    .tick-text { fill: #7a8499; font-size: 12px; }
+    .axis-title { fill: #4f5970; font-size: 13px; font-weight: 700; }
+    .curve-halo { fill: none; stroke: white; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+    .curve { fill: none; stroke: url(#curveGradient); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .helper-line { stroke: var(--violet); stroke-width: 1.5; stroke-dasharray: 6 6; opacity: 0.7; }
+    .helper-label { fill: var(--violet); font-size: 11px; font-weight: 750; }
+    .half-line { stroke: var(--orange); stroke-width: 1.3; stroke-dasharray: 4 6; opacity: 0.75; }
+    .half-label { fill: #c26a24; font-size: 11px; font-weight: 750; }
+    .point-ring { fill: rgba(30, 167, 123, 0.14); }
+    .point-core { fill: var(--green); stroke: white; stroke-width: 3; }
+    .hover-dot { fill: var(--ink); stroke: white; stroke-width: 2; pointer-events: none; }
+
+    @media (max-width: 1040px) {
+      .dashboard { grid-template-columns: minmax(0, 1fr) 320px; }
+      .readouts { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-height: 760px) and (min-width: 801px) {
+      .page-head { align-items: center; }
+      .eyebrow { margin-bottom: 2px; font-size: 0.68rem; }
+      h1 { font-size: 1.7rem; }
+      .subtitle { display: none; }
+      .controls-card { padding: 12px 15px; }
+      .controls-card > h2 { margin-bottom: 8px; }
+      .field { margin-bottom: 9px; }
+      .field-head { margin-bottom: 3px; }
+      select { height: 35px; }
+      input[type="number"] { height: 30px; }
+      .current-field { margin: 2px -5px 9px; padding: 7px 5px; }
+      .check-row { padding-top: 8px; }
+      .equivalence-box { margin-top: 8px; padding: 8px 11px; }
+      .readouts { margin-top: 8px; }
+      .metric { padding: 8px 11px; }
+      .status-row { height: 36px; margin-top: 7px; padding: 8px 11px; }
+      .explanation { height: 64px; margin-top: 7px; padding-top: 10px; padding-bottom: 10px; }
+      .explanation::before { top: 10px; }
+    }
+
+    @media (max-width: 800px) {
+      .shell { width: calc(100% - 16px); padding: 8px 0; }
+      .page-head { align-items: center; flex-direction: row; gap: 10px; margin-bottom: 8px; }
+      .eyebrow, .subtitle { display: none; }
+      h1 { font-size: clamp(1.3rem, 5vw, 1.75rem); }
+      .mode-pill { padding: 6px 10px; font-size: 0.72rem; }
+      .dashboard {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 8px;
+      }
+      .controls-card {
+        grid-row: 1;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px 9px;
+        height: auto;
+        padding: 9px;
+        overflow: hidden;
+      }
+      .controls-card > h2 { display: none; }
+      .controls-card .field { min-width: 0; margin: 0; }
+      .controls-card .field-head { margin-bottom: 2px; }
+      .controls-card label { overflow: hidden; font-size: 0.67rem; text-overflow: ellipsis; white-space: nowrap; }
+      .controls-card .unit { display: none; }
+      .controls-card .input-pair { grid-template-columns: minmax(35px, 1fr) 58px; gap: 5px; }
+      .controls-card select { height: 31px; padding-left: 7px; font-size: 0.7rem; }
+      .controls-card input[type="number"] { height: 28px; padding: 0 4px; font-size: 0.7rem; }
+      .controls-card .current-field { margin: 0; padding: 4px; }
+      .controls-card .check-row {
+        align-self: center;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .controls-card .check-row span { font-size: 0.67rem; line-height: 1.2; }
+      .controls-card .equivalence-box {
+        align-self: stretch;
+        margin: 0;
+        padding: 5px 7px;
+        font-size: 0.66rem;
+      }
+      .chart-card { grid-row: 2; padding: 10px; }
+      .card-head { margin-bottom: 6px; }
+      .readouts { gap: 6px; margin-top: 7px; }
+      .metric { padding: 7px 9px; }
+      .metric-label { font-size: 0.61rem; }
+      .metric-value { font-size: 0.88rem; }
+      .status-row { height: 32px; margin-top: 6px; padding: 7px 9px; font-size: 0.75rem; }
+      .explanation { height: 56px; margin-top: 6px; padding: 8px 10px 8px 38px; font-size: 0.74rem; line-height: 1.35; }
+      .explanation::before { top: 8px; left: 10px; width: 20px; height: 20px; }
+    }
+
+    @media (max-width: 520px) {
+      .mode-pill { display: none; }
+      .controls-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-head { gap: 7px; }
+      .card-head h2 { font-size: 0.9rem; }
+      .legend { gap: 6px; font-size: 0.62rem; }
+      .readouts { grid-template-columns: 1fr 1fr; }
+      .metric { padding: 6px 8px; }
+      .metric-value { font-size: 0.82rem; }
+    }
+
+    @media (max-height: 650px) {
+      .shell { padding-top: 5px; padding-bottom: 5px; }
+      .page-head { margin-bottom: 5px; }
+      .explanation { display: none; }
+      .status-row { margin-top: 5px; }
+      .readouts { margin-top: 5px; }
+    }
+
+    /* ---------- Glass-Dashboard mit linker Seitenleiste ---------- */
+    body {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 10% 15%, rgba(91, 137, 255, 0.42), transparent 31rem),
+        radial-gradient(circle at 88% 8%, rgba(151, 101, 232, 0.34), transparent 30rem),
+        radial-gradient(circle at 70% 100%, rgba(68, 203, 171, 0.24), transparent 35rem),
+        linear-gradient(145deg, #dfe9fa 0%, #eee9fa 50%, #e2f3f0 100%);
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: -1;
+      border-radius: 50%;
+      filter: blur(2px);
+      content: "";
+      pointer-events: none;
+    }
+
+    body::before {
+      top: 12%;
+      left: 29%;
+      width: 170px;
+      height: 170px;
+      background: rgba(116, 91, 224, 0.16);
+    }
+
+    body::after {
+      right: 7%;
+      bottom: 7%;
+      width: 220px;
+      height: 220px;
+      background: rgba(37, 183, 144, 0.13);
+    }
+
+    .dashboard {
+      grid-template-columns: clamp(280px, 23vw, 335px) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .card {
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.60), rgba(246, 249, 255, 0.38));
+      box-shadow:
+        0 22px 55px rgba(48, 57, 104, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+    }
+
+    .controls-card {
+      grid-column: 1;
+      grid-row: 1;
+      display: block;
+      height: 100%;
+      padding: 18px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.66), rgba(238, 242, 255, 0.40));
+    }
+
+    .chart-card {
+      grid-column: 2;
+      grid-row: 1;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.64), rgba(246, 250, 255, 0.42));
+    }
+
+    .plot-wrap {
+      border-color: rgba(255, 255, 255, 0.7);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.54), rgba(241, 246, 255, 0.30));
+      box-shadow: inset 0 1px 12px rgba(56, 73, 124, 0.05);
+      backdrop-filter: blur(12px);
+    }
+
+    .metric,
+    .status-row,
+    .explanation,
+    .equivalence-box {
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+    }
+
+    .metric { background: rgba(255, 255, 255, 0.43); }
+
+    select,
+    input[type="number"] {
+      border-color: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(8px);
+    }
+
+    .side-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin: 12px 0 16px;
+      padding: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      border-radius: 13px;
+      background: rgba(99, 111, 162, 0.09);
+      box-shadow: inset 0 1px 5px rgba(51, 64, 110, 0.05);
+    }
+
+    .side-tab {
+      min-width: 0;
+      height: 34px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 9px;
+      color: #69748c;
+      background: transparent;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .side-tab:hover { color: var(--blue-dark); }
+
+    .side-tab.active {
+      color: var(--blue-dark);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 5px 14px rgba(50, 64, 116, 0.12), inset 0 1px 0 white;
+    }
+
+    .side-tab:active { transform: scale(0.98); }
+    .tab-panel:not(.active) { display: none; }
+
+    .acid-intro {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 11px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.64);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .acid-intro-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 12px;
+      color: white;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      box-shadow: 0 7px 18px rgba(79, 83, 194, 0.24);
+      font-size: 0.75rem;
+      font-weight: 850;
+    }
+
+    .acid-intro strong,
+    .acid-intro small { display: block; }
+    .acid-intro strong { font-size: 0.82rem; }
+    .acid-intro small { margin-top: 1px; color: var(--muted); font-size: 0.64rem; line-height: 1.25; }
+
+    .acid-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .acid-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 0;
+      min-height: 45px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      border-radius: 12px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.31);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    }
+
+    .acid-option:hover {
+      transform: translateY(-1px);
+      border-color: rgba(86, 105, 213, 0.26);
+      background: rgba(255, 255, 255, 0.53);
+    }
+
+    .acid-option.active {
+      border-color: rgba(55, 103, 232, 0.28);
+      background: linear-gradient(135deg, rgba(79, 118, 232, 0.15), rgba(132, 87, 217, 0.10));
+      box-shadow: 0 7px 18px rgba(61, 76, 144, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .acid-option span,
+    .acid-option strong,
+    .acid-option small { display: block; min-width: 0; }
+    .acid-option strong { overflow: hidden; font-size: 0.76rem; text-overflow: ellipsis; white-space: nowrap; }
+    .acid-option small { margin-top: 1px; color: var(--muted); font-size: 0.64rem; }
+    .acid-option b {
+      flex: 0 0 auto;
+      margin-left: 8px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      color: var(--violet);
+      background: rgba(255, 255, 255, 0.56);
+      font-size: 0.68rem;
+    }
+
+    .acid-note {
+      margin: 9px 2px 0;
+      color: var(--muted);
+      font-size: 0.61rem;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 1040px) {
+      .dashboard { grid-template-columns: clamp(260px, 29vw, 300px) minmax(0, 1fr); }
+    }
+
+    @media (max-width: 800px) {
+      .dashboard {
+        grid-template-columns: clamp(220px, 36vw, 280px) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .controls-card {
+        grid-column: 1;
+        grid-row: 1;
+        display: block;
+        height: 100%;
+        padding: 11px;
+      }
+      .chart-card { grid-column: 2; grid-row: 1; }
+      .controls-card > h2 { display: block; margin-bottom: 0; }
+      .controls-card .field { margin-bottom: 10px; }
+      .controls-card .field-head { margin-bottom: 3px; }
+      .controls-card label { overflow: visible; font-size: 0.72rem; text-overflow: initial; white-space: normal; }
+      .controls-card .unit { display: inline; }
+      .controls-card .input-pair { grid-template-columns: minmax(35px, 1fr) 62px; gap: 6px; }
+      .controls-card select { height: 34px; padding-left: 8px; font-size: 0.72rem; }
+      .controls-card input[type="number"] { height: 29px; font-size: 0.7rem; }
+      .controls-card .current-field { margin: 0 -4px 9px; padding: 6px 4px; }
+      .controls-card .check-row { margin: 0; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.55); }
+      .controls-card .check-row span { font-size: 0.67rem; }
+      .controls-card .equivalence-box { margin-top: 8px; padding: 7px; font-size: 0.67rem; }
+      .side-tabs { margin: 8px 0 10px; }
+      .side-tab { height: 30px; padding: 0 4px; font-size: 0.66rem; }
+      .acid-intro { padding: 7px; margin-bottom: 7px; }
+      .acid-intro-icon { width: 32px; height: 32px; }
+      .acid-list { gap: 4px; }
+      .acid-option { min-height: 38px; padding: 5px 7px; }
+      .acid-note { font-size: 0.56rem; }
+    }
+
+    @media (max-height: 760px) {
+      .controls-card { padding-top: 10px; padding-bottom: 10px; }
+      .controls-card > h2 { font-size: 0.92rem; }
+      .side-tabs { margin-top: 7px; margin-bottom: 9px; }
+      .side-tab { height: 29px; }
+      .acid-intro { display: none; }
+      .acid-option { min-height: 36px; padding-top: 4px; padding-bottom: 4px; }
+      .acid-list { gap: 4px; }
+      .acid-note { margin-top: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Chemie · Interaktive Simulation</p>
+        <h1>Säure-Base-Titration</h1>
+        <p class="subtitle">Beobachte, wie sich der pH-Wert beim schrittweisen Zugeben einer Base verändert – vom Säureüberschuss bis über den Äquivalenzpunkt hinaus.</p>
+      </div>
+      <div class="mode-pill" id="modePill">HCl + NaOH</div>
+    </header>
+
+    <section class="dashboard">
+      <article class="card chart-card">
+        <div class="card-head">
+          <h2>Titrationskurve</h2>
+          <div class="legend" aria-label="Legende">
+            <span><i></i>pH-Kurve</span>
+            <span><i class="eq-dot"></i>Äquivalenzpunkt</span>
+            <span><i class="current-dot"></i>Aktueller Punkt</span>
+          </div>
+        </div>
+
+        <div class="plot-wrap" id="plotWrap">
+          <svg id="chart" viewBox="0 0 920 520" role="img" aria-label="Diagramm der Titrationskurve"></svg>
+          <div class="tooltip" id="tooltip" role="status"></div>
+        </div>
+
+        <div class="readouts" aria-live="polite">
+          <div class="metric">
+            <span class="metric-label">Basevolumen</span>
+            <span class="metric-value" id="volumeOut">0,00 mL</span>
+          </div>
+          <div class="metric ph">
+            <span class="metric-label">pH-Wert</span>
+            <span class="metric-value" id="phOut">1,00</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Stoffmenge Säure</span>
+            <span class="metric-value" id="acidMolesOut">2,50 mmol</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Stoffmenge Base</span>
+            <span class="metric-value" id="baseMolesOut">0,00 mmol</span>
+          </div>
+        </div>
+
+        <div class="status-row" id="statusOut">Vor dem Äquivalenzpunkt</div>
+        <div class="explanation" id="explanation"></div>
+      </article>
+
+      <aside class="card controls-card">
+        <h2>Einstellungen</h2>
+
+        <div class="side-tabs" role="tablist" aria-label="Seitennavigation">
+          <button class="side-tab active" type="button" role="tab" aria-selected="true" aria-controls="parametersPanel" data-tab="parametersPanel">Parameter</button>
+          <button class="side-tab" type="button" role="tab" aria-selected="false" aria-controls="acidsPanel" data-tab="acidsPanel">Säure wählen</button>
+        </div>
+
+        <div class="tab-panel active" id="parametersPanel" role="tabpanel">
+
+        <div class="field">
+          <div class="field-head"><label for="acidType">Titrationsart</label></div>
+          <select id="acidType">
+            <option value="strong">Starke Säure + starke Base</option>
+            <option value="weak">Schwache Säure + starke Base</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="acidVolumeRange">Startvolumen der Säure</label>
+            <span class="unit">mL</span>
+          </div>
+          <div class="input-pair">
+            <input id="acidVolumeRange" type="range" min="5" max="100" step="1" value="25">
+            <input id="acidVolumeNumber" type="number" min="5" max="100" step="1" value="25" aria-label="Startvolumen der Säure in Milliliter">
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="acidConcRange">Konzentration der Säure</label>
+            <span class="unit">mol/L</span>
+          </div>
+          <div class="input-pair">
+            <input id="acidConcRange" type="range" min="0.01" max="0.50" step="0.01" value="0.10">
+            <input id="acidConcNumber" type="number" min="0.01" max="0.50" step="0.01" value="0.10" aria-label="Konzentration der Säure in Mol pro Liter">
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="baseConcRange">Konzentration der Base</label>
+            <span class="unit">mol/L</span>
+          </div>
+          <div class="input-pair">
+            <input id="baseConcRange" type="range" min="0.01" max="0.50" step="0.01" value="0.10">
+            <input id="baseConcNumber" type="number" min="0.01" max="0.50" step="0.01" value="0.10" aria-label="Konzentration der Base in Mol pro Liter">
+          </div>
+        </div>
+
+        <div class="field hidden" id="pkaField">
+          <div class="field-head">
+            <label for="pkaRange">pKs-Wert der Säure</label>
+            <span class="unit">pKs</span>
+          </div>
+          <div class="input-pair">
+            <input id="pkaRange" type="range" min="2.00" max="10.00" step="0.01" value="4.76">
+            <input id="pkaNumber" type="number" min="2.00" max="10.00" step="0.01" value="4.76" aria-label="pKs-Wert der schwachen Säure">
+          </div>
+        </div>
+
+        <div class="field current-field">
+          <div class="field-head">
+            <label for="baseVolumeRange">Aktuell zugegebene Base</label>
+            <span class="unit">mL</span>
+          </div>
+          <div class="input-pair">
+            <input id="baseVolumeRange" type="range" min="0" max="50" step="0.05" value="0">
+            <input id="baseVolumeNumber" type="number" min="0" max="50" step="0.05" value="0" aria-label="Aktuell zugegebenes Basevolumen in Milliliter">
+          </div>
+        </div>
+
+        <label class="check-row" for="showHelpers">
+          <input id="showHelpers" type="checkbox" checked>
+          <span>Hilfslinien und besondere Punkte anzeigen</span>
+        </label>
+
+        <div class="equivalence-box">
+          <span>Äquivalenzvolumen</span><strong id="eqVolumeOut">25,00 mL</strong>
+          <span id="halfLabel" class="hidden">Halbäquivalenzvolumen</span><strong id="halfVolumeOut" class="hidden">12,50 mL</strong>
+        </div>
+        </div>
+
+        <div class="tab-panel" id="acidsPanel" role="tabpanel" hidden>
+          <div class="acid-intro">
+            <span class="acid-intro-icon">HA</span>
+            <div><strong>Säurebibliothek</strong><small>Übliche pKs-Näherungswerte in Wasser bei 25 °C</small></div>
+          </div>
+
+          <div class="acid-list" id="acidList">
+            <button class="acid-option active" type="button" data-name="Salzsäure" data-formula="HCl" data-type="strong">
+              <span><strong>Salzsäure</strong><small>HCl</small></span><b>stark</b>
+            </button>
+            <button class="acid-option" type="button" data-name="Methansäure" data-formula="HCOOH" data-type="weak" data-pka="3.75">
+              <span><strong>Methansäure</strong><small>HCOOH</small></span><b>3,75</b>
+            </button>
+            <button class="acid-option" type="button" data-name="Ethansäure" data-formula="CH₃COOH" data-type="weak" data-pka="4.76">
+              <span><strong>Ethansäure</strong><small>CH₃COOH</small></span><b>4,76</b>
+            </button>
+            <button class="acid-option" type="button" data-name="Benzoesäure" data-formula="C₆H₅COOH" data-type="weak" data-pka="4.20">
+              <span><strong>Benzoesäure</strong><small>C₆H₅COOH</small></span><b>4,20</b>
+            </button>
+            <button class="acid-option" type="button" data-name="Milchsäure" data-formula="C₃H₆O₃" data-type="weak" data-pka="3.86">
+              <span><strong>Milchsäure</strong><small>C₃H₆O₃</small></span><b>3,86</b>
+            </button>
+            <button class="acid-option" type="button" data-name="Flusssäure" data-formula="HF" data-type="weak" data-pka="3.17">
+              <span><strong>Flusssäure</strong><small>HF</small></span><b>3,17</b>
+            </button>
+            <button class="acid-option" type="button" data-name="Hypochlorige Säure" data-formula="HClO" data-type="weak" data-pka="7.53">
+              <span><strong>Hypochlorige Säure</strong><small>HClO</small></span><b>7,53</b>
+            </button>
+            <button class="acid-option" type="button" data-name="Blausäure" data-formula="HCN" data-type="weak" data-pka="9.21">
+              <span><strong>Blausäure</strong><small>HCN</small></span><b>9,21</b>
+            </button>
+          </div>
+
+          <p class="acid-note">Die Kurvenberechnung nutzt ein einprotoniges Säuremodell. Angegebene pKs-Werte sind gerundete Unterrichtswerte und können mit Temperatur und Ionenstärke leicht variieren.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    // ---------- Konstanten und DOM-Referenzen ----------
+    const KW = 1e-14;
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const chart = document.getElementById("chart");
+    const tooltip = document.getElementById("tooltip");
+    const plotWrap = document.getElementById("plotWrap");
+
+    const controls = {
+      acidType: document.getElementById("acidType"),
+      acidVolume: pair("acidVolume"),
+      acidConc: pair("acidConc"),
+      baseConc: pair("baseConc"),
+      pka: pair("pka"),
+      baseVolume: pair("baseVolume"),
+      helpers: document.getElementById("showHelpers")
+    };
+
+    const outputs = {
+      volume: document.getElementById("volumeOut"),
+      ph: document.getElementById("phOut"),
+      acidMoles: document.getElementById("acidMolesOut"),
+      baseMoles: document.getElementById("baseMolesOut"),
+      status: document.getElementById("statusOut"),
+      explanation: document.getElementById("explanation"),
+      eqVolume: document.getElementById("eqVolumeOut"),
+      halfVolume: document.getElementById("halfVolumeOut"),
+      modePill: document.getElementById("modePill")
+    };
+
+    const plot = { left: 76, right: 882, top: 28, bottom: 455 };
+    let state = {};
+    let selectedAcid = { name: "Salzsäure", formula: "HCl", type: "strong" };
+
+    function pair(name) {
+      return {
+        range: document.getElementById(name + "Range"),
+        number: document.getElementById(name + "Number")
+      };
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function fmt(value, digits = 2) {
+      return Number(value).toLocaleString("de-CH", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function svgEl(name, attrs = {}, text = "") {
+      const element = document.createElementNS(SVG_NS, name);
+      Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    // ---------- Chemische Berechnungen ----------
+    function readState() {
+      const acidVolume = Number(controls.acidVolume.range.value);
+      const acidConc = Number(controls.acidConc.range.value);
+      const baseConc = Number(controls.baseConc.range.value);
+      const eqVolume = acidConc * acidVolume / baseConc;
+      const maxBaseVolume = 2 * eqVolume;
+      const baseVolume = clamp(Number(controls.baseVolume.range.value), 0, maxBaseVolume);
+
+      return {
+        type: controls.acidType.value,
+        acidVolume,
+        acidConc,
+        baseConc,
+        pka: Number(controls.pka.range.value),
+        baseVolume,
+        eqVolume,
+        maxBaseVolume,
+        acidMoles: acidConc * acidVolume, // mol/L · mL = mmol
+        baseMoles: baseConc * baseVolume
+      };
+    }
+
+    // Exakte Ladungsbilanz für starke Säure/Base einschließlich Wasserautoprotolyse.
+    function strongAcidPH(baseVolume, s) {
+      const totalVolumeL = (s.acidVolume + baseVolume) / 1000;
+      const cAcidIon = (s.acidConc * s.acidVolume / 1000) / totalVolumeL;
+      const cBaseIon = (s.baseConc * baseVolume / 1000) / totalVolumeL;
+      const difference = cAcidIon - cBaseIon;
+      const root = Math.sqrt(difference * difference + 4 * KW);
+
+      // Zwei algebraisch äquivalente Formen verhindern Auslöschung bei Baseüberschuss.
+      const hydrogen = difference >= 0
+        ? (difference + root) / 2
+        : (2 * KW) / (root - difference);
+      return -Math.log10(hydrogen);
+    }
+
+    // Für HA gilt die Ladungsbilanz:
+    // [H+] + [Na+] = [OH-] + [A-], mit [A-] = c(HA)·Ka/(Ka+[H+]).
+    // Die monotone Gleichung wird logarithmisch per Bisektion gelöst; das ist auch
+    // am Äquivalenzpunkt und bei sehr kleinen Konzentrationen numerisch stabil.
+    function weakAcidPH(baseVolume, s) {
+      const totalVolumeL = (s.acidVolume + baseVolume) / 1000;
+      const totalAcid = (s.acidConc * s.acidVolume / 1000) / totalVolumeL;
+      const sodium = (s.baseConc * baseVolume / 1000) / totalVolumeL;
+      const ka = Math.pow(10, -s.pka);
+
+      function balance(logH) {
+        const h = Math.pow(10, logH);
+        return h + sodium - KW / h - totalAcid * ka / (ka + h);
+      }
+
+      let low = -16;
+      let high = 1;
+      for (let i = 0; i < 90; i++) {
+        const mid = (low + high) / 2;
+        if (balance(mid) > 0) high = mid;
+        else low = mid;
+      }
+      return -(low + high) / 2;
+    }
+
+    function calculatePH(baseVolume, s) {
+      const value = s.type === "strong"
+        ? strongAcidPH(baseVolume, s)
+        : weakAcidPH(baseVolume, s);
+      return clamp(value, 0, 14);
+    }
+
+    // ---------- Diagramm ----------
+    function xScale(volume, s) {
+      return plot.left + (volume / s.maxBaseVolume) * (plot.right - plot.left);
+    }
+
+    function yScale(ph) {
+      return plot.bottom - (ph / 14) * (plot.bottom - plot.top);
+    }
+
+    function drawChart(s) {
+      chart.replaceChildren();
+
+      const defs = svgEl("defs");
+      const gradient = svgEl("linearGradient", { id: "curveGradient", x1: "0%", y1: "100%", x2: "100%", y2: "0%" });
+      gradient.append(
+        svgEl("stop", { offset: "0%", "stop-color": "#3767e8" }),
+        svgEl("stop", { offset: "58%", "stop-color": "#8357d9" }),
+        svgEl("stop", { offset: "100%", "stop-color": "#1ea77b" })
+      );
+      const clip = svgEl("clipPath", { id: "plotClip" });
+      clip.append(svgEl("rect", {
+        x: plot.left,
+        y: plot.top,
+        width: plot.right - plot.left,
+        height: plot.bottom - plot.top
+      }));
+      defs.append(gradient, clip);
+      chart.append(defs);
+
+      // Horizontales pH-Raster.
+      for (let ph = 0; ph <= 14; ph++) {
+        const y = yScale(ph);
+        chart.append(svgEl("line", {
+          x1: plot.left, y1: y, x2: plot.right, y2: y,
+          class: ph % 2 === 0 ? "grid-line major" : "grid-line"
+        }));
+        if (ph % 2 === 0) {
+          chart.append(svgEl("text", { x: plot.left - 14, y: y + 4, "text-anchor": "end", class: "tick-text" }, String(ph)));
+        }
+      }
+
+      // Vertikales Volumenraster.
+      for (let i = 0; i <= 5; i++) {
+        const volume = s.maxBaseVolume * i / 5;
+        const x = xScale(volume, s);
+        chart.append(svgEl("line", { x1: x, y1: plot.top, x2: x, y2: plot.bottom, class: "grid-line" }));
+        chart.append(svgEl("text", { x, y: plot.bottom + 23, "text-anchor": "middle", class: "tick-text" }, fmt(volume, volume >= 100 ? 0 : 1)));
+      }
+
+      chart.append(
+        svgEl("line", { x1: plot.left, y1: plot.bottom, x2: plot.right, y2: plot.bottom, class: "axis-line" }),
+        svgEl("line", { x1: plot.left, y1: plot.top, x2: plot.left, y2: plot.bottom, class: "axis-line" }),
+        svgEl("text", { x: (plot.left + plot.right) / 2, y: 505, "text-anchor": "middle", class: "axis-title" }, "Zugegebenes Volumen der Base in mL"),
+        svgEl("text", {
+          x: 20,
+          y: (plot.top + plot.bottom) / 2,
+          transform: `rotate(-90 20 ${(plot.top + plot.bottom) / 2})`,
+          "text-anchor": "middle",
+          class: "axis-title"
+        }, "pH-Wert")
+      );
+
+      if (controls.helpers.checked) drawHelpers(s);
+
+      // Dichtere Abtastung um den Äquivalenzpunkt erhält den steilen Kurvenverlauf.
+      const volumes = [];
+      const regularSamples = 480;
+      for (let i = 0; i <= regularSamples; i++) volumes.push(s.maxBaseVolume * i / regularSamples);
+      for (let i = -80; i <= 80; i++) {
+        const offset = s.eqVolume * i / 4000;
+        volumes.push(clamp(s.eqVolume + offset, 0, s.maxBaseVolume));
+      }
+      volumes.push(s.eqVolume, s.baseVolume);
+      volumes.sort((a, b) => a - b);
+
+      let pathData = "";
+      let previous = -1;
+      volumes.forEach((volume) => {
+        if (Math.abs(volume - previous) < 1e-10) return;
+        const x = xScale(volume, s);
+        const y = yScale(calculatePH(volume, s));
+        pathData += `${pathData ? " L" : "M"} ${x.toFixed(2)} ${y.toFixed(2)}`;
+        previous = volume;
+      });
+
+      const curveGroup = svgEl("g", { "clip-path": "url(#plotClip)" });
+      curveGroup.append(
+        svgEl("path", { d: pathData, class: "curve-halo" }),
+        svgEl("path", { d: pathData, class: "curve" })
+      );
+      chart.append(curveGroup);
+
+      drawCurrentPoint(s);
+
+      const hoverDot = svgEl("circle", { id: "hoverDot", r: 5, class: "hover-dot", visibility: "hidden" });
+      chart.append(hoverDot);
+      chart.append(svgEl("rect", {
+        id: "interactionLayer",
+        x: plot.left,
+        y: plot.top,
+        width: plot.right - plot.left,
+        height: plot.bottom - plot.top,
+        fill: "transparent",
+        cursor: "crosshair"
+      }));
+      attachTooltipHandlers(s);
+    }
+
+    function drawHelpers(s) {
+      const eqX = xScale(s.eqVolume, s);
+      const eqPH = calculatePH(s.eqVolume, s);
+      const eqY = yScale(eqPH);
+
+      chart.append(
+        svgEl("line", { x1: eqX, y1: plot.top, x2: eqX, y2: plot.bottom, class: "helper-line" }),
+        svgEl("line", { x1: plot.left, y1: eqY, x2: eqX, y2: eqY, class: "helper-line" }),
+        svgEl("circle", { cx: eqX, cy: eqY, r: 7, fill: "#8357d9", stroke: "white", "stroke-width": 3 }),
+        svgEl("text", { x: eqX + 9, y: plot.top + 16, class: "helper-label" }, "Äquivalenzpunkt")
+      );
+
+      if (s.type === "weak") {
+        const halfVolume = s.eqVolume / 2;
+        const halfX = xScale(halfVolume, s);
+        const halfY = yScale(calculatePH(halfVolume, s));
+        chart.append(
+          svgEl("line", { x1: halfX, y1: halfY, x2: halfX, y2: plot.bottom, class: "half-line" }),
+          svgEl("circle", { cx: halfX, cy: halfY, r: 6, fill: "#ed8f3b", stroke: "white", "stroke-width": 3 }),
+          svgEl("text", { x: halfX + 9, y: halfY - 10, class: "half-label" }, "Halbäquivalenzpunkt: pH = pKs")
+        );
+      }
+    }
+
+    function drawCurrentPoint(s) {
+      const x = xScale(s.baseVolume, s);
+      const y = yScale(calculatePH(s.baseVolume, s));
+      chart.append(
+        svgEl("circle", { cx: x, cy: y, r: 13, class: "point-ring" }),
+        svgEl("circle", { cx: x, cy: y, r: 6.5, class: "point-core" })
+      );
+    }
+
+    function attachTooltipHandlers(s) {
+      const layer = document.getElementById("interactionLayer");
+      const hoverDot = document.getElementById("hoverDot");
+
+      layer.addEventListener("pointermove", (event) => {
+        const matrix = chart.getScreenCTM();
+        if (!matrix) return;
+        const pointer = chart.createSVGPoint();
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        const localPointer = pointer.matrixTransform(matrix.inverse());
+        const svgX = localPointer.x;
+        const volume = clamp((svgX - plot.left) / (plot.right - plot.left) * s.maxBaseVolume, 0, s.maxBaseVolume);
+        const ph = calculatePH(volume, s);
+        const x = xScale(volume, s);
+        const y = yScale(ph);
+
+        hoverDot.setAttribute("cx", x);
+        hoverDot.setAttribute("cy", y);
+        hoverDot.setAttribute("visibility", "visible");
+        tooltip.innerHTML = `<strong>${fmt(volume, 2)} mL</strong><br>pH ${fmt(ph, 2)}`;
+
+        const curvePoint = chart.createSVGPoint();
+        curvePoint.x = x;
+        curvePoint.y = y;
+        const screenPoint = curvePoint.matrixTransform(matrix);
+        const wrapRect = plotWrap.getBoundingClientRect();
+        const left = screenPoint.x - wrapRect.left;
+        const top = screenPoint.y - wrapRect.top;
+        tooltip.style.left = `${clamp(left, 68, wrapRect.width - 68)}px`;
+        tooltip.style.top = `${Math.max(top, 65)}px`;
+        tooltip.classList.add("show");
+      });
+
+      layer.addEventListener("pointerleave", () => {
+        hoverDot.setAttribute("visibility", "hidden");
+        tooltip.classList.remove("show");
+      });
+    }
+
+    // ---------- Texte, Werte und Interaktion ----------
+    function regionFor(s) {
+      const ratio = s.baseMoles / s.acidMoles;
+      const atTolerance = 0.005; // ±0,5 % der anfänglichen Säuremenge
+      if (Math.abs(ratio - 1) <= atTolerance) return "equivalence";
+      if (Math.abs(ratio - 1) <= 0.1) return "jump";
+      if (ratio > 1) return "after";
+      if (s.type === "weak" && ratio >= 0.1 && ratio <= 0.9) return "buffer";
+      return "before";
+    }
+
+    function updateReadouts(s) {
+      const ph = calculatePH(s.baseVolume, s);
+      const region = regionFor(s);
+      outputs.volume.textContent = `${fmt(s.baseVolume)} mL`;
+      outputs.ph.textContent = fmt(ph);
+      outputs.acidMoles.textContent = `${fmt(s.acidMoles)} mmol`;
+      outputs.baseMoles.textContent = `${fmt(s.baseMoles)} mmol`;
+      outputs.eqVolume.textContent = `${fmt(s.eqVolume)} mL`;
+      outputs.halfVolume.textContent = `${fmt(s.eqVolume / 2)} mL`;
+
+      const texts = {
+        before: {
+          status: "Vor dem Äquivalenzpunkt",
+          explanation: s.type === "strong"
+            ? "<strong>Säureüberschuss:</strong> Die zugegebenen Hydroxidionen neutralisieren H₃O⁺. Solange Säure im Überschuss vorliegt, wird der pH-Wert durch deren verbleibende Konzentration bestimmt."
+            : "<strong>Vor dem Äquivalenzpunkt:</strong> Ein Teil der schwachen Säure HA wurde zu ihrer konjugierten Base A⁻ umgesetzt. Der pH-Wert steigt zunächst vergleichsweise langsam."
+        },
+        buffer: {
+          status: "Pufferbereich · vor dem Äquivalenzpunkt",
+          explanation: Math.abs(s.baseVolume - s.eqVolume / 2) <= s.eqVolume * 0.01
+            ? `<strong>Halbäquivalenzpunkt:</strong> Es gilt [HA] = [A⁻] und deshalb pH = pKs = ${fmt(s.pka)}. Hier besitzt das Puffersystem seine größte Pufferwirkung.`
+            : "<strong>Pufferbereich:</strong> Schwache Säure HA und konjugierte Base A⁻ liegen gemeinsam vor. Das Gemisch puffert die Basezugabe; der pH-Wert folgt näherungsweise der Henderson-Hasselbalch-Gleichung."
+        },
+        jump: {
+          status: "pH-Sprung nahe dem Äquivalenzpunkt",
+          explanation: "<strong>Starke pH-Änderung:</strong> Rund um den Äquivalenzpunkt bewirken bereits kleine Zugaben der Base eine große Änderung des pH-Werts."
+        },
+        equivalence: {
+          status: "Am Äquivalenzpunkt",
+          explanation: s.type === "strong"
+            ? "<strong>Äquivalenzpunkt:</strong> Säure und Base wurden stöchiometrisch vollständig neutralisiert. Bei starker Säure und starker Base ist die Lösung bei 25 °C neutral: pH ≈ 7."
+            : "<strong>Äquivalenzpunkt:</strong> Die schwache Säure liegt nun überwiegend als konjugierte Base A⁻ vor. Deren Hydrolyse bildet OH⁻ – deshalb liegt der pH-Wert über 7."
+        },
+        after: {
+          status: "Nach dem Äquivalenzpunkt",
+          explanation: "<strong>Baseüberschuss:</strong> Die Säure ist vollständig neutralisiert. Der pH-Wert wird nun vor allem von den überschüssigen Hydroxidionen der zugegebenen NaOH bestimmt."
+        }
+      };
+
+      outputs.status.textContent = texts[region].status;
+      outputs.status.classList.toggle("jump", region === "jump");
+      outputs.explanation.innerHTML = texts[region].explanation;
+    }
+
+    function updateDynamicVolumeRange(previousEq) {
+      const acidVolume = Number(controls.acidVolume.range.value);
+      const acidConc = Number(controls.acidConc.range.value);
+      const baseConc = Number(controls.baseConc.range.value);
+      const newEq = acidConc * acidVolume / baseConc;
+      const max = 2 * newEq;
+      const step = Math.max(max / 1000, 0.001);
+
+      // Position relativ zum Äquivalenzpunkt erhalten, wenn Parameter geändert werden.
+      let volume = Number(controls.baseVolume.range.value);
+      if (previousEq && previousEq > 0) volume *= newEq / previousEq;
+      volume = clamp(volume, 0, max);
+
+      [controls.baseVolume.range, controls.baseVolume.number].forEach((input) => {
+        input.max = String(max);
+        input.step = String(step);
+        input.value = String(volume);
+      });
+    }
+
+    function paintRange(input) {
+      const min = Number(input.min);
+      const max = Number(input.max);
+      const value = Number(input.value);
+      const percentage = max === min ? 0 : ((value - min) / (max - min)) * 100;
+      input.style.setProperty("--fill", `${clamp(percentage, 0, 100)}%`);
+    }
+
+    function render({ parametersChanged = false } = {}) {
+      const previousEq = state.eqVolume;
+      if (parametersChanged) updateDynamicVolumeRange(previousEq);
+      state = readState();
+
+      controls.baseVolume.number.value = Number(state.baseVolume.toFixed(4));
+      controls.baseVolume.range.value = state.baseVolume;
+      document.getElementById("pkaField").classList.toggle("hidden", state.type !== "weak");
+      document.getElementById("halfLabel").classList.toggle("hidden", state.type !== "weak");
+      outputs.halfVolume.classList.toggle("hidden", state.type !== "weak");
+      outputs.modePill.textContent = `${selectedAcid.formula} + NaOH`;
+
+      Object.values(controls).forEach((control) => {
+        if (control && control.range) paintRange(control.range);
+      });
+
+      updateReadouts(state);
+      drawChart(state);
+    }
+
+    function connectPair(control, parametersChanged) {
+      control.range.addEventListener("input", () => {
+        control.number.value = control.range.value;
+        render({ parametersChanged });
+      });
+
+      control.number.addEventListener("input", () => {
+        if (control.number.value === "") return;
+        const value = clamp(Number(control.number.value), Number(control.number.min), Number(control.number.max));
+        control.range.value = value;
+        render({ parametersChanged });
+      });
+
+      control.number.addEventListener("change", () => {
+        const fallback = Number(control.range.value);
+        const raw = Number(control.number.value);
+        const value = Number.isFinite(raw)
+          ? clamp(raw, Number(control.number.min), Number(control.number.max))
+          : fallback;
+        control.number.value = value;
+        control.range.value = value;
+        render({ parametersChanged });
+      });
+    }
+
+    function openSidebarTab(panelId) {
+      document.querySelectorAll(".side-tab").forEach((tab) => {
+        const isActive = tab.dataset.tab === panelId;
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", String(isActive));
+      });
+
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        const isActive = panel.id === panelId;
+        panel.classList.toggle("active", isActive);
+        panel.hidden = !isActive;
+      });
+    }
+
+    function applyAcid(button) {
+      document.querySelectorAll(".acid-option").forEach((option) => {
+        option.classList.toggle("active", option === button);
+      });
+
+      selectedAcid = {
+        name: button.dataset.name,
+        formula: button.dataset.formula,
+        type: button.dataset.type
+      };
+      controls.acidType.value = selectedAcid.type;
+
+      if (selectedAcid.type === "weak") {
+        const pka = Number(button.dataset.pka);
+        controls.pka.range.value = pka;
+        controls.pka.number.value = pka.toFixed(2);
+      }
+      render();
+    }
+
+    connectPair(controls.acidVolume, true);
+    connectPair(controls.acidConc, true);
+    connectPair(controls.baseConc, true);
+    connectPair(controls.pka, false);
+    connectPair(controls.baseVolume, false);
+    document.querySelectorAll(".side-tab").forEach((tab) => {
+      tab.addEventListener("click", () => openSidebarTab(tab.dataset.tab));
+    });
+    document.querySelectorAll(".acid-option").forEach((button) => {
+      button.addEventListener("click", () => applyAcid(button));
+    });
+    controls.acidType.addEventListener("change", () => {
+      const selector = controls.acidType.value === "strong"
+        ? '.acid-option[data-type="strong"]'
+        : '.acid-option[data-name="Ethansäure"]';
+      applyAcid(document.querySelector(selector));
+    });
+    controls.helpers.addEventListener("change", () => render());
+
+    render({ parametersChanged: true });
+  </script>
+</body>
+</html>
