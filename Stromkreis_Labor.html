@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stromkreis-Labor: Ohmsches Gesetz und Kirchhoffsche Regeln</title>
+  <link rel="icon" href="https://alecstrassen.github.io/favicon.svg" type="image/svg+xml" />
+  <style>
+    html, body { height: 100%; width: 100%; }
+
+    :root {
+      --bg: #f3f5fb;
+      --card: rgba(252, 253, 255, 0.90);
+      --card-solid: #fcfdff;
+      --text: #354158;
+      --muted: #78859a;
+      --line: #dce3ef;
+      --blue: #7f9fe3;
+      --green: #81c9a1;
+      --orange: #e9a078;
+      --cyan: #91c9d5;
+      --red: #d9777a;
+      --dark: #465268;
+      --shadow: 0 20px 48px rgba(72, 86, 112, 0.10);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(163, 184, 230, 0.25), transparent 34%),
+        radial-gradient(circle at 95% 5%, rgba(169, 215, 222, 0.24), transparent 30%),
+        linear-gradient(180deg, #fafbff 0%, var(--bg) 100%);
+    }
+
+    main {
+      width: min(1500px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: clamp(10px, 1.2vw, 18px) 0;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid rgba(127, 159, 227, 0.32);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #536da8;
+      box-shadow: 0 10px 24px rgba(72, 86, 112, 0.08);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .back-link:hover { background: rgba(255, 255, 255, 0.92); color: #405d9f; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 3vw, 2.65rem);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      max-width: 920px;
+      color: var(--muted);
+      font-size: clamp(0.96rem, 1.35vw, 1.08rem);
+      line-height: 1.35;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 370px) minmax(500px, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(217, 226, 239, 0.96);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .panel-inner { padding: clamp(16px, 2vw, 22px); }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1.06rem;
+      letter-spacing: -0.025em;
+    }
+
+    .panel h2 + .small { margin-bottom: 12px; }
+
+    .small {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.48;
+    }
+
+    .controls-panel { overflow-y: auto; }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .level-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 8px;
+      background: linear-gradient(145deg, #ffffff, #edf5fb);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 850;
+      line-height: 1.15;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .level-btn small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .level-btn:hover { transform: translateY(-1px); border-color: rgba(127, 159, 227, 0.58); }
+
+    .level-btn.active {
+      border-color: rgba(111, 145, 216, 0.78);
+      background: linear-gradient(145deg, #edf2ff, #ffffff);
+      box-shadow: 0 0 0 4px rgba(127, 159, 227, 0.12);
+    }
+
+    .slider-card {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #f8fbff;
+      padding: 11px 13px;
+    }
+
+    .slider-card label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .slider-card output { color: #536da8; font-variant-numeric: tabular-nums; }
+
+    input[type="range"] { width: 100%; accent-color: var(--blue); }
+
+    .toggle-list { display: grid; gap: 8px; margin: 14px 0; }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card-solid);
+      font-size: 0.9rem;
+      line-height: 1.25;
+    }
+
+    .toggle input { width: 18px; height: 18px; accent-color: var(--blue); }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 7px 4px 6px;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+    }
+
+    .tool-btn svg { width: 46px; height: 24px; }
+
+    .tool-btn.active {
+      border-color: rgba(111, 145, 216, 0.85);
+      background: #edf2ff;
+      box-shadow: 0 0 0 3px rgba(127, 159, 227, 0.14);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button.primary, button.secondary {
+      border: 0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #ffffff;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.18);
+    }
+
+    button.secondary {
+      background: #eef4fb;
+      color: #334155;
+      border: 1px solid var(--line);
+    }
+
+    .info-card {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #f8fbff;
+      padding: 12px 13px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .info-card h3 { margin: 0 0 6px; font-size: 0.92rem; }
+
+    .info-card table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+
+    .info-card td { padding: 2px 0; }
+
+    .info-card td:last-child { text-align: right; font-weight: 800; }
+
+    .info-card .sum-row td { border-top: 1px solid var(--line); padding-top: 5px; }
+
+    .sim-panel {
+      display: grid;
+      grid-template-rows: auto auto minmax(420px, 1fr);
+      min-height: clamp(590px, calc(100vh - 150px), 840px);
+    }
+
+    .sim-task {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(248, 251, 255, 0.96);
+    }
+
+    .sim-task h2 { margin-bottom: 5px; }
+
+    .sim-task ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px 18px;
+      margin: 0;
+      padding-left: 19px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.28;
+    }
+
+    .law-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: nowrap;
+      height: 104px;
+      overflow: hidden;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .law-bar:empty { display: none; }
+
+    .ohm-eq {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 92px;
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .ohm-eq span { transition: font-size 0.15s ease; line-height: 1; }
+
+    /* feste Kästchen: wachsende Buchstaben verschieben nichts */
+    .ohm-eq .ltr { display: inline-flex; align-items: center; justify-content: center; width: 78px; height: 92px; flex: none; }
+
+    .ohm-eq .op { width: 18px; text-align: center; flex: none; }
+
+    .ohm-eq .op { font-style: normal; font-size: 34px; color: var(--muted); }
+
+    .eq-u { color: #5a7bd0; }
+    .eq-r { color: #c2814f; }
+    .eq-i { color: #4d9a73; }
+
+    .law-text {
+      flex: 0 1 auto;
+      min-width: 0;
+      line-height: 1.35;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    .law-text .ok { color: #3f9163; }
+
+    .stage {
+      position: relative;
+      min-height: 0;
+      background:
+        linear-gradient(rgba(220, 227, 239, 0.45) 1px, transparent 1px) 0 0 / 30px 30px,
+        linear-gradient(90deg, rgba(220, 227, 239, 0.45) 1px, transparent 1px) 0 0 / 30px 30px,
+        #fdfeff;
+    }
+
+    #circuitSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .warning {
+      position: absolute;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #fff1f1;
+      border: 1px solid #e8a6a6;
+      color: #b34d4d;
+      font-weight: 900;
+      font-size: 0.92rem;
+      box-shadow: 0 10px 24px rgba(180, 80, 80, 0.14);
+      display: none;
+    }
+
+    .warning.show { display: block; }
+
+    .hint {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 4px 9px;
+      border-radius: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (min-width: 1101px) {
+      html, body { overflow: hidden; }
+      main {
+        height: 100%;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        padding: 10px 0;
+      }
+      .layout, .panel { min-height: 0; }
+      .sim-panel { min-height: 0; }
+    }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 310px minmax(480px, 1fr); }
+    }
+
+    @media (max-width: 880px) {
+      main { width: min(100vw - 18px, 1500px); }
+      header { display: block; }
+      .back-link { margin-top: 12px; }
+      .layout { grid-template-columns: 1fr; }
+      .sim-panel { min-height: 640px; }
+      .sim-task ol { grid-template-columns: 1fr; }
+      .law-bar { height: auto; min-height: 104px; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Stromkreis-Labor</h1>
+        <p class="subtitle">
+          Vom Ohmschen Gesetz zu den Kirchhoffschen Regeln: Wählen Sie ein Level, verändern Sie Spannung und
+          Widerstände und lesen Sie die Messgeräte ab. Im Baukasten bauen Sie eigene Schaltungen.
+        </p>
+      </div>
+      <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/">← Zurück zur Physik-Seite</a>
+    </header>
+
+    <div class="layout">
+      <section class="panel controls-panel">
+        <div class="panel-inner">
+          <h2>1. Level wählen</h2>
+          <div class="level-grid" id="levelGrid">
+            <button class="level-btn active" data-level="ohm">Ohmsches Gesetz<small>Level 1 · U, R und I</small></button>
+            <button class="level-btn" data-level="series">Serie&shy;schaltung<small>Level 2 · Maschenregel</small></button>
+            <button class="level-btn" data-level="parallel">Parallel&shy;schaltung<small>Level 3 · Knotenregel</small></button>
+            <button class="level-btn" data-level="build">Baukasten<small>Level 4 · eigene Schaltungen</small></button>
+          </div>
+
+          <div id="sliderArea">
+            <h2>2. Einstellen</h2>
+            <div id="sliders"></div>
+          </div>
+
+          <div id="buildArea" class="hidden">
+            <h2>2. Bauteil wählen</h2>
+            <p class="small">Wählen Sie ein Bauteil und klicken Sie auf eine Kante zwischen zwei Gitterpunkten.
+              Das Voltmeter setzen Sie mit zwei Klicks auf zwei Punkte.</p>
+            <div class="palette" id="palette"></div>
+            <div id="editor" class="info-card hidden"></div>
+            <div class="button-row">
+              <button class="secondary" id="clearBtn" type="button">Alles löschen</button>
+              <button class="secondary" id="exampleBtn" type="button">Beispiel laden</button>
+            </div>
+          </div>
+
+          <h2 style="margin-top:16px">3. Anzeigen</h2>
+          <div class="toggle-list">
+            <label class="toggle"><input id="showElectrons" type="checkbox" checked /> Elektronen anzeigen</label>
+            <label class="toggle"><input id="showArrows" type="checkbox" /> technische Stromrichtung (Pfeile)</label>
+            <label class="toggle"><input id="showValues" type="checkbox" checked /> Werte der Bauteile anzeigen</label>
+          </div>
+
+          <div id="nodeInfo" class="info-card hidden"></div>
+          <button class="primary hidden" id="toBuildBtn" type="button" style="width:100%;margin-top:12px">
+            Diese Schaltung im Baukasten weiterbauen
+          </button>
+        </div>
+      </section>
+
+      <section class="panel sim-panel">
+        <div class="sim-task">
+          <h2>Arbeitsauftrag</h2>
+          <ol id="taskList"></ol>
+        </div>
+        <div class="law-bar" id="lawBar"></div>
+        <div class="stage" id="stage">
+          <svg id="circuitSvg" viewBox="0 0 860 560" role="img" aria-label="Stromkreis"></svg>
+          <div class="warning" id="warning">⚠ Kurzschluss! Sehr grosse Stromstärke</div>
+          <div class="hint" id="hint"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // ------------------------------------------------------------
+    // Zurück-Link (wie bei den anderen Simulationen)
+    // ------------------------------------------------------------
+    const backLink = document.getElementById("backLink");
+    const backTargets = {
+      gymnasium: { href: "https://alecstrassen.github.io/physik/gymi/simulationen/", label: "← Zurück zu Gymnasium-Simulationen" },
+      fms: { href: "https://alecstrassen.github.io/physik/fms/simulationen/", label: "← Zurück zu FMS-Simulationen" }
+    };
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      let source = params.get("from");
+      if (!source && document.referrer.includes("/physik/gymi/simulationen")) source = "gymnasium";
+      if (!source && document.referrer.includes("/physik/fms/simulationen")) source = "fms";
+      if (backTargets[source]) {
+        backLink.href = backTargets[source].href;
+        backLink.textContent = backTargets[source].label;
+      }
+    })();
+
+    // ------------------------------------------------------------
+    // Grundlagen: Gitter, Bauteile
+    // ------------------------------------------------------------
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("circuitSvg");
+    const GRID = { cols: 9, rows: 6, sp: 90, ox: 70, oy: 55 };
+    const R_WIRE = 1e-5;      // Kabel, Amperemeter, geschlossener Schalter
+    const R_INT = 1e-3;        // Innenwiderstand der Batterie
+    const SHORT_LIMIT = 5;    // ab hier Kurzschluss-Warnung (A)
+
+    const TYPES = {
+      wire:     { label: "Kabel" },
+      battery:  { label: "Batterie", def: 4.5, unit: "V", min: 0.5, max: 12, step: 0.5, name: "Spannung" },
+      resistor: { label: "Widerstand", def: 100, unit: "Ω", min: 10, max: 1000, step: 10, name: "Widerstand" },
+      lamp:     { label: "Lampe", def: 20, unit: "Ω", min: 5, max: 200, step: 5, name: "Widerstand" },
+      switch:   { label: "Schalter" },
+      ammeter:  { label: "Amperemeter" },
+      voltmeter:{ label: "Voltmeter" },
+      eraser:   { label: "Löschen" },
+      select:   { label: "Auswählen" }
+    };
+
+    const state = {
+      level: "ohm",
+      comps: [],
+      vmeters: [],
+      tool: "select",
+      selected: null,       // Bauteil-ID
+      pendingNode: null,    // erster Punkt beim Voltmeter
+      node: null,           // ausgewählter Knoten [c, r]
+      nextId: 1,
+      params: {},
+      shortCircuit: false
+    };
+
+    function P(c, r) { return { x: GRID.ox + c * GRID.sp, y: GRID.oy + r * GRID.sp }; }
+    function key(p) { return p[0] + "," + p[1]; }
+    function edgeKey(a, b) {
+      const ka = key(a), kb = key(b);
+      return ka < kb ? ka + "|" + kb : kb + "|" + ka;
+    }
+
+    function comp(type, a, b, extra = {}) {
+      const t = TYPES[type];
+      return Object.assign({ id: state.nextId++, type, a, b, value: t.def, closed: true, phase: 0, I: 0, U: 0 }, extra);
+    }
+
+    function vmeter(a, b, extra = {}) {
+      return Object.assign({ id: state.nextId++, a, b, U: 0 }, extra);
+    }
+
+    // Kabel zwischen zwei Gitterpunkten auf einer Geraden (mehrere Kanten)
+    function wires(a, b) {
+      const out = [];
+      const dc = Math.sign(b[0] - a[0]), dr = Math.sign(b[1] - a[1]);
+      let c = a[0], r = a[1];
+      while (c !== b[0] || r !== b[1]) {
+        out.push(comp("wire", [c, r], [c + dc, r + dr]));
+        c += dc; r += dr;
+      }
+      return out;
+    }
+
+    // ------------------------------------------------------------
+    // Physik: Knotenpotential-Verfahren
+    // ------------------------------------------------------------
+    function conductance(c) {
+      switch (c.type) {
+        case "wire": case "ammeter": return 1 / R_WIRE;
+        case "switch": return c.closed ? 1 / R_WIRE : 0;
+        case "battery": return 1 / R_INT;
+        case "resistor": case "lamp": return 1 / c.value;
+      }
+      return 0;
+    }
+
+    function solve() {
+      const index = new Map();
+      let n = 0;
+      const idx = (p) => {
+        const k = key(p);
+        if (!index.has(k)) index.set(k, n++);
+        return index.get(k);
+      };
+      state.comps.forEach(c => { c.ia = idx(c.a); c.ib = idx(c.b); });
+      state.vmeters.forEach(v => { v.ia = idx(v.a); v.ib = idx(v.b); });
+      if (n === 0) return;
+
+      const G = Array.from({ length: n }, () => new Float64Array(n));
+      const rhs = new Float64Array(n);
+      for (let i = 0; i < n; i++) G[i][i] += 1e-9;   // schwebende Teile erden
+
+      state.comps.forEach(c => {
+        const g = conductance(c);
+        if (g > 0) {
+          G[c.ia][c.ia] += g; G[c.ib][c.ib] += g;
+          G[c.ia][c.ib] -= g; G[c.ib][c.ia] -= g;
+        }
+        if (c.type === "battery") {          // Pluspol bei b
+          const Is = c.value / R_INT;
+          rhs[c.ib] += Is; rhs[c.ia] -= Is;
+        }
+      });
+
+      const V = gauss(G, rhs);
+      state.V = V;
+      state.index = index;
+      state.shortCircuit = false;
+
+      state.comps.forEach(c => {
+        const Va = V[c.ia], Vb = V[c.ib];
+        const g = conductance(c);
+        c.I = g * (Va - Vb) + (c.type === "battery" ? c.value / R_INT : 0); // Strom a -> b
+        c.U = Va - Vb;
+        if (Math.abs(c.I) < 1e-9) c.I = 0;
+        if (Math.abs(c.I) > SHORT_LIMIT) state.shortCircuit = true;
+      });
+      state.vmeters.forEach(v => { v.U = V[v.ib] - V[v.ia]; });
+    }
+
+    function gauss(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => { const r = Array.from(row); r.push(b[i]); return r; });
+      for (let col = 0; col < n; col++) {
+        let piv = col;
+        for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+        [M[col], M[piv]] = [M[piv], M[col]];
+        const p = M[col][col];
+        if (Math.abs(p) < 1e-15) continue;
+        for (let r = col + 1; r < n; r++) {
+          const f = M[r][col] / p;
+          if (f === 0) continue;
+          for (let k = col; k <= n; k++) M[r][k] -= f * M[col][k];
+        }
+      }
+      const x = new Float64Array(n);
+      for (let i = n - 1; i >= 0; i--) {
+        let s = M[i][n];
+        for (let k = i + 1; k < n; k++) s -= M[i][k] * x[k];
+        x[i] = Math.abs(M[i][i]) < 1e-15 ? 0 : s / M[i][i];
+      }
+      return x;
+    }
+
+    // ------------------------------------------------------------
+    // Formatierung
+    // ------------------------------------------------------------
+    function fmt(x, digits = 2) {
+      if (!isFinite(x)) return "–";
+      if (Math.abs(x) < 0.5 * Math.pow(10, -digits)) x = 0;
+      return x.toFixed(digits).replace(".", ".");
+    }
+    function fmtI(I) {
+      const a = Math.abs(I);
+      if (a < 1) return fmt(I * 1000, 1) + " mA";
+      return fmt(I, 2) + " A";
+    }
+    function fmtU(U) { return fmt(U, 2) + " V"; }
+    function fmtR(R) { return (R >= 100 ? fmt(R, 0) : fmt(R, 1)) + " Ω"; }
+
+    // ------------------------------------------------------------
+    // Levels (vorgefertigte Schaltungen)
+    // ------------------------------------------------------------
+    const LEVELS = {
+      ohm: {
+        params: { U: 4.5, R: 100 },
+        sliders: [
+          { key: "U", label: "Spannung U", unit: "V", min: 0.5, max: 9, step: 0.1, digits: 1 },
+          { key: "R", label: "Widerstand R", unit: "Ω", min: 10, max: 1000, step: 10, digits: 0 }
+        ],
+        tasks: [
+          "Verändern Sie die Spannung U bei festem Widerstand. Wie ändert sich die Stromstärke I?",
+          "Verändern Sie den Widerstand R bei fester Spannung. Wie ändert sich I?",
+          "Beobachten Sie die Buchstabengrösse in der Gleichung. Was bedeutet sie?",
+          "Prüfen Sie für drei Einstellungen nach, dass U = R · I gilt."
+        ],
+        build(p) {
+          const c = [];
+          c.push(comp("battery", [1, 4], [1, 3], { value: p.U, fixed: "U" }));
+          c.push(...wires([1, 3], [1, 1]));
+          c.push(...wires([1, 1], [2, 1]));
+          c.push(comp("ammeter", [2, 1], [3, 1]));
+          c.push(...wires([3, 1], [6, 1]));
+          c.push(...wires([6, 1], [6, 2]));
+          c.push(comp("resistor", [6, 2], [6, 3], { value: p.R }));
+          c.push(...wires([6, 3], [6, 4]));
+          c.push(...wires([6, 4], [1, 4]));
+          const v = [vmeter([6, 3], [6, 2], { off: { x: 135, y: 0 } })];
+          return { comps: c, vmeters: v };
+        },
+        law() {
+          const bat = state.comps.find(c => c.type === "battery");
+          const res = state.comps.find(c => c.type === "resistor");
+          const U = Math.abs(state.vmeters[0].U), R = res.value, I = Math.abs(res.I);
+          const size = (x, max) => Math.round(22 + 70 * Math.min(1, x / max));
+          return `<div class="ohm-eq">
+              <span class="eq-u ltr" style="font-size:${size(U, 9)}px">U</span>
+              <span class="op">=</span>
+              <span class="eq-r ltr" style="font-size:${size(R, 1000)}px">R</span>
+              <span class="op">·</span>
+              <span class="eq-i ltr" style="font-size:${size(I, 0.3)}px">I</span>
+            </div>
+            <div class="law-text" style="min-width:16em">
+              <span class="eq-u">${fmtU(U)}</span> = <span class="eq-r">${fmtR(R)}</span> ·
+              <span class="eq-i">${fmtI(I)}</span>
+            </div>`;
+        }
+      },
+
+      series: {
+        params: { U: 6, R1: 100, R2: 200, third: false, R3: 300 },
+        sliders: [
+          { key: "U", label: "Spannung der Quelle U", unit: "V", min: 1, max: 12, step: 0.5, digits: 1 },
+          { key: "R1", label: "Widerstand R₁", unit: "Ω", min: 10, max: 1000, step: 10, digits: 0 },
+          { key: "R2", label: "Widerstand R₂", unit: "Ω", min: 10, max: 1000, step: 10, digits: 0 },
+          { key: "third", label: "dritten Widerstand einbauen", type: "check" },
+          { key: "R3", label: "Widerstand R₃", unit: "Ω", min: 10, max: 1000, step: 10, digits: 0, showIf: "third" }
+        ],
+        tasks: [
+          "Vergleichen Sie die Stromstärke vor und nach den Widerständen (Amperemeter A₁ und A₂).",
+          "Addieren Sie die Teilspannungen U₁ + U₂. Vergleichen Sie mit U der Quelle.",
+          "Am grösseren Widerstand liegt die grössere Spannung. Prüfen Sie das.",
+          "Bauen Sie einen dritten Widerstand ein. Gilt die Maschenregel weiterhin?"
+        ],
+        build(p) {
+          const c = [];
+          c.push(comp("battery", [1, 4], [1, 3], { value: p.U }));
+          c.push(...wires([1, 3], [1, 1]));
+          c.push(comp("ammeter", [1, 1], [2, 1], { tag: "A₁" }));
+          c.push(...wires([2, 1], [3, 1]));
+          c.push(comp("resistor", [3, 1], [4, 1], { value: p.R1, tag: "R₁" }));
+          c.push(...wires([4, 1], [5, 1]));
+          c.push(comp("resistor", [5, 1], [6, 1], { value: p.R2, tag: "R₂" }));
+          c.push(...wires([6, 1], [7, 1]));
+          c.push(...wires([7, 1], [7, 2]));
+          if (p.third) c.push(comp("resistor", [7, 2], [7, 3], { value: p.R3, tag: "R₃" }));
+          else c.push(...wires([7, 2], [7, 3]));
+          c.push(...wires([7, 3], [7, 4]));
+          c.push(...wires([7, 4], [4, 4]));
+          c.push(comp("ammeter", [4, 4], [3, 4], { tag: "A₂" }));
+          c.push(...wires([3, 4], [1, 4]));
+          const v = [
+            vmeter([1, 4], [1, 3], { off: { x: -95, y: 0 }, tag: "U" }),
+            vmeter([4, 1], [3, 1], { off: { x: 0, y: 95 }, tag: "U₁" }),
+            vmeter([6, 1], [5, 1], { off: { x: 0, y: 95 }, tag: "U₂" })
+          ];
+          if (p.third) v.push(vmeter([7, 3], [7, 2], { off: { x: 95, y: 0 }, tag: "U₃" }));
+          return { comps: c, vmeters: v };
+        },
+        law() {
+          const vm = state.vmeters;
+          const U = Math.abs(vm[0].U);
+          const parts = vm.slice(1).map(v => Math.abs(v.U));
+          const sum = parts.reduce((s, x) => s + x, 0);
+          const names = vm.slice(1).map(v => v.tag).join(" + ");
+          const amps = state.comps.filter(c => c.type === "ammeter").map(c => fmtI(Math.abs(c.I)));
+          return `<div class="law-text">Maschenregel: U = ${names}<br>
+              ${fmtU(U)} = ${parts.map(fmtU).join(" + ")} = <span class="ok">${fmtU(sum)}</span></div>
+            <div class="law-text">Stromstärke: A₁ = ${amps[0]}, A₂ = ${amps[1]}<br>
+              <span class="ok">überall gleich gross</span></div>`;
+        }
+      },
+
+      parallel: {
+        params: { U: 6, R1: 100, R2: 200, third: false, R3: 300 },
+        sliders: [
+          { key: "U", label: "Spannung der Quelle U", unit: "V", min: 1, max: 12, step: 0.5, digits: 1 },
+          { key: "R1", label: "Widerstand R₁", unit: "Ω", min: 10, max: 1000, step: 10, digits: 0 },
+          { key: "R2", label: "Widerstand R₂", unit: "Ω", min: 10, max: 1000, step: 10, digits: 0 },
+          { key: "third", label: "dritten Zweig einbauen", type: "check" },
+          { key: "R3", label: "Widerstand R₃", unit: "Ω", min: 10, max: 1000, step: 10, digits: 0, showIf: "third" }
+        ],
+        tasks: [
+          "Lesen Sie die Gesamtstromstärke I und die Zweigströme I₁, I₂ ab.",
+          "Klicken Sie auf einen Verzweigungspunkt: Was fliesst hinein, was hinaus?",
+          "Durch welchen Zweig fliesst mehr Strom: durch den kleineren oder den grösseren Widerstand?",
+          "Bauen Sie einen dritten Zweig ein. Was passiert mit der Gesamtstromstärke?"
+        ],
+        build(p) {
+          const c = [];
+          const last = p.third ? 7 : 5;
+          c.push(comp("battery", [1, 4], [1, 3], { value: p.U }));
+          c.push(...wires([1, 3], [1, 1]));
+          c.push(comp("ammeter", [1, 1], [2, 1], { tag: "I" }));
+          c.push(...wires([2, 1], [last, 1]));
+          const branch = (col, R, ti, tr) => {
+            c.push(comp("ammeter", [col, 1], [col, 2], { tag: ti }));
+            c.push(comp("resistor", [col, 2], [col, 3], { value: R, tag: tr }));
+            c.push(...wires([col, 3], [col, 4]));
+          };
+          branch(3, p.R1, "I₁", "R₁");
+          branch(5, p.R2, "I₂", "R₂");
+          if (p.third) branch(7, p.R3, "I₃", "R₃");
+          c.push(...wires([last, 4], [1, 4]));
+          const v = [vmeter([1, 4], [1, 3], { off: { x: -95, y: 0 }, tag: "U" })];
+          return { comps: c, vmeters: v };
+        },
+        law() {
+          const am = state.comps.filter(c => c.type === "ammeter");
+          const I = Math.abs(am[0].I);
+          const parts = am.slice(1).map(c => Math.abs(c.I));
+          const sum = parts.reduce((s, x) => s + x, 0);
+          const names = am.slice(1).map(c => c.tag).join(" + ");
+          return `<div class="law-text">Knotenregel: I = ${names}<br>
+              ${fmtI(I)} = ${parts.map(fmtI).join(" + ")} = <span class="ok">${fmtI(sum)}</span></div>
+            <div class="law-text">Spannung an jedem Zweig:<br><span class="ok">${fmtU(Math.abs(state.vmeters[0].U))}</span> (wie die Quelle)</div>`;
+        }
+      },
+
+      build: {
+        params: {},
+        sliders: [],
+        tasks: [
+          "Bauen Sie einen Stromkreis mit Batterie, Schalter und Lampe.",
+          "Bauen Sie zwei Lampen in Serie und dann parallel. Wo leuchten sie heller?",
+          "Messen Sie mit Amperemeter und Voltmeter. Prüfen Sie Knoten- und Maschenregel.",
+          "Klicken Sie im Modus «Auswählen» auf einen Punkt: Die Knotenregel wird angezeigt."
+        ],
+        build() { return example(); },
+        law() {
+          if (!state.comps.length) return "";
+          return `<div class="law-text" style="font-size:0.92rem;font-weight:700;color:var(--muted)">
+            Tipp: Im Modus «Auswählen» auf einen Gitterpunkt klicken zeigt die Knotenregel,
+            auf ein Bauteil klicken öffnet die Einstellungen.</div>`;
+        }
+      }
+    };
+
+    function example() {
+      const c = [];
+      c.push(comp("battery", [1, 4], [1, 3], { value: 4.5 }));
+      c.push(...wires([1, 3], [1, 2]));
+      c.push(comp("switch", [1, 2], [1, 1]));
+      c.push(...wires([1, 1], [3, 1]));
+      c.push(comp("lamp", [3, 1], [4, 1]));
+      c.push(...wires([4, 1], [5, 1]));
+      c.push(...wires([5, 1], [5, 2]));
+      c.push(comp("lamp", [5, 2], [5, 3]));
+      c.push(...wires([5, 3], [5, 4]));
+      c.push(comp("ammeter", [5, 4], [4, 4]));
+      c.push(...wires([4, 4], [1, 4]));
+      return { comps: c, vmeters: [vmeter([5, 3], [5, 2], { off: { x: 90, y: 0 } })] };
+    }
+
+    function loadLevel(level, keepCircuit = false) {
+      state.level = level;
+      state.selected = null;
+      state.node = null;
+      state.pendingNode = null;
+      const L = LEVELS[level];
+      if (!state.params[level]) state.params[level] = Object.assign({}, L.params);
+      if (!keepCircuit) {
+        const built = L.build(state.params[level]);
+        state.comps = built.comps;
+        state.vmeters = built.vmeters;
+      }
+      state.tool = level === "build" ? "select" : "select";
+      document.querySelectorAll(".level-btn").forEach(b => b.classList.toggle("active", b.dataset.level === level));
+      document.getElementById("sliderArea").classList.toggle("hidden", level === "build");
+      document.getElementById("buildArea").classList.toggle("hidden", level !== "build");
+      document.getElementById("toBuildBtn").classList.toggle("hidden", level === "build");
+      document.getElementById("taskList").innerHTML = L.tasks.map(t => `<li>${t}</li>`).join("");
+      document.getElementById("hint").textContent = level === "build"
+        ? "Bauteil wählen, dann auf eine Gitterkante klicken"
+        : (level === "ohm" ? "" : "Tipp: auf einen Gitterpunkt klicken zeigt die Knotenregel");
+      renderSliders();
+      renderPalette();
+      update();
+    }
+
+    function rebuildFromParams() {
+      const built = LEVELS[state.level].build(state.params[state.level]);
+      // Animationsphasen übernehmen, damit die Elektronen nicht springen
+      const phases = new Map(state.comps.map(c => [edgeKey(c.a, c.b), c.phase]));
+      built.comps.forEach(c => { const ph = phases.get(edgeKey(c.a, c.b)); if (ph !== undefined) c.phase = ph; });
+      state.comps = built.comps;
+      state.vmeters = built.vmeters;
+      update();
+    }
+
+    // ------------------------------------------------------------
+    // Bedienelemente
+    // ------------------------------------------------------------
+    function renderSliders() {
+      const L = LEVELS[state.level];
+      const p = state.params[state.level];
+      const box = document.getElementById("sliders");
+      box.innerHTML = "";
+      L.sliders.forEach(s => {
+        if (s.showIf && !p[s.showIf]) return;
+        if (s.type === "check") {
+          const lab = document.createElement("label");
+          lab.className = "toggle";
+          lab.style.marginTop = "10px";
+          lab.innerHTML = `<input type="checkbox" ${p[s.key] ? "checked" : ""}/> ${s.label}`;
+          lab.querySelector("input").addEventListener("change", e => {
+            p[s.key] = e.target.checked;
+            renderSliders();
+            rebuildFromParams();
+          });
+          box.appendChild(lab);
+          return;
+        }
+        const card = document.createElement("div");
+        card.className = "slider-card";
+        card.innerHTML = `<label>${s.label}<output>${fmt(p[s.key], s.digits)} ${s.unit}</output></label>
+          <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${p[s.key]}"/>`;
+        const input = card.querySelector("input"), out = card.querySelector("output");
+        input.addEventListener("input", () => {
+          p[s.key] = parseFloat(input.value);
+          out.textContent = `${fmt(p[s.key], s.digits)} ${s.unit}`;
+          rebuildFromParams();
+        });
+        box.appendChild(card);
+      });
+    }
+
+    const TOOL_ORDER = ["select", "wire", "battery", "resistor", "lamp", "switch", "ammeter", "voltmeter", "eraser"];
+
+    function toolIcon(type) {
+      const g = (inner) => `<svg viewBox="-45 -14 90 28">${inner}</svg>`;
+      const lead = (a, b) => `<line x1="${a}" y1="0" x2="${b}" y2="0" stroke="#465268" stroke-width="3"/>`;
+      switch (type) {
+        case "select": return g(`<path d="M-8 -11 L8 2 L1 3 L5 11 L2 12 L-2 4 L-8 9 Z" fill="#465268"/>`);
+        case "wire": return g(lead(-40, 40));
+        case "battery": return g(lead(-40, -5) + lead(5, 40) +
+          `<line x1="-5" y1="-6" x2="-5" y2="6" stroke="#465268" stroke-width="5"/><line x1="5" y1="-12" x2="5" y2="12" stroke="#465268" stroke-width="2.5"/>`);
+        case "resistor": return g(lead(-40, -18) + lead(18, 40) + `<rect x="-18" y="-7" width="36" height="14" fill="#fff" stroke="#465268" stroke-width="2.5"/>`);
+        case "lamp": return g(lead(-40, -11) + lead(11, 40) + `<circle r="11" fill="#fff" stroke="#465268" stroke-width="2.5"/><path d="M-7.5 -7.5 L7.5 7.5 M7.5 -7.5 L-7.5 7.5" stroke="#465268" stroke-width="2"/>`);
+        case "switch": return g(lead(-40, -14) + lead(14, 40) + `<line x1="-14" y1="0" x2="12" y2="-11" stroke="#465268" stroke-width="2.5"/><circle cx="-14" r="2.5" fill="#465268"/><circle cx="14" r="2.5" fill="#465268"/>`);
+        case "ammeter": return g(lead(-40, -12) + lead(12, 40) + `<circle r="12" fill="#fff" stroke="#465268" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#465268">A</text>`);
+        case "voltmeter": return g(`<circle r="12" fill="#fff" stroke="#465268" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#465268">V</text><path d="M-12 0 L-38 0 M12 0 L38 0" stroke="#465268" stroke-width="2" stroke-dasharray="4 3"/>`);
+        case "eraser": return g(`<path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="#c45f5f" stroke-width="3.5" stroke-linecap="round"/>`);
+      }
+      return "";
+    }
+
+    function renderPalette() {
+      const box = document.getElementById("palette");
+      box.innerHTML = "";
+      TOOL_ORDER.forEach(t => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tool-btn" + (state.tool === t ? " active" : "");
+        b.innerHTML = toolIcon(t) + `<span>${TYPES[t].label}</span>`;
+        b.addEventListener("click", () => {
+          state.tool = t;
+          state.pendingNode = null;
+          renderPalette();
+          draw();
+        });
+        box.appendChild(b);
+      });
+    }
+
+    function renderEditor() {
+      const ed = document.getElementById("editor");
+      const c = state.comps.find(x => x.id === state.selected);
+      if (!c || state.level !== "build") { ed.classList.add("hidden"); return; }
+      ed.classList.remove("hidden");
+      const t = TYPES[c.type];
+      let html = `<h3>${t.label}</h3>`;
+      if (t.unit) {
+        html += `<div class="slider-card" style="margin-top:4px"><label>${t.name}<output>${fmt(c.value, c.type === "battery" ? 1 : 0)} ${t.unit}</output></label>
+          <input type="range" min="${t.min}" max="${t.max}" step="${t.step}" value="${c.value}"/></div>`;
+      }
+      html += `<table style="margin-top:8px"><tr><td>Stromstärke</td><td>${fmtI(Math.abs(c.I))}</td></tr>`;
+      if (c.type !== "wire" && c.type !== "ammeter" && c.type !== "switch")
+        html += `<tr><td>Spannung</td><td>${fmtU(Math.abs(c.type === "battery" ? c.U : c.U))}</td></tr>`;
+      if (c.type === "lamp" || c.type === "resistor")
+        html += `<tr><td>Leistung</td><td>${fmt(c.I * c.I * c.value, 2)} W</td></tr>`;
+      html += `</table><div class="button-row">`;
+      if (c.type === "battery") html += `<button class="secondary" data-act="flip" type="button">Pole tauschen</button>`;
+      if (c.type === "switch") html += `<button class="secondary" data-act="toggle" type="button">${c.closed ? "öffnen" : "schliessen"}</button>`;
+      html += `<button class="secondary" data-act="delete" type="button">Entfernen</button></div>`;
+      ed.innerHTML = html;
+      const input = ed.querySelector("input[type=range]");
+      if (input) input.addEventListener("input", () => {
+        c.value = parseFloat(input.value);
+        ed.querySelector("output").textContent = `${fmt(c.value, c.type === "battery" ? 1 : 0)} ${t.unit}`;
+        update(false);
+      });
+      ed.querySelectorAll("button[data-act]").forEach(b => b.addEventListener("click", () => {
+        if (b.dataset.act === "flip") { [c.a, c.b] = [c.b, c.a]; }
+        if (b.dataset.act === "toggle") { c.closed = !c.closed; }
+        if (b.dataset.act === "delete") { state.comps = state.comps.filter(x => x !== c); state.selected = null; }
+        update();
+      }));
+    }
+
+    function renderNodeInfo() {
+      const box = document.getElementById("nodeInfo");
+      if (!state.node || state.level === "ohm") { box.classList.add("hidden"); return; }
+      const k = key(state.node);
+      const inc = state.comps.filter(c => key(c.a) === k || key(c.b) === k);
+      if (inc.length === 0) { box.classList.add("hidden"); return; }
+      let inSum = 0, outSum = 0, rows = "";
+      inc.forEach(c => {
+        const into = key(c.b) === k ? c.I : -c.I;   // Strom in den Knoten hinein (technische Richtung)
+        const name = c.tag || TYPES[c.type].label;
+        if (Math.abs(into) < 1e-6) { rows += `<tr><td>${name}</td><td>0</td></tr>`; return; }
+        if (into > 0) inSum += into; else outSum += -into;
+        rows += `<tr><td>${name}: ${into > 0 ? "hinein" : "hinaus"}</td><td>${fmtI(Math.abs(into))}</td></tr>`;
+      });
+      box.classList.remove("hidden");
+      box.innerHTML = `<h3>Knotenregel an diesem Punkt</h3><table>${rows}
+        <tr class="sum-row"><td>Summe hinein</td><td>${fmtI(inSum)}</td></tr>
+        <tr><td>Summe hinaus</td><td>${fmtI(outSum)}</td></tr></table>
+        <p class="small" style="margin-top:6px;font-size:0.8rem">Was in einen Punkt hineinfliesst, fliesst auch wieder hinaus.</p>`;
+    }
+
+    document.getElementById("levelGrid").addEventListener("click", e => {
+      const b = e.target.closest(".level-btn");
+      if (b) loadLevel(b.dataset.level);
+    });
+
+    document.getElementById("toBuildBtn").addEventListener("click", () => {
+      const comps = state.comps.map(c => Object.assign({}, c));
+      const vms = state.vmeters.map(v => Object.assign({}, v));
+      state.params.build = {};
+      loadLevel("build", true);
+      state.comps = comps; state.vmeters = vms;
+      update();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      state.comps = []; state.vmeters = []; state.selected = null; state.node = null; update();
+    });
+
+    document.getElementById("exampleBtn").addEventListener("click", () => {
+      const ex = example(); state.comps = ex.comps; state.vmeters = ex.vmeters; state.selected = null; update();
+    });
+
+    ["showElectrons", "showArrows", "showValues"].forEach(id =>
+      document.getElementById(id).addEventListener("change", draw));
+
+    // ------------------------------------------------------------
+    // Klicks auf die Schaltung
+    // ------------------------------------------------------------
+    function svgPoint(evt) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX; pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function nearestNode(p) {
+      const c = Math.round((p.x - GRID.ox) / GRID.sp), r = Math.round((p.y - GRID.oy) / GRID.sp);
+      if (c < 0 || r < 0 || c > GRID.cols - 1 || r > GRID.rows - 1) return null;
+      const q = P(c, r);
+      return Math.hypot(q.x - p.x, q.y - p.y) < 22 ? [c, r] : null;
+    }
+
+    function nearestEdge(p) {
+      let best = null, bd = 34;
+      for (let c = 0; c < GRID.cols; c++) for (let r = 0; r < GRID.rows; r++) {
+        [[1, 0], [0, 1]].forEach(([dc, dr]) => {
+          if (c + dc > GRID.cols - 1 || r + dr > GRID.rows - 1) return;
+          const a = P(c, r), b = P(c + dc, r + dr);
+          const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          // Abstand zur Strecke
+          const t = Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / (GRID.sp * GRID.sp)));
+          const d = Math.hypot(a.x + t * (b.x - a.x) - p.x, a.y + t * (b.y - a.y) - p.y);
+          const dm = Math.hypot(m.x - p.x, m.y - p.y);
+          if (d < 18 && dm < bd) { bd = dm; best = [[c, r], [c + dc, r + dr]]; }
+        });
+      }
+      return best;
+    }
+
+    function vmeterPos(v) {
+      const a = P(...v.a), b = P(...v.b);
+      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (v.off) return { x: m.x + v.off.x, y: m.y + v.off.y };
+      let nx = -(b.y - a.y), ny = b.x - a.x;
+      const len = Math.hypot(nx, ny) || 1;
+      nx /= len; ny /= len;
+      const cx = 430, cy = 280;
+      if ((m.x + nx - cx) ** 2 + (m.y + ny - cy) ** 2 < (m.x - cx) ** 2 + (m.y - cy) ** 2) { nx = -nx; ny = -ny; }
+      return { x: m.x + nx * 70, y: m.y + ny * 70 };
+    }
+
+    svg.addEventListener("click", evt => {
+      const p = svgPoint(evt);
+      const building = state.level === "build";
+
+      // Schalter lassen sich in jedem Level umlegen
+      if (!building || state.tool === "select") {
+        const sw = hitComp(p);
+        if (sw && sw.type === "switch") { sw.closed = !sw.closed; update(); return; }
+      }
+
+      if (!building || state.tool === "select") {
+        const node = nearestNode(p);
+        if (node) { state.node = node; state.selected = null; update(false); return; }
+        const c = building ? hitComp(p) : null;
+        state.selected = c ? c.id : null;
+        state.node = null;
+        update(false);
+        return;
+      }
+
+      if (state.tool === "voltmeter") {
+        const node = nearestNode(p);
+        if (!node) return;
+        if (!state.pendingNode) { state.pendingNode = node; draw(); return; }
+        if (key(node) !== key(state.pendingNode)) state.vmeters.push(vmeter(node, state.pendingNode));
+        state.pendingNode = null;
+        update();
+        return;
+      }
+
+      if (state.tool === "eraser") {
+        const v = state.vmeters.find(v => { const q = vmeterPos(v); return Math.hypot(q.x - p.x, q.y - p.y) < 24; });
+        if (v) { state.vmeters = state.vmeters.filter(x => x !== v); update(); return; }
+        const c = hitComp(p);
+        if (c) { state.comps = state.comps.filter(x => x !== c); if (state.selected === c.id) state.selected = null; update(); }
+        return;
+      }
+
+      const e = nearestEdge(p);
+      if (!e) return;
+      const k = edgeKey(e[0], e[1]);
+      state.comps = state.comps.filter(c => edgeKey(c.a, c.b) !== k);
+      // Batterie: Pluspol oben bzw. rechts
+      let [a, b] = e;
+      if (state.tool === "battery") { if (a[1] !== b[1]) [a, b] = [b, a]; }
+      const c = comp(state.tool, a, b);
+      state.comps.push(c);
+      state.selected = c.type === "wire" ? null : c.id;
+      update();
+    });
+
+    function hitComp(p) {
+      const e = nearestEdge(p);
+      if (!e) return null;
+      const k = edgeKey(e[0], e[1]);
+      return state.comps.find(c => edgeKey(c.a, c.b) === k) || null;
+    }
+
+    // ------------------------------------------------------------
+    // Zeichnen
+    // ------------------------------------------------------------
+    function el(tag, attrs = {}, parent = null) {
+      const e = document.createElementNS(SVG_NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+
+    let electronLayer = null;
+
+    function draw() {
+      svg.innerHTML = "";
+      const showValues = document.getElementById("showValues").checked;
+      const showArrows = document.getElementById("showArrows").checked;
+      const building = state.level === "build";
+
+      // Gitterpunkte
+      const gridLayer = el("g", {}, svg);
+      for (let c = 0; c < GRID.cols; c++) for (let r = 0; r < GRID.rows; r++) {
+        const q = P(c, r);
+        el("circle", { cx: q.x, cy: q.y, r: building ? 3.2 : 2.2, fill: building ? "#b9c4d8" : "#d6deea" }, gridLayer);
+      }
+
+      // Leitungen
+      const wireLayer = el("g", {}, svg);
+      state.comps.forEach(c => {
+        const a = P(...c.a), b = P(...c.b);
+        el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#465268", "stroke-width": 4, "stroke-linecap": "round" }, wireLayer);
+      });
+
+      electronLayer = el("g", {}, svg);
+
+      // Bauteile
+      const compLayer = el("g", {}, svg);
+      state.comps.forEach(c => drawComp(c, compLayer, showValues));
+
+      // Pfeile technische Stromrichtung
+      if (showArrows) {
+        const arrowLayer = el("g", {}, svg);
+        state.comps.forEach(c => {
+          if (Math.abs(c.I) < 1e-5 || c.type !== "wire") return;
+          const a = P(...c.a), b = P(...c.b);
+          const dir = c.I > 0 ? 1 : -1;
+          const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          const ux = (b.x - a.x) / GRID.sp * dir, uy = (b.y - a.y) / GRID.sp * dir;
+          const tip = { x: m.x + ux * 9, y: m.y + uy * 9 };
+          el("path", {
+            d: `M${tip.x} ${tip.y} L${m.x - ux * 7 - uy * 7} ${m.y - uy * 7 + ux * 7} L${m.x - ux * 7 + uy * 7} ${m.y - uy * 7 - ux * 7} Z`,
+            fill: "#d9777a"
+          }, arrowLayer);
+        });
+      }
+
+      // Voltmeter
+      const vLayer = el("g", {}, svg);
+      state.vmeters.forEach(v => drawVmeter(v, vLayer));
+
+      // Knoten markieren
+      if (state.node) {
+        const q = P(...state.node);
+        el("circle", { cx: q.x, cy: q.y, r: 11, fill: "none", stroke: "#e9a078", "stroke-width": 3 }, svg);
+      }
+      if (state.pendingNode) {
+        const q = P(...state.pendingNode);
+        el("circle", { cx: q.x, cy: q.y, r: 10, fill: "rgba(127,159,227,0.25)", stroke: "#7f9fe3", "stroke-width": 2.5 }, svg);
+      }
+
+      document.getElementById("warning").classList.toggle("show", state.shortCircuit);
+    }
+
+    function drawComp(c, layer, showValues) {
+      const a = P(...c.a), b = P(...c.b);
+      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      const g = el("g", { transform: `translate(${m.x} ${m.y}) rotate(${ang})` }, layer);
+      const selected = state.selected === c.id;
+      const stroke = selected ? "#7f9fe3" : "#465268";
+      const sw = 3.5;
+      const horizontal = Math.abs(ang) < 1 || Math.abs(Math.abs(ang) - 180) < 1;
+
+      // Beschriftung (immer waagrecht lesbar)
+      const label = (text, dy = 30, color = "#78859a", weight = 800) => {
+        const off = horizontal ? { x: 0, y: dy } : { x: dy + (dy > 0 ? 12 : -12), y: 4 };
+        const t = el("text", {
+          x: m.x + off.x, y: m.y + off.y + (horizontal ? 4 : 0),
+          "text-anchor": horizontal ? "middle" : (dy > 0 ? "start" : "end"),
+          "font-size": 13, "font-weight": weight, fill: color
+        }, layer);
+        t.textContent = text;
+      };
+
+      switch (c.type) {
+        case "wire": break;
+        case "battery": {
+          el("rect", { x: -12, y: -20, width: 24, height: 40, fill: "#fdfeff" }, g);
+          el("line", { x1: -6, y1: -8, x2: -6, y2: 8, stroke, "stroke-width": 7 }, g);
+          el("line", { x1: 6, y1: -18, x2: 6, y2: 18, stroke, "stroke-width": 3 }, g);
+          const plus = el("text", { x: 16, y: -14, "font-size": 15, "font-weight": 900, fill: "#c45f5f", transform: `rotate(${-ang} 16 -14)` }, g);
+          plus.textContent = "+";
+          if (showValues) label(`${fmt(c.value, 1)} V`, 32, "#5a7bd0");
+          break;
+        }
+        case "resistor": {
+          el("rect", { x: -24, y: -10, width: 48, height: 20, rx: 2, fill: "#fff", stroke, "stroke-width": sw }, g);
+          if (showValues) label((c.tag ? c.tag + " = " : "") + fmtR(c.value), 30, "#c2814f");
+          else if (c.tag) label(c.tag, 30, "#c2814f");
+          break;
+        }
+        case "lamp": {
+          const Pw = c.I * c.I * c.value;
+          const glow = Math.min(1, Math.sqrt(Pw / 1.2));
+          if (glow > 0.02) {
+            el("circle", { r: 18 + 26 * glow, fill: `rgba(255, 214, 102, ${0.25 + 0.55 * glow})` }, g);
+          }
+          el("circle", { r: 16, fill: glow > 0.02 ? `rgb(255, ${Math.round(250 - 20 * glow)}, ${Math.round(220 - 140 * glow)})` : "#fff", stroke, "stroke-width": sw }, g);
+          el("path", { d: "M-11 -11 L11 11 M11 -11 L-11 11", stroke, "stroke-width": 2.5 }, g);
+          if (showValues) label(fmtR(c.value), 34, "#c2814f");
+          break;
+        }
+        case "switch": {
+          el("rect", { x: -22, y: -26, width: 44, height: 30, fill: "#fdfeff" }, g);
+          el("circle", { cx: -20, cy: 0, r: 3.5, fill: stroke }, g);
+          el("circle", { cx: 20, cy: 0, r: 3.5, fill: stroke }, g);
+          if (c.closed) el("line", { x1: -20, y1: 0, x2: 20, y2: 0, stroke, "stroke-width": sw }, g);
+          else el("line", { x1: -20, y1: 0, x2: 16, y2: -20, stroke, "stroke-width": sw }, g);
+          label(c.closed ? "geschlossen" : "offen", 30, "#78859a", 700);
+          break;
+        }
+        case "ammeter": {
+          el("circle", { r: 16, fill: "#fff", stroke, "stroke-width": sw }, g);
+          const t = el("text", { y: 6, "text-anchor": "middle", "font-size": 17, "font-weight": 900, fill: stroke, transform: `rotate(${-ang})` }, g);
+          t.textContent = "A";
+          const txt = (c.tag ? c.tag + " = " : "") + fmtI(Math.abs(c.I));
+          meterLabel(layer, m, horizontal ? { x: 0, y: -38 } : { x: -(labelWidth(txt) / 2 + 26), y: 0 }, txt, "#4d9a73");
+          break;
+        }
+      }
+    }
+
+    function labelWidth(text) { return text.length * 7.6 + 16; }
+
+    function meterLabel(layer, m, off, text, color) {
+      const w = labelWidth(text);
+      const g = el("g", { transform: `translate(${m.x + off.x} ${m.y + off.y})` }, layer);
+      el("rect", { x: -w / 2, y: -13, width: w, height: 24, rx: 8, fill: "#ffffff", stroke: color, "stroke-width": 1.8 }, g);
+      const t = el("text", { y: 4, "text-anchor": "middle", "font-size": 13, "font-weight": 900, fill: color }, g);
+      t.textContent = text;
+    }
+
+    function drawVmeter(v, layer) {
+      const a = P(...v.a), b = P(...v.b);
+      const q = vmeterPos(v);
+      el("path", { d: `M${q.x} ${q.y} L${b.x} ${b.y}`, stroke: "#d9777a", "stroke-width": 2, "stroke-dasharray": "5 4", fill: "none" }, layer);
+      el("path", { d: `M${q.x} ${q.y} L${a.x} ${a.y}`, stroke: "#465268", "stroke-width": 2, "stroke-dasharray": "5 4", fill: "none" }, layer);
+      el("circle", { cx: a.x, cy: a.y, r: 4.5, fill: "#465268" }, layer);
+      el("circle", { cx: b.x, cy: b.y, r: 4.5, fill: "#d9777a" }, layer);
+      el("circle", { cx: q.x, cy: q.y, r: 17, fill: "#fff", stroke: "#465268", "stroke-width": 3 }, layer);
+      const t = el("text", { x: q.x, y: q.y + 6, "text-anchor": "middle", "font-size": 17, "font-weight": 900, fill: "#465268" }, layer);
+      t.textContent = "V";
+      meterLabel(layer, q, { x: 0, y: 34 }, (v.tag ? v.tag + " = " : "") + fmtU(v.U), "#5a7bd0");
+    }
+
+    // ------------------------------------------------------------
+    // Elektronen-Animation
+    // ------------------------------------------------------------
+    const SPACING = 18;
+    let lastT = null;
+
+    function animate(t) {
+      if (lastT === null) lastT = t;
+      const dt = Math.min(0.05, (t - lastT) / 1000);
+      lastT = t;
+      if (electronLayer) {
+        const show = document.getElementById("showElectrons").checked;
+        let html = "";
+        if (show) {
+          state.comps.forEach(c => {
+            if (c.type === "switch" && !c.closed) return;
+            // Elektronen bewegen sich gegen die technische Stromrichtung
+            const v = -Math.max(-240, Math.min(240, c.I * 600));
+            c.phase = ((c.phase + v * dt) % SPACING + SPACING) % SPACING;
+            const a = P(...c.a), b = P(...c.b);
+            const ux = (b.x - a.x) / GRID.sp, uy = (b.y - a.y) / GRID.sp;
+            for (let s = c.phase; s < GRID.sp; s += SPACING) {
+              const x = a.x + ux * s, y = a.y + uy * s;
+              html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#5b8def" stroke="#fff" stroke-width="1"/>`;
+            }
+          });
+        }
+        electronLayer.innerHTML = html;
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // ------------------------------------------------------------
+    // Aktualisieren
+    // ------------------------------------------------------------
+    function update(redrawEditor = true) {
+      solve();
+      document.getElementById("lawBar").innerHTML = LEVELS[state.level].law();
+      draw();
+      renderNodeInfo();
+      if (redrawEditor) renderEditor();
+      else updateEditorValues();
+    }
+
+    function updateEditorValues() {
+      // nur bei Auswahl neu aufbauen, wenn kein Schieberegler bedient wird
+      const ed = document.getElementById("editor");
+      if (document.activeElement && ed.contains(document.activeElement) && document.activeElement.type === "range") {
+        const c = state.comps.find(x => x.id === state.selected);
+        if (!c) return;
+        const rows = ed.querySelectorAll("table td:last-child");
+        if (rows[0]) rows[0].textContent = fmtI(Math.abs(c.I));
+        if (rows[1]) rows[1].textContent = fmtU(Math.abs(c.U));
+        if (rows[2]) rows[2].textContent = fmt(c.I * c.I * c.value, 2) + " W";
+        return;
+      }
+      renderEditor();
+    }
+
+    loadLevel("ohm");
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

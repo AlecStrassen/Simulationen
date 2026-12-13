@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reibungselektrizität: Elektronen wandern</title>
+  <link rel="icon" href="https://alecstrassen.github.io/favicon.svg" type="image/svg+xml" />
+  <style>
+    html, body { height: 100%; width: 100%; }
+
+    :root {
+      --bg: #f3f5fb;
+      --card: rgba(252, 253, 255, 0.90);
+      --card-solid: #fcfdff;
+      --text: #354158;
+      --muted: #78859a;
+      --line: #dce3ef;
+      --blue: #7f9fe3;
+      --cyan: #91c9d5;
+      --dark: #465268;
+      --shadow: 0 20px 48px rgba(72, 86, 112, 0.10);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(163, 184, 230, 0.25), transparent 34%),
+        radial-gradient(circle at 95% 5%, rgba(169, 215, 222, 0.24), transparent 30%),
+        linear-gradient(180deg, #fafbff 0%, var(--bg) 100%);
+    }
+
+    main { width: min(1500px, calc(100vw - 28px)); margin: 0 auto; padding: clamp(10px, 1.2vw, 18px) 0; }
+
+    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 12px; }
+
+    .back-link {
+      display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px;
+      padding: 10px 14px; border: 1px solid rgba(127, 159, 227, 0.32); border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72); color: #536da8;
+      box-shadow: 0 10px 24px rgba(72, 86, 112, 0.08);
+      text-decoration: none; font-size: 0.9rem; font-weight: 900; white-space: nowrap;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.65rem); line-height: 0.98; letter-spacing: -0.055em; }
+
+    .subtitle { margin: 6px 0 0; max-width: 920px; color: var(--muted); font-size: clamp(0.96rem, 1.35vw, 1.08rem); line-height: 1.35; }
+
+    .layout { display: grid; grid-template-columns: minmax(300px, 370px) minmax(500px, 1fr); gap: 12px; align-items: stretch; }
+
+    .panel {
+      background: var(--card); border: 1px solid rgba(217, 226, 239, 0.96); border-radius: var(--radius);
+      box-shadow: var(--shadow); backdrop-filter: blur(14px); overflow: hidden;
+    }
+
+    .panel-inner { padding: clamp(16px, 2vw, 22px); }
+
+    .controls-panel { overflow-y: auto; }
+
+    .panel h2 { margin: 0 0 10px; font-size: 1.06rem; letter-spacing: -0.025em; }
+
+    .small { margin: 0 0 10px; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+
+    .pair-grid { display: grid; gap: 8px; margin-bottom: 16px; }
+
+    .chip {
+      appearance: none; border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px;
+      background: linear-gradient(145deg, #ffffff, #edf5fb); color: var(--text);
+      font: inherit; font-size: 0.88rem; font-weight: 850; text-align: left; cursor: pointer;
+    }
+
+    .chip.active { border-color: rgba(111, 145, 216, 0.78); background: linear-gradient(145deg, #edf2ff, #ffffff); box-shadow: 0 0 0 3px rgba(127, 159, 227, 0.13); }
+
+    .toggle-list { display: grid; gap: 8px; margin: 12px 0; }
+
+    .toggle {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line);
+      border-radius: 16px; background: var(--card-solid); font-size: 0.9rem; line-height: 1.25;
+    }
+
+    .toggle input { width: 18px; height: 18px; accent-color: var(--blue); }
+
+    .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+    button.primary, button.secondary {
+      border: 0; border-radius: 16px; padding: 10px 12px; font: inherit; font-size: 0.86rem; font-weight: 900; cursor: pointer;
+    }
+
+    button.primary { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; box-shadow: 0 14px 28px rgba(37, 99, 235, 0.18); }
+
+    button.secondary { background: #eef4fb; color: #334155; border: 1px solid var(--line); }
+
+    .info-card { margin-top: 12px; border: 1px solid var(--line); border-radius: 18px; background: #f8fbff; padding: 12px 13px; font-size: 0.88rem; line-height: 1.4; }
+
+    .info-card h3 { margin: 0 0 6px; font-size: 0.92rem; }
+
+    .info-card table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+
+    .info-card th { text-align: right; color: var(--muted); font-size: 0.76rem; font-weight: 800; padding-bottom: 3px; }
+
+    .info-card th:first-child, .info-card td:first-child { text-align: left; }
+
+    .info-card td { padding: 3px 0; text-align: right; font-weight: 800; }
+
+    .info-card .sum-row td { border-top: 1px solid var(--line); padding-top: 5px; }
+
+    .pos { color: #c45f5f; } .neg { color: #4f78d6; } .neu { color: var(--muted); }
+
+    .sim-panel { display: grid; grid-template-rows: auto minmax(420px, 1fr); min-height: clamp(590px, calc(100vh - 150px), 840px); }
+
+    .sim-task { padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(248, 251, 255, 0.96); }
+
+    .sim-task h2 { margin-bottom: 5px; }
+
+    .sim-task ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 18px; margin: 0; padding-left: 19px; color: var(--muted); font-size: 0.78rem; line-height: 1.28; }
+
+    .stage {
+      position: relative; min-height: 0;
+      background:
+        linear-gradient(rgba(220, 227, 239, 0.45) 1px, transparent 1px) 0 0 / 30px 30px,
+        linear-gradient(90deg, rgba(220, 227, 239, 0.45) 1px, transparent 1px) 0 0 / 30px 30px,
+        #fdfeff;
+    }
+
+    #staticSvg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; }
+
+    .message {
+      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+      max-width: 90%; padding: 8px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line); color: var(--dark); font-weight: 800; font-size: 0.9rem; text-align: center;
+      box-shadow: 0 10px 24px rgba(72, 86, 112, 0.10);
+    }
+
+    @media (min-width: 1101px) {
+      html, body { overflow: hidden; }
+      main { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 10px 0; }
+      .layout, .panel, .sim-panel { min-height: 0; }
+    }
+
+    @media (max-width: 880px) {
+      main { width: min(100vw - 18px, 1500px); }
+      header { display: block; }
+      .back-link { margin-top: 12px; }
+      .layout { grid-template-columns: 1fr; }
+      .sim-panel { min-height: 600px; }
+      .sim-task ol { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Reibungselektrizität</h1>
+        <p class="subtitle">
+          Reiben Sie den Gegenstand am Tuch, indem Sie ihn mit der Maus hin und her ziehen.
+          Beobachten Sie, welche Ladungen wandern und welche bleiben.
+        </p>
+      </div>
+      <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/">← Zurück zur Physik-Seite</a>
+    </header>
+
+    <div class="layout">
+      <section class="panel controls-panel">
+        <div class="panel-inner">
+          <h2>1. Versuch wählen</h2>
+          <div class="pair-grid" id="pairGrid"></div>
+
+          <h2>2. Anzeigen</h2>
+          <div class="toggle-list">
+            <label class="toggle"><input id="onlyExcess" type="checkbox" /> nur Überschussladungen anzeigen</label>
+            <label class="toggle"><input id="showForce" type="checkbox" checked /> Kraft zwischen den Körpern anzeigen</label>
+          </div>
+
+          <div class="info-card">
+            <h3>Ladungsbilanz</h3>
+            <table>
+              <thead><tr><th></th><th>positiv (+)</th><th>Elektronen (−)</th><th>Ladung</th></tr></thead>
+              <tbody id="balance"></tbody>
+            </table>
+          </div>
+
+          <div class="button-row">
+            <button class="secondary" id="groundBtn" type="button">Gegenstand berühren (erden)</button>
+            <button class="secondary" id="resetBtn" type="button">Zurücksetzen</button>
+          </div>
+          <p class="small" style="margin-top:12px;font-size:0.82rem">
+            Modell: Jeder Körper enthält gleich viele positive Ladungen (in den Atomkernen) und Elektronen.
+            Dargestellt ist nur ein winziger Teil davon.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel sim-panel">
+        <div class="sim-task">
+          <h2>Arbeitsauftrag</h2>
+          <ol>
+            <li>Reiben Sie den Gegenstand am Tuch. Welche Ladungen wechseln den Körper?</li>
+            <li>Vergleichen Sie die Ladung der beiden Körper. Was fällt bei der Summe auf?</li>
+            <li>Ziehen Sie den Gegenstand weg. Was bleibt auf den Körpern zurück?</li>
+            <li>Wählen Sie «Glasstab und Seide». Was ist jetzt anders?</li>
+          </ol>
+        </div>
+        <div class="stage">
+          <svg id="staticSvg" viewBox="0 0 860 520" role="img" aria-label="Reibungselektrizität"></svg>
+          <div class="message" id="message"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const backLink = document.getElementById("backLink");
+    const backTargets = {
+      gymnasium: { href: "https://alecstrassen.github.io/physik/gymi/simulationen/", label: "← Zurück zu Gymnasium-Simulationen" },
+      fms: { href: "https://alecstrassen.github.io/physik/fms/simulationen/", label: "← Zurück zu FMS-Simulationen" }
+    };
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      let source = params.get("from");
+      if (!source && document.referrer.includes("/physik/gymi/simulationen")) source = "gymnasium";
+      if (!source && document.referrer.includes("/physik/fms/simulationen")) source = "fms";
+      if (backTargets[source]) { backLink.href = backTargets[source].href; backLink.textContent = backTargets[source].label; }
+    })();
+
+    const $ = id => document.getElementById(id);
+    const svg = $("staticSvg");
+
+    // toRod: Elektronen wandern vom Tuch zum Gegenstand
+    const PAIRS = [
+      { id: "balloon", label: "Ballon und Wolltuch", rod: "Ballon", cloth: "Wolltuch", shape: "balloon", toRod: true,
+        rodColor: "#f08a8a", clothColor: "#e8dcc4" },
+      { id: "plastic", label: "Kunststoffstab und Wolltuch", rod: "Kunststoffstab", cloth: "Wolltuch", shape: "rod", toRod: true,
+        rodColor: "#8fb3e8", clothColor: "#e8dcc4" },
+      { id: "glass", label: "Glasstab und Seidentuch", rod: "Glasstab", cloth: "Seidentuch", shape: "rod", toRod: false,
+        rodColor: "#cfe9ef", clothColor: "#f1e3ef" }
+    ];
+
+    const CLOTH = { x: 70, y: 150, w: 300, h: 230 };
+    const RUB_STEP = 38;          // Reibeweg in px pro übertragenem Elektron
+    const MAX_TRANSFER = 12;
+
+    const st = { pair: PAIRS[0], rod: null, charges: [], drag: null, rubbed: 0, transfers: 0, flying: [] };
+
+    function rodShape() {
+      return st.pair.shape === "balloon" ? { rx: 72, ry: 92 } : { w: 112, h: 262 };
+    }
+
+    // lokale Punkte im Gegenstand (Mittelpunkt = 0,0)
+    function rodSlots() {
+      const s = [];
+      if (st.pair.shape === "balloon") {
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) s.push({ x: -36 + i * 36, y: -57 + j * 38 });
+      } else {
+        for (let i = 0; i < 2; i++) for (let j = 0; j < 8; j++) s.push({ x: -32 + i * 36, y: -98 + j * 27 });
+      }
+      return s;
+    }
+
+    function reset() {
+      st.rod = { x: 640, y: 265 };
+      st.charges = [];
+      st.rubbed = 0; st.transfers = 0; st.flying = [];
+      let id = 0;
+      // Tuch: 4 x 5 Paare
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
+        const x = CLOTH.x + 40 + i * 55, y = CLOTH.y + 38 + j * 52;
+        const p = { id: id++, kind: "+", owner: "cloth", x, y, lonely: false };
+        st.charges.push(p);
+        st.charges.push({ id: id++, kind: "-", owner: "cloth", x: x + 15, y: y + 13, home: p.id, moved: false });
+      }
+      rodSlots().forEach(q => {
+        const p = { id: id++, kind: "+", owner: "rod", x: q.x - 6, y: q.y - 5, lonely: false };
+        st.charges.push(p);
+        st.charges.push({ id: id++, kind: "-", owner: "rod", x: q.x + 8, y: q.y + 7, home: p.id, moved: false });
+      });
+      update();
+    }
+
+    function rodBox() {
+      const s = rodShape();
+      if (st.pair.shape === "balloon") return { x: st.rod.x - s.rx, y: st.rod.y - s.ry, w: 2 * s.rx, h: 2 * s.ry };
+      return { x: st.rod.x - s.w / 2, y: st.rod.y - s.h / 2, w: s.w, h: s.h };
+    }
+
+    function overlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function worldPos(c) {
+      return c.owner === "rod" ? { x: st.rod.x + c.x, y: st.rod.y + c.y } : { x: c.x, y: c.y };
+    }
+
+    function counts(owner) {
+      const pos = st.charges.filter(c => c.owner === owner && c.kind === "+").length;
+      const neg = st.charges.filter(c => c.owner === owner && c.kind === "-").length;
+      return { pos, neg, q: pos - neg };
+    }
+
+    // ------------------------------------------------------------
+    // Reiben: ein Elektron wechselt den Körper
+    // ------------------------------------------------------------
+    function transferOne() {
+      if (st.transfers >= MAX_TRANSFER) return;
+      const from = st.pair.toRod ? "cloth" : "rod";
+      const to = st.pair.toRod ? "rod" : "cloth";
+      const box = rodBox();
+      const contact = {
+        x: Math.max(CLOTH.x, Math.min(CLOTH.x + CLOTH.w, box.x + box.w / 2)),
+        y: Math.max(box.y, Math.min(box.y + box.h, CLOTH.y + CLOTH.h / 2))
+      };
+      // Elektron des abgebenden Körpers, das der Kontaktstelle am nächsten ist
+      const cand = st.charges.filter(c => c.owner === from && c.kind === "-" && !c.moved);
+      if (!cand.length) return;
+      cand.sort((a, b) => {
+        const pa = worldPos(a), pb = worldPos(b);
+        return Math.hypot(pa.x - contact.x, pa.y - contact.y) - Math.hypot(pb.x - contact.x, pb.y - contact.y);
+      });
+      const e = cand[0];
+      const start = worldPos(e);
+      const home = st.charges.find(c => c.id === e.home);
+      if (home) home.lonely = true;
+      // Ziel: in der Nähe der Kontaktstelle auf dem aufnehmenden Körper (Isolator: bleibt dort)
+      // Ziel: freier Platz in der Nähe der Kontaktstelle (Elektronen sollen sich nicht überdecken)
+      const clampTarget = (t) => {
+        if (to === "rod") {
+          const s = rodShape();
+          let x = t.x - st.rod.x, y = t.y - st.rod.y;
+          if (st.pair.shape === "balloon") {
+            const k = Math.hypot(x / (s.rx - 12), y / (s.ry - 12));
+            if (k > 1) { x /= k; y /= k; }
+          } else {
+            x = Math.max(-s.w / 2 + 9, Math.min(s.w / 2 - 9, x));
+            y = Math.max(-s.h / 2 + 9, Math.min(s.h / 2 - 9, y));
+          }
+          return { x: st.rod.x + x, y: st.rod.y + y };
+        }
+        return {
+          x: Math.max(CLOTH.x + 10, Math.min(CLOTH.x + CLOTH.w - 10, t.x)),
+          y: Math.max(CLOTH.y + 10, Math.min(CLOTH.y + CLOTH.h - 10, t.y))
+        };
+      };
+      // Ziel: freier Gitterplatz auf dem aufnehmenden Körper, möglichst nahe an der Kontaktstelle.
+      // Mindestabstand zu allen Ladungen dieses Körpers, damit sich nichts überdeckt.
+      const others = st.charges.filter(c => c.owner === to && c !== e).map(worldPos);
+      const inside = (q) => {
+        if (to === "rod") {
+          const sh = rodShape(), x = q.x - st.rod.x, y = q.y - st.rod.y;
+          if (st.pair.shape === "balloon") return Math.hypot(x / (sh.rx - 12), y / (sh.ry - 12)) <= 1;
+          return Math.abs(x) <= sh.w / 2 - 10 && Math.abs(y) <= sh.h / 2 - 10;
+        }
+        return q.x >= CLOTH.x + 10 && q.x <= CLOTH.x + CLOTH.w - 10 && q.y >= CLOTH.y + 10 && q.y <= CLOTH.y + CLOTH.h - 10;
+      };
+      const cx0 = to === "rod" ? st.rod.x : CLOTH.x + CLOTH.w / 2;
+      const cy0 = to === "rod" ? st.rod.y : CLOTH.y + CLOTH.h / 2;
+      let best = null, bestD = Infinity, fallback = null, fallbackGap = -1;
+      for (let gx = -150; gx <= 150; gx += 9) for (let gy = -150; gy <= 150; gy += 9) {
+        const q = { x: cx0 + gx, y: cy0 + gy };
+        if (!inside(q)) continue;
+        const gap = others.reduce((m, o) => Math.min(m, Math.hypot(o.x - q.x, o.y - q.y)), 999);
+        if (gap > fallbackGap) { fallbackGap = gap; fallback = q; }
+        if (gap < 19) continue;
+        const d = Math.hypot(q.x - contact.x, q.y - contact.y);
+        if (d < bestD) { bestD = d; best = q; }
+      }
+      if (!best) best = fallback || clampTarget(contact);
+      const target = to === "rod" ? { x: best.x - st.rod.x, y: best.y - st.rod.y } : best;
+      e.owner = to; e.moved = true; e.x = target.x; e.y = target.y;
+      st.transfers++;
+      st.flying.push({ e, from: start, t: 0 });
+    }
+
+    // ------------------------------------------------------------
+    // Erden: Ausgleich über die Hand
+    // ------------------------------------------------------------
+    $("groundBtn").addEventListener("click", () => {
+      const q = counts("rod").q;
+      if (q < 0) {
+        // überschüssige Elektronen fliessen zur Erde
+        const extra = st.charges.filter(c => c.owner === "rod" && c.kind === "-" && c.moved);
+        extra.slice(0, -q).forEach(e => {
+          st.flying.push({ e: Object.assign({}, e, { owner: "earth" }), from: worldPos(e), t: 0, toEarth: true });
+          st.charges = st.charges.filter(c => c !== e);
+        });
+        msg("Die überschüssigen Elektronen fliessen über Hand und Körper zur Erde ab. Der Gegenstand ist neutral.");
+      } else if (q > 0) {
+        // Elektronen kommen von der Erde
+        st.charges.filter(c => c.owner === "rod" && c.kind === "+" && c.lonely).slice(0, q).forEach(p => {
+          p.lonely = false;
+          const e = { id: Math.random(), kind: "-", owner: "rod", x: p.x + 14, y: p.y + 12, home: p.id, moved: false };
+          st.charges.push(e);
+          st.flying.push({ e, from: { x: st.rod.x, y: 520 }, t: 0 });
+        });
+        msg("Elektronen fliessen von der Erde über die Hand zum Gegenstand. Er ist wieder neutral.");
+      } else {
+        msg("Der Gegenstand ist bereits neutral. Es fliessen keine Elektronen.");
+      }
+      update();
+    });
+
+    $("resetBtn").addEventListener("click", () => { msg(""); reset(); });
+
+    function msg(text) { $("message").textContent = text; $("message").style.display = text ? "block" : "none"; }
+
+    // ------------------------------------------------------------
+    // Ziehen mit Maus oder Finger
+    // ------------------------------------------------------------
+    function svgPoint(evt) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX; pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    svg.addEventListener("pointerdown", evt => {
+      const p = svgPoint(evt);
+      const b = rodBox();
+      if (p.x > b.x - 10 && p.x < b.x + b.w + 10 && p.y > b.y - 10 && p.y < b.y + b.h + 10) {
+        st.drag = { dx: st.rod.x - p.x, dy: st.rod.y - p.y, last: p };
+        svg.setPointerCapture(evt.pointerId);
+      }
+    });
+
+    svg.addEventListener("pointermove", evt => {
+      if (!st.drag) return;
+      const p = svgPoint(evt);
+      const s = rodShape();
+      const hw = st.pair.shape === "balloon" ? s.rx : s.w / 2;
+      const hh = st.pair.shape === "balloon" ? s.ry : s.h / 2;
+      st.rod.x = Math.max(hw + 5, Math.min(860 - hw - 5, p.x + st.drag.dx));
+      st.rod.y = Math.max(hh + 5, Math.min(515 - hh, p.y + st.drag.dy));
+      if (overlap(rodBox(), CLOTH)) {
+        st.rubbed += Math.hypot(p.x - st.drag.last.x, p.y - st.drag.last.y);
+        while (st.rubbed >= RUB_STEP) {
+          st.rubbed -= RUB_STEP;
+          transferOne();
+        }
+      }
+      st.drag.last = p;
+      update();
+    });
+
+    ["pointerup", "pointercancel"].forEach(t => svg.addEventListener(t, () => { st.drag = null; }));
+
+    // ------------------------------------------------------------
+    // Zeichnen
+    // ------------------------------------------------------------
+    function chargeSvg(kind, x, y, faded = false) {
+      const op = faded ? 0.35 : 1;
+      if (kind === "+") {
+        return `<g opacity="${op}"><circle cx="${x}" cy="${y}" r="9" fill="#fbe3e3" stroke="#c45f5f" stroke-width="1.6"/>
+          <path d="M${x - 5} ${y} H${x + 5} M${x} ${y - 5} V${y + 5}" stroke="#c45f5f" stroke-width="2.2"/></g>`;
+      }
+      return `<g opacity="${op}"><circle cx="${x}" cy="${y}" r="7.5" fill="#5b8def" stroke="#fff" stroke-width="1.2"/>
+        <path d="M${x - 4} ${y} H${x + 4}" stroke="#fff" stroke-width="2.2"/></g>`;
+    }
+
+    function chargeLabel(q) {
+      if (q > 0) return `<tspan fill="#c45f5f">positiv geladen</tspan>`;
+      if (q < 0) return `<tspan fill="#4f78d6">negativ geladen</tspan>`;
+      return `<tspan fill="#78859a">neutral</tspan>`;
+    }
+
+    function draw() {
+      const onlyExcess = $("onlyExcess").checked;
+      const pair = st.pair;
+      let s = "";
+
+      // Tuch
+      s += `<defs><pattern id="weave" width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M0 5 H10 M5 0 V10" stroke="rgba(120,100,80,0.18)" stroke-width="2"/></pattern></defs>`;
+      s += `<rect x="${CLOTH.x}" y="${CLOTH.y}" width="${CLOTH.w}" height="${CLOTH.h}" rx="18" fill="${pair.clothColor}" stroke="#b8a98f" stroke-width="2"/>
+        <rect x="${CLOTH.x}" y="${CLOTH.y}" width="${CLOTH.w}" height="${CLOTH.h}" rx="18" fill="url(#weave)"/>`;
+      const qc = counts("cloth").q, qr = counts("rod").q;
+      s += `<text x="${CLOTH.x + CLOTH.w / 2}" y="${CLOTH.y - 16}" text-anchor="middle" font-size="18" font-weight="900" fill="#465268">${pair.cloth}: ${chargeLabel(qc)}</text>`;
+
+      // Gegenstand
+      const r = st.rod, sh = rodShape();
+      if (pair.shape === "balloon") {
+        s += `<path d="M${r.x} ${r.y + sh.ry} q -8 14 0 22 q 10 14 -4 40" stroke="#8a95a8" stroke-width="2" fill="none"/>
+          <ellipse cx="${r.x}" cy="${r.y}" rx="${sh.rx}" ry="${sh.ry}" fill="${pair.rodColor}" stroke="#c96b6b" stroke-width="2.5"/>
+          <ellipse cx="${r.x - 30}" cy="${r.y - 45}" rx="14" ry="24" fill="rgba(255,255,255,0.45)"/>`;
+      } else {
+        s += `<rect x="${r.x - sh.w / 2}" y="${r.y - sh.h / 2}" width="${sh.w}" height="${sh.h}" rx="28" fill="${pair.rodColor}" stroke="#7d8aa0" stroke-width="2.5"/>
+          <rect x="${r.x - sh.w / 2 + 5}" y="${r.y - sh.h / 2 + 22}" width="5" height="${sh.h - 44}" rx="2.5" fill="rgba(255,255,255,0.55)"/>`;
+      }
+      const topY = pair.shape === "balloon" ? r.y - sh.ry - 16 : r.y - sh.h / 2 - 16;
+      s += `<text x="${r.x}" y="${topY}" text-anchor="middle" font-size="18" font-weight="900" fill="#465268">${pair.rod}: ${chargeLabel(qr)}</text>`;
+
+      // Ladungen
+      const flyingIds = new Set(st.flying.map(f => f.e.id));
+      st.charges.forEach(c => {
+        if (flyingIds.has(c.id)) return;
+        const w = worldPos(c);
+        if (onlyExcess) {
+          if (c.kind === "+" && !c.lonely) return;
+          if (c.kind === "-" && !c.moved) return;
+        }
+        s += chargeSvg(c.kind, w.x, w.y);
+      });
+
+      // fliegende Elektronen
+      st.flying.forEach(f => {
+        const to = f.toEarth ? { x: f.from.x, y: 540 } : worldPos(f.e);
+        const t = f.t, k = t * t * (3 - 2 * t);
+        s += chargeSvg("-", f.from.x + (to.x - f.from.x) * k, f.from.y + (to.y - f.from.y) * k);
+      });
+
+      // Kraft
+      if ($("showForce").checked && qc !== 0 && qr !== 0 && !overlap(rodBox(), CLOTH)) {
+        const a = { x: CLOTH.x + CLOTH.w / 2, y: CLOTH.y + CLOTH.h / 2 }, b = { x: r.x, y: r.y };
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        const ux = dx / d, uy = dy / d;
+        const attract = qc * qr < 0 ? 1 : -1;
+        const F = Math.min(90, 28 + Math.abs(qc * qr) * 60000 / (d * d));
+        let Fd = F;
+        const arrow = (x, y, vx, vy) => {
+          const ex = x + vx * Fd, ey = y + vy * Fd;
+          return `<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="#e9a078" stroke-width="5" stroke-linecap="round"/>
+            <path d="M${ex + vx * 12} ${ey + vy * 12} L${ex - vy * 9} ${ey + vx * 9} L${ex + vy * 9} ${ey - vx * 9} Z" fill="#e9a078"/>`;
+        };
+        // Pfeile beginnen ausserhalb des Körpers, damit sie keine Ladungen überdecken
+        const edge = (c, hw, hh, vx, vy) => {
+          const t = Math.min(Math.abs(vx) > 1e-6 ? hw / Math.abs(vx) : 1e9, Math.abs(vy) > 1e-6 ? hh / Math.abs(vy) : 1e9);
+          return { x: c.x + vx * (t + 10), y: c.y + vy * (t + 10) };
+        };
+        const rs = rodShape();
+        const rhw = st.pair.shape === "balloon" ? rs.rx : rs.w / 2, rhh = st.pair.shape === "balloon" ? rs.ry : rs.h / 2;
+        const da = { x: ux * attract, y: uy * attract }, db = { x: -ux * attract, y: -uy * attract };
+        const ca = edge(a, CLOTH.w / 2, CLOTH.h / 2, da.x, da.y);
+        const cb = edge(b, rhw, rhh, db.x, db.y);
+        // bei Anziehung dürfen sich die Pfeilspitzen nicht treffen
+        Fd = attract > 0 ? Math.max(12, Math.min(F, Math.hypot(cb.x - ca.x, cb.y - ca.y) / 2 - 22)) : F;
+        s += arrow(ca.x, ca.y, da.x, da.y);
+        s += arrow(cb.x, cb.y, db.x, db.y);
+        s += `<text x="${(ca.x + cb.x) / 2}" y="${(ca.y + cb.y) / 2 - 20}" text-anchor="middle" font-size="15" font-weight="800" fill="#c2814f">${attract > 0 ? "Anziehung" : "Abstossung"}</text>`;
+      }
+
+      // Hinweis
+      if (st.transfers === 0 && !st.drag) {
+        s += `<text x="430" y="32" text-anchor="middle" font-size="15" font-weight="700" fill="#78859a">↔ Gegenstand am Tuch hin und her reiben</text>`;
+      }
+      svg.innerHTML = s;
+    }
+
+    function renderBalance() {
+      const row = (name, o) => {
+        const cls = o.q > 0 ? "pos" : o.q < 0 ? "neg" : "neu";
+        const qtxt = o.q > 0 ? "+" + o.q : o.q < 0 ? "−" + (-o.q) : "0";
+        return `<tr><td>${name}</td><td>${o.pos}</td><td>${o.neg}</td><td class="${cls}">${qtxt}</td></tr>`;
+      };
+      const c = counts("cloth"), r = counts("rod");
+      const tot = c.q + r.q;
+      $("balance").innerHTML = row(st.pair.cloth, c) + row(st.pair.rod, r) +
+        `<tr class="sum-row"><td>beide zusammen</td><td>${c.pos + r.pos}</td><td>${c.neg + r.neg}</td><td>${tot === 0 ? "0" : (tot > 0 ? "+" + tot : "−" + (-tot))}</td></tr>`;
+    }
+
+    function update() { renderBalance(); draw(); }
+
+    function animate() {
+      if (st.flying.length) {
+        st.flying.forEach(f => { f.t = Math.min(1, f.t + 0.035); });
+        st.flying = st.flying.filter(f => f.t < 1);
+        draw();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // Versuchsauswahl
+    $("pairGrid").innerHTML = PAIRS.map(p => `<button class="chip${p === st.pair ? " active" : ""}" data-id="${p.id}" type="button">${p.label}</button>`).join("");
+    $("pairGrid").addEventListener("click", e => {
+      const b = e.target.closest(".chip");
+      if (!b) return;
+      st.pair = PAIRS.find(p => p.id === b.dataset.id);
+      document.querySelectorAll("#pairGrid .chip").forEach(x => x.classList.toggle("active", x === b));
+      msg("");
+      reset();
+    });
+    $("onlyExcess").addEventListener("change", draw);
+    $("showForce").addEventListener("change", draw);
+
+    msg("");
+    reset();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

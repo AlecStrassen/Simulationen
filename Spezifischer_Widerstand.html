@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spezifischer Widerstand: Widerstand eines Drahtes</title>
+  <link rel="icon" href="https://alecstrassen.github.io/favicon.svg" type="image/svg+xml" />
+  <style>
+    html, body { height: 100%; width: 100%; }
+
+    :root {
+      --bg: #f3f5fb;
+      --card: rgba(252, 253, 255, 0.90);
+      --card-solid: #fcfdff;
+      --text: #354158;
+      --muted: #78859a;
+      --line: #dce3ef;
+      --blue: #7f9fe3;
+      --green: #81c9a1;
+      --orange: #e9a078;
+      --cyan: #91c9d5;
+      --dark: #465268;
+      --shadow: 0 20px 48px rgba(72, 86, 112, 0.10);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(163, 184, 230, 0.25), transparent 34%),
+        radial-gradient(circle at 95% 5%, rgba(169, 215, 222, 0.24), transparent 30%),
+        linear-gradient(180deg, #fafbff 0%, var(--bg) 100%);
+    }
+
+    main { width: min(1500px, calc(100vw - 28px)); margin: 0 auto; padding: clamp(10px, 1.2vw, 18px) 0; }
+
+    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 12px; }
+
+    .back-link {
+      display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px;
+      padding: 10px 14px; border: 1px solid rgba(127, 159, 227, 0.32); border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72); color: #536da8;
+      box-shadow: 0 10px 24px rgba(72, 86, 112, 0.08);
+      text-decoration: none; font-size: 0.9rem; font-weight: 900; white-space: nowrap;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.65rem); line-height: 0.98; letter-spacing: -0.055em; }
+
+    .subtitle { margin: 6px 0 0; max-width: 920px; color: var(--muted); font-size: clamp(0.96rem, 1.35vw, 1.08rem); line-height: 1.35; }
+
+    .layout { display: grid; grid-template-columns: minmax(300px, 370px) minmax(500px, 1fr); gap: 12px; align-items: stretch; }
+
+    .panel {
+      background: var(--card); border: 1px solid rgba(217, 226, 239, 0.96); border-radius: var(--radius);
+      box-shadow: var(--shadow); backdrop-filter: blur(14px); overflow: hidden;
+    }
+
+    .panel-inner { padding: clamp(16px, 2vw, 22px); }
+
+    .controls-panel { overflow-y: auto; }
+
+    .panel h2 { margin: 0 0 10px; font-size: 1.06rem; letter-spacing: -0.025em; }
+
+    .small { margin: 0 0 10px; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+
+    .mode-grid, .mat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+
+    .mat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+
+    .chip {
+      appearance: none; border: 1px solid var(--line); border-radius: 14px; padding: 9px 8px;
+      background: linear-gradient(145deg, #ffffff, #edf5fb); color: var(--text);
+      font: inherit; font-size: 0.84rem; font-weight: 850; line-height: 1.15; text-align: left; cursor: pointer;
+    }
+
+    .chip small { display: block; margin-top: 2px; color: var(--muted); font-weight: 700; font-size: 0.7rem; }
+
+    .chip.active { border-color: rgba(111, 145, 216, 0.78); background: linear-gradient(145deg, #edf2ff, #ffffff); box-shadow: 0 0 0 3px rgba(127, 159, 227, 0.13); }
+
+    .slider-card { margin-top: 10px; border: 1px solid var(--line); border-radius: 18px; background: #f8fbff; padding: 11px 13px; }
+
+    .slider-card label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.88rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
+
+    .slider-card output { color: #536da8; font-variant-numeric: tabular-nums; }
+
+    input[type="range"] { width: 100%; accent-color: var(--blue); }
+
+    input[type="number"], select {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px;
+      background: #ffffff; color: var(--text); font: inherit; font-weight: 800;
+    }
+
+    .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+    button.primary, button.secondary {
+      border: 0; border-radius: 16px; padding: 10px 12px; font: inherit; font-size: 0.86rem; font-weight: 900; cursor: pointer;
+    }
+
+    button.primary { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; box-shadow: 0 14px 28px rgba(37, 99, 235, 0.18); }
+
+    button.secondary { background: #eef4fb; color: #334155; border: 1px solid var(--line); }
+
+    .info-card { margin-top: 12px; border: 1px solid var(--line); border-radius: 18px; background: #f8fbff; padding: 12px 13px; font-size: 0.88rem; line-height: 1.4; }
+
+    .info-card h3 { margin: 0 0 6px; font-size: 0.92rem; }
+
+    .info-card table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+
+    .info-card th { text-align: left; color: var(--muted); font-size: 0.78rem; font-weight: 800; padding-bottom: 3px; }
+
+    .info-card td { padding: 2px 0; }
+
+    .feedback { margin-top: 8px; font-weight: 800; }
+    .feedback.ok { color: #3f9163; }
+    .feedback.bad { color: #b34d4d; }
+
+    .sim-panel { display: grid; grid-template-rows: auto minmax(420px, 1fr); min-height: clamp(590px, calc(100vh - 150px), 840px); }
+
+    .sim-task { padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(248, 251, 255, 0.96); }
+
+    .sim-task h2 { margin-bottom: 5px; }
+
+    .sim-task ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 18px; margin: 0; padding-left: 19px; color: var(--muted); font-size: 0.78rem; line-height: 1.28; }
+
+    .stage { position: relative; min-height: 0; background: #fdfeff; }
+
+    #wireSvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .hidden { display: none !important; }
+
+    @media (min-width: 1101px) {
+      html, body { overflow: hidden; }
+      main { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 10px 0; }
+      .layout, .panel, .sim-panel { min-height: 0; }
+    }
+
+    @media (max-width: 880px) {
+      main { width: min(100vw - 18px, 1500px); }
+      header { display: block; }
+      .back-link { margin-top: 12px; }
+      .layout { grid-template-columns: 1fr; }
+      .sim-panel { min-height: 640px; }
+      .sim-task ol { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Widerstand eines Drahtes</h1>
+        <p class="subtitle">
+          Wovon hängt der Widerstand eines Drahtes ab? Verändern Sie Material, Länge und Durchmesser.
+          Im Rätsel bestimmen Sie den Stoff eines unbekannten Drahtes wie im Praktikum.
+        </p>
+      </div>
+      <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/">← Zurück zur Physik-Seite</a>
+    </header>
+
+    <div class="layout">
+      <section class="panel controls-panel">
+        <div class="panel-inner">
+          <h2>1. Modus</h2>
+          <div class="mode-grid">
+            <button class="chip active" data-mode="explore" type="button">Erkunden<small>R = ρ · l / A</small></button>
+            <button class="chip" data-mode="puzzle" type="button">Welcher Stoff?<small>wie im Praktikum</small></button>
+          </div>
+
+          <div id="exploreArea">
+            <h2>2. Material</h2>
+            <div class="mat-grid" id="matGrid"></div>
+            <div class="slider-card">
+              <label>spezifischer Widerstand ρ<output id="rhoOut"></output></label>
+              <input id="rhoIn" type="range" min="0.01" max="1.2" step="0.001" />
+            </div>
+            <h2 style="margin-top:16px">3. Abmessungen</h2>
+            <div class="slider-card">
+              <label>Länge l<output id="lOut"></output></label>
+              <input id="lIn" type="range" min="0.1" max="5" step="0.05" />
+            </div>
+            <div class="slider-card">
+              <label>Durchmesser d<output id="dOut"></output></label>
+              <input id="dIn" type="range" min="0.1" max="1.0" step="0.01" />
+            </div>
+          </div>
+
+          <div id="puzzleArea" class="hidden">
+            <h2>2. Messen</h2>
+            <p class="small">Messen Sie den Durchmesser mehrmals mit der Mikrometerschraube. Verschieben Sie die
+              Klemme und lesen Sie den Widerstand bei verschiedenen Längen ab.</p>
+            <div class="button-row">
+              <button class="secondary" id="measureDBtn" type="button">Durchmesser messen</button>
+              <button class="secondary" id="noteBtn" type="button">Messwert notieren</button>
+            </div>
+            <div class="slider-card">
+              <label>Länge bis zur Klemme l<output id="plOut"></output></label>
+              <input id="plIn" type="range" min="0.1" max="1.5" step="0.05" value="1" />
+            </div>
+            <div class="info-card" id="logCard">
+              <h3>Messprotokoll</h3>
+              <div id="logD" class="small" style="margin:0 0 6px"></div>
+              <table><thead><tr><th>l in m</th><th>R in Ω</th></tr></thead><tbody id="logBody"></tbody></table>
+            </div>
+            <h2 style="margin-top:16px">3. Auswerten</h2>
+            <div class="slider-card">
+              <label for="rhoGuess">Ihr Resultat ρ in Ω·mm²/m</label>
+              <input id="rhoGuess" type="number" step="0.001" min="0" placeholder="z. B. 0.49" />
+              <label for="matGuess" style="margin-top:8px">Stoff</label>
+              <select id="matGuess"></select>
+            </div>
+            <div class="button-row">
+              <button class="primary" id="checkBtn" type="button">Prüfen</button>
+              <button class="secondary" id="newWireBtn" type="button">Neuer Draht</button>
+            </div>
+            <div class="feedback" id="feedback"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel sim-panel">
+        <div class="sim-task">
+          <h2>Arbeitsauftrag</h2>
+          <ol id="taskList"></ol>
+        </div>
+        <div class="stage">
+          <svg id="wireSvg" viewBox="0 0 860 520" role="img" aria-label="Draht mit Ohmmeter"></svg>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const backLink = document.getElementById("backLink");
+    const backTargets = {
+      gymnasium: { href: "https://alecstrassen.github.io/physik/gymi/simulationen/", label: "← Zurück zu Gymnasium-Simulationen" },
+      fms: { href: "https://alecstrassen.github.io/physik/fms/simulationen/", label: "← Zurück zu FMS-Simulationen" }
+    };
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      let source = params.get("from");
+      if (!source && document.referrer.includes("/physik/gymi/simulationen")) source = "gymnasium";
+      if (!source && document.referrer.includes("/physik/fms/simulationen")) source = "fms";
+      if (backTargets[source]) { backLink.href = backTargets[source].href; backLink.textContent = backTargets[source].label; }
+    })();
+
+    // Werte wie in der Tabelle im Skript (Ω·mm²/m)
+    const MATERIALS = [
+      { name: "Silber", rho: 0.016, color: "#cfd4db" },
+      { name: "Kupfer", rho: 0.017, color: "#d58c5c" },
+      { name: "Gold", rho: 0.022, color: "#e2bb52" },
+      { name: "Aluminium", rho: 0.027, color: "#c3cbd4" },
+      { name: "Wolfram", rho: 0.055, color: "#9aa0a8" },
+      { name: "Messing", rho: 0.07, color: "#d9b75f" },
+      { name: "Eisen", rho: 0.10, color: "#8c929b" },
+      { name: "Konstantan", rho: 0.49, color: "#bfa98f" },
+      { name: "Chromnickel", rho: 1.10, color: "#a7aeae" }
+    ];
+    const PUZZLE_MATS = ["Kupfer", "Messing", "Eisen", "Konstantan", "Chromnickel"];
+    const PUZZLE_D = [0.2, 0.3, 0.4, 0.5];
+    const PUZZLE_LENGTH = 1.5;     // ganze Drahtlänge im Rätsel (m)
+
+    const st = { mode: "explore", rho: 0.49, l: 1.0, d: 0.3, mat: "Konstantan", puzzle: null, lastR: 0 };
+
+    const $ = id => document.getElementById(id);
+    const fmt = (x, n) => (Math.abs(x) < 0.5 * Math.pow(10, -n) ? 0 : x).toFixed(n);
+    const area = d => Math.PI * d * d / 4;                 // mm²
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+    function fmtR(R) {
+      if (R < 1) return fmt(R, 3);
+      if (R < 10) return fmt(R, 2);
+      if (R < 100) return fmt(R, 1);
+      return fmt(R, 0);
+    }
+
+    // Gauss-verteilte Zufallszahl (Box-Muller)
+    function gauss() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    // ------------------------------------------------------------
+    // Bedienung Erkunden
+    // ------------------------------------------------------------
+    function buildMaterialButtons() {
+      $("matGrid").innerHTML = MATERIALS.map(m =>
+        `<button class="chip${m.name === st.mat ? " active" : ""}" data-mat="${m.name}" type="button">${m.name}<small>${m.rho} Ω·mm²/m</small></button>`).join("");
+    }
+
+    $("matGrid").addEventListener("click", e => {
+      const b = e.target.closest(".chip");
+      if (!b) return;
+      const m = MATERIALS.find(x => x.name === b.dataset.mat);
+      st.mat = m.name; st.rho = m.rho;
+      $("rhoIn").value = m.rho;
+      update();
+    });
+
+    $("rhoIn").addEventListener("input", () => {
+      st.rho = parseFloat($("rhoIn").value);
+      const m = MATERIALS.find(x => Math.abs(x.rho - st.rho) < 0.0005);
+      st.mat = m ? m.name : null;
+      update();
+    });
+    $("lIn").addEventListener("input", () => { st.l = parseFloat($("lIn").value); update(); });
+    $("dIn").addEventListener("input", () => { st.d = parseFloat($("dIn").value); update(); });
+
+    // ------------------------------------------------------------
+    // Rätsel
+    // ------------------------------------------------------------
+    function newPuzzle() {
+      const mat = PUZZLE_MATS[Math.floor(Math.random() * PUZZLE_MATS.length)];
+      // Kupfer nur als dünner Draht, sonst ist der Widerstand zu klein (wie im Praktikum)
+      const d = mat === "Kupfer" ? 0.2 : PUZZLE_D[Math.floor(Math.random() * PUZZLE_D.length)];
+      st.puzzle = {
+        mat, d,
+        rho: MATERIALS.find(m => m.name === mat).rho,
+        // Draht leicht unrund und mit Toleranz: echter Durchmesser weicht bis 3 % ab
+        dTrue: d * (1 + 0.015 * gauss()),
+        contact: 0.08 + 0.25 * Math.random(),   // Übergangswiderstand der Klemmen (Ω)
+        nr: Math.floor(10 + Math.random() * 90),
+        dLog: [], rows: []
+      };
+      $("logBody").innerHTML = "";
+      $("logD").textContent = "Durchmesser: noch nicht gemessen";
+      $("feedback").textContent = ""; $("feedback").className = "feedback";
+      $("rhoGuess").value = "";
+      update();
+    }
+
+    function measureR(l) {
+      const p = st.puzzle;
+      const ideal = p.rho * l / area(p.dTrue) + p.contact;
+      // Messgerät und Klemmenposition: rund 2 % Streuung
+      return Math.max(0.001, ideal * (1 + 0.02 * gauss()));
+    }
+
+    $("measureDBtn").addEventListener("click", () => {
+      const p = st.puzzle;
+      // Mikrometerschraube: Ablesung auf 0.01 mm, Streuung durch Anpressdruck und Unrundheit
+      const dm = Math.round(p.dTrue * (1 + 0.03 * gauss()) * 100) / 100;
+      p.dLog.push(dm);
+      $("logD").textContent = "Durchmesser: " + p.dLog.map(x => x.toFixed(2) + " mm").join(", ");
+    });
+
+    $("noteBtn").addEventListener("click", () => {
+      const p = st.puzzle;
+      const l = parseFloat($("plIn").value);
+      p.rows.push([l, st.lastR]);
+      $("logBody").insertAdjacentHTML("beforeend", `<tr><td>${fmt(l, 2)}</td><td>${fmtR(st.lastR)}</td></tr>`);
+    });
+
+    // Neue Ablesung nur, wenn die Klemme verschoben wird (nicht bei jedem Neuzeichnen)
+    $("plIn").addEventListener("input", () => {
+      st.lastR = measureR(parseFloat($("plIn").value));
+      update();
+    });
+
+    $("checkBtn").addEventListener("click", () => {
+      const p = st.puzzle;
+      const guess = parseFloat($("rhoGuess").value);
+      const matGuess = $("matGuess").value;
+      const fb = $("feedback");
+      const lines = [];
+      let ok = true;
+      if (!isFinite(guess)) { lines.push("Bitte zuerst einen Wert für ρ eingeben."); ok = false; }
+      else {
+        const dev = Math.abs(guess - p.rho) / p.rho;
+        if (dev <= 0.12) lines.push(`ρ passt (Abweichung vom Tabellenwert ${fmt(dev * 100, 0)} %).`);
+        else { ok = false; lines.push(`ρ weicht um ${fmt(dev * 100, 0)} % ab. Prüfen Sie A = π·d²/4 und die Einheiten.`); }
+      }
+      if (matGuess === p.mat) lines.push(`Richtig: Der Draht ist aus ${p.mat}.`);
+      else { ok = false; lines.push("Der Stoff stimmt noch nicht."); }
+      if (ok) lines.push(`Nenndurchmesser des Drahtes: ${p.d.toFixed(2)} mm.`);
+      fb.innerHTML = lines.join("<br>");
+      fb.className = "feedback " + (ok ? "ok" : "bad");
+    });
+
+    $("newWireBtn").addEventListener("click", () => { newPuzzle(); st.lastR = measureR(parseFloat($("plIn").value)); update(); });
+
+    $("matGuess").innerHTML = `<option value="">– bitte wählen –</option>` +
+      MATERIALS.map(m => `<option>${m.name}</option>`).join("");
+
+    // ------------------------------------------------------------
+    // Zeichnen (alles in einem SVG mit fester Grösse: skaliert gemeinsam)
+    // ------------------------------------------------------------
+    const W = 860, H = 520;
+    const COL = { R: "#4d9a73", rho: "#8a6bc4", l: "#5a7bd0", A: "#c2814f", dark: "#465268", muted: "#78859a" };
+    // feste Zufallspunkte für die «Hindernisse» im Metall
+    const DOTS = Array.from({ length: 600 }, () => [Math.random(), Math.random()]);
+
+    function txt(x, y, s, o = {}) {
+      return `<text x="${x}" y="${y}" font-size="${o.size || 15}" font-weight="${o.weight || 800}" fill="${o.color || COL.dark}"` +
+        ` text-anchor="${o.anchor || "start"}"${o.italic ? ' font-style="italic" font-family="Times New Roman, Georgia, serif"' : ""}>${s}</text>`;
+    }
+
+    // Formel R = ρ·l/A in einem festen Feld; Buchstaben wachsen, ohne dass sich etwas verschiebt
+    function formula(x, y, R, rho, l, A) {
+      const sz = (v, lo, hi, a = 18, b = 50) => a + (b - a) * clamp((v - lo) / (hi - lo), 0, 1);
+      const sR = sz(Math.log10(R), -2, 2.5, 22, 64);
+      const sRho = sz(rho, 0, 1.2), sL = sz(l, 0, 5), sA = sz(A, 0, 0.8);
+      // Zähler zusammenhalten: ρ und l rücken an den Malpunkt, die Mitte bleibt über dem Bruchstrich
+      const wRho = 0.6 * sRho, wL = 0.42 * sL, gap = 18;
+      const left = 205 - (wRho + gap + wL) / 2;
+      const rhoX = left + wRho / 2, dotX = left + wRho + gap / 2, lX = left + wRho + gap + wL / 2;
+      const it = (cx, cy, s, size, color) =>
+        `<text x="${cx}" y="${cy}" font-size="${size.toFixed(1)}" fill="${color}" text-anchor="middle" font-style="italic" font-weight="700" font-family="Times New Roman, Georgia, serif">${s}</text>`;
+      return `<g transform="translate(${x} ${y})">
+        <rect x="0" y="0" width="330" height="150" rx="18" fill="#ffffff" stroke="#dce3ef"/>
+        ${it(52, 75 + sR * 0.33, "R", sR, COL.R)}
+        <text x="104" y="86" font-size="34" fill="${COL.muted}" text-anchor="middle">=</text>
+        ${it(rhoX, 66, "ρ", sRho, COL.rho)}
+        <circle cx="${dotX}" cy="${66 - 0.3 * Math.max(sRho, sL)}" r="2.6" fill="${COL.muted}"/>
+        ${it(lX, 66, "l", sL, COL.l)}
+        <line x1="135" y1="78" x2="275" y2="78" stroke="${COL.dark}" stroke-width="3"/>
+        ${it(205, 88 + sA * 0.72, "A", sA, COL.A)}
+      </g>`;
+    }
+
+    function ohmmeter(x, y, R, title) {
+      return `<g transform="translate(${x} ${y})">
+        <rect x="0" y="0" width="220" height="112" rx="18" fill="#465268"/>
+        <rect x="14" y="14" width="192" height="58" rx="10" fill="#dff1e4"/>
+        <text x="196" y="57" font-size="34" font-weight="800" fill="#2f6b4c" text-anchor="end" font-family="Menlo, Consolas, monospace">${fmtR(R)}</text>
+        <text x="24" y="38" font-size="15" font-weight="900" fill="#2f6b4c">Ω</text>
+        <text x="110" y="96" font-size="13" font-weight="800" fill="#dce3ef" text-anchor="middle">${title}</text>
+        <circle cx="34" cy="112" r="7" fill="#d9777a"/><circle cx="186" cy="112" r="7" fill="#1f2633"/>
+      </g>`;
+    }
+
+    // Draht als Zylinder: links Klemme, rechts sichtbare Querschnittsfläche
+    function cylinder(x0, x1, yc, D, color, dotCount) {
+      const r = D / 2, cap = Math.max(4, D * 0.22);
+      let dots = "";
+      const dr = clamp(D / 16, 1.4, 3.2);
+      for (let i = 0; i < dotCount; i++) {
+        const [u, v] = DOTS[i];
+        dots += `<circle cx="${(x0 + 4 + u * (x1 - x0 - 8)).toFixed(1)}" cy="${(yc - r + 3 + v * (D - 6)).toFixed(1)}" r="${dr.toFixed(1)}" fill="rgba(55,64,82,0.55)"/>`;
+      }
+      return `
+        <defs>
+          <linearGradient id="cyl" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>
+            <stop offset="0.3" stop-color="#ffffff" stop-opacity="0.1"/>
+            <stop offset="1" stop-color="#1f2633" stop-opacity="0.45"/>
+          </linearGradient>
+          <clipPath id="body"><rect x="${x0}" y="${yc - r}" width="${x1 - x0}" height="${D}"/></clipPath>
+        </defs>
+        <rect x="${x0}" y="${yc - r}" width="${x1 - x0}" height="${D}" fill="${color}"/>
+        <g clip-path="url(#body)">${dots}</g>
+        <rect x="${x0}" y="${yc - r}" width="${x1 - x0}" height="${D}" fill="url(#cyl)"/>
+        <ellipse cx="${x1}" cy="${yc}" rx="${cap}" ry="${r}" fill="${color}" stroke="#465268" stroke-width="1.5"/>
+        <ellipse cx="${x1}" cy="${yc}" rx="${cap}" ry="${r}" fill="rgba(255,255,255,0.35)"/>`;
+    }
+
+    function clampSvg(x, yc, D, color = "#465268") {
+      const h = Math.max(36, D + 24);
+      return `<rect x="${x - 11}" y="${yc - h / 2}" width="22" height="${h}" rx="6" fill="${color}"/>
+        <rect x="${x - 5}" y="${yc - h / 2 + 5}" width="10" height="${h - 10}" rx="3" fill="rgba(255,255,255,0.25)"/>`;
+    }
+
+    function dimH(x0, x1, y, label, color) {
+      const a = 7;
+      return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${color}" stroke-width="2"/>
+        <path d="M${x0} ${y} l${a} ${-a / 1.6} v${a * 1.25} Z M${x1} ${y} l${-a} ${-a / 1.6} v${a * 1.25} Z" fill="${color}"/>
+        <line x1="${x0}" y1="${y - 10}" x2="${x0}" y2="${y + 10}" stroke="${color}" stroke-width="1.5"/>
+        <line x1="${x1}" y1="${y - 10}" x2="${x1}" y2="${y + 10}" stroke="${color}" stroke-width="1.5"/>
+        ${txt((x0 + x1) / 2, y + 26, label, { color, anchor: "middle", size: 16 })}`;
+    }
+
+    function dimV(x, y0, y1, label, color) {
+      const a = 6;
+      return `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="${color}" stroke-width="2"/>
+        <path d="M${x} ${y0} l${-a / 1.6} ${a} h${a * 1.25} Z M${x} ${y1} l${-a / 1.6} ${-a} h${a * 1.25} Z" fill="${color}"/>
+        ${txt(x - 12, (y0 + y1) / 2 + 5, label, { color, anchor: "end", size: 16 })}`;
+    }
+
+    function lead(xa, ya, xb, yb, color) {
+      return `<path d="M${xa} ${ya} C ${xa} ${ya + 90}, ${xb} ${yb - 70}, ${xb} ${yb}" stroke="${color}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    }
+
+    function drawExplore() {
+      const A = area(st.d), R = st.rho * st.l / A;
+      const yc = 330;
+      const Lp = 120 + st.l / 5 * 470;                 // 120 ... 590 px
+      const D = 14 + (st.d - 0.1) / 0.9 * 72;          // 14 ... 86 px (vergrössert)
+      const xc = 480, x0 = xc - Lp / 2, x1 = xc + Lp / 2;
+      const m = MATERIALS.find(x => x.name === st.mat);
+      const color = m ? m.color : "#b0b7c2";
+      const dotCount = Math.round(st.rho / 1.2 * 560 * (Lp * D) / (590 * 86) + 4);
+
+      let s = "";
+      s += formula(24, 18, R, st.rho, st.l, A);
+      s += ohmmeter(610, 24, R, "Ohmmeter");
+      // Messkabel vom Ohmmeter zu den Klemmen
+      s += lead(644, 136, x0 - 14, yc - D / 2 - 12, "#d9777a");
+      s += lead(796, 136, x1 + 14, yc - D / 2 - 12, "#1f2633");
+      s += cylinder(x0, x1, yc, D, color, dotCount);
+      s += clampSvg(x0 - 14, yc, D);
+      s += clampSvg(x1 + 14, yc, D);
+      s += dimH(x0, x1, yc + D / 2 + 36, `l = ${fmt(st.l, 2)} m`, COL.l);
+      s += dimV(x0 - 40, yc - D / 2, yc + D / 2, `d = ${fmt(st.d, 2)} mm`, COL.A);
+      // Werte unter der Formel
+      s += `<text x="${W / 2}" y="474" font-size="15" font-weight="800" text-anchor="middle">` +
+        `<tspan fill="${COL.rho}">ρ = ${fmt(st.rho, 3)} Ω·mm²/m (${st.mat ? st.mat : "eigener Wert"})</tspan>` +
+        `<tspan fill="${COL.muted}">   ·   </tspan><tspan fill="${COL.A}">A = π·d²/4 = ${fmt(A, 4)} mm²</tspan>` +
+        `<tspan fill="${COL.muted}">   ·   </tspan><tspan fill="${COL.R}">R = ${fmtR(R)} Ω</tspan></text>`;
+      s += txt(W - 20, H - 16, "Durchmesser stark vergrössert dargestellt · Punkte = Hindernisse für die Elektronen",
+        { color: COL.muted, size: 12, weight: 700, anchor: "end" });
+      $("wireSvg").innerHTML = s;
+    }
+
+    function drawPuzzle() {
+      const p = st.puzzle;
+      const l = parseFloat($("plIn").value);
+      const R = st.lastR;
+      const yc = 300;
+      const x0 = 120, x1 = 740;
+      const D = 18 + (p.d - 0.2) / 0.3 * 22;
+      const xc = x0 + (x1 - x0) * l / PUZZLE_LENGTH;
+
+      let s = "";
+      s += ohmmeter(320, 24, R, `Draht Nr. ${p.nr}`);
+      s += lead(354, 136, x0 - 14, yc - D / 2 - 12, "#d9777a");
+      s += lead(506, 136, xc, yc - D / 2 - 14, "#1f2633");
+      s += cylinder(x0, x1, yc, D, "#aab1bc", 0);
+      s += clampSvg(x0 - 14, yc, D);
+      s += clampSvg(xc, yc, D, "#e9a078");
+      // Massstab
+      const ry = yc + D / 2 + 30;
+      s += `<rect x="${x0}" y="${ry}" width="${x1 - x0}" height="26" rx="4" fill="#f6efd9" stroke="#cdbf95"/>`;
+      for (let i = 0; i <= 30; i++) {
+        const x = x0 + (x1 - x0) * i / 30;
+        const long = i % 10 === 0, mid = i % 2 === 0;
+        s += `<line x1="${x}" y1="${ry}" x2="${x}" y2="${ry + (long ? 18 : mid ? 12 : 7)}" stroke="#8a7a4e" stroke-width="${long ? 2 : 1}"/>`;
+        if (mid) s += txt(x, ry + 44, fmt(i * 0.05, 1), { color: COL.muted, size: 12, weight: 700, anchor: "middle" });
+      }
+      s += txt(x1 + 16, ry + 44, "m", { color: COL.muted, size: 12, weight: 700 });
+      s += dimH(x0, xc, ry + 72, `l = ${fmt(l, 2)} m`, COL.l);
+      s += txt(W / 2, H - 16, `Material unbekannt · ganze Länge ${fmt(PUZZLE_LENGTH, 2)} m · Durchmesser mit der Mikrometerschraube messen`,
+        { color: COL.muted, size: 12, weight: 700, anchor: "middle" });
+      $("wireSvg").innerHTML = s;
+    }
+
+    // ------------------------------------------------------------
+    // Modus, Aufgaben, Aktualisieren
+    // ------------------------------------------------------------
+    const TASKS = {
+      explore: [
+        "Verdoppeln Sie die Länge l. Wie ändert sich R?",
+        "Verdoppeln Sie den Durchmesser d. Um welchen Faktor ändern sich A und R?",
+        "Vergleichen Sie Kupfer und Konstantan bei gleichen Abmessungen.",
+        "Warum sind Stromkabel aus Kupfer und dick, Heizdrähte aus Chromnickel und dünn?"
+      ],
+      puzzle: [
+        "Messen Sie den Durchmesser mindestens dreimal und bilden Sie den Mittelwert.",
+        "Notieren Sie R für mindestens fünf verschiedene Längen.",
+        "Zeichnen Sie R gegen l und bestimmen Sie die Steigung der Ausgleichsgeraden.",
+        "Berechnen Sie ρ = Steigung · A und bestimmen Sie den Stoff mit der Tabelle."
+      ]
+    };
+
+    document.querySelectorAll(".mode-grid .chip").forEach(b => b.addEventListener("click", () => {
+      st.mode = b.dataset.mode;
+      document.querySelectorAll(".mode-grid .chip").forEach(x => x.classList.toggle("active", x === b));
+      $("exploreArea").classList.toggle("hidden", st.mode !== "explore");
+      $("puzzleArea").classList.toggle("hidden", st.mode !== "puzzle");
+      if (st.mode === "puzzle" && !st.puzzle) { newPuzzle(); st.lastR = measureR(parseFloat($("plIn").value)); }
+      update();
+    }));
+
+    function update() {
+      $("taskList").innerHTML = TASKS[st.mode].map(t => `<li>${t}</li>`).join("");
+      if (st.mode === "explore") {
+        buildMaterialButtons();
+        $("rhoOut").textContent = `${fmt(st.rho, 3)} Ω·mm²/m`;
+        $("lOut").textContent = `${fmt(st.l, 2)} m`;
+        $("dOut").textContent = `${fmt(st.d, 2)} mm`;
+        drawExplore();
+      } else {
+        $("plOut").textContent = `${fmt(parseFloat($("plIn").value), 2)} m`;
+        drawPuzzle();
+      }
+    }
+
+    $("rhoIn").value = st.rho; $("lIn").value = st.l; $("dIn").value = st.d;
+    update();
+  </script>
+</body>
+</html>
