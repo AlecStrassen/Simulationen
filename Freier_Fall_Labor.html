@@ -533,11 +533,19 @@ const Physics = Object.freeze({
       const groundY=Y(groundCoordinate());line(ctx,left,groundY,right,groundY,colors.axis,1,[4,4]);
       label(ctx,'Boden',right-4,groundY<top+13?groundY+11:groundY-9,colors.muted,10,'right');
     }
+    // Die t-Achse liegt bei 0, damit Nulldurchgänge (z. B. Umkehrpunkt) sichtbar sind.
+    const axisY=Y(0),axisInside=axisY<bottom-1;
+    for(const t of tickValues(scales.t))line(ctx,X(t),top,X(t),bottom,colors.grid);
+    line(ctx,left,top,left,bottom,colors.axis,1.2);
+    line(ctx,left,axisY,right+12,axisY,colors.ink,1.5);
+    ctx.beginPath();ctx.moveTo(right+18,axisY);ctx.lineTo(right+11,axisY-3.5);ctx.lineTo(right+11,axisY+3.5);ctx.closePath();ctx.fillStyle=colors.ink;ctx.fill();
     for(const t of tickValues(scales.t)) {
-      const px=X(t);line(ctx,px,top,px,bottom,colors.grid);label(ctx,tickText(t,scales.t.step),px,bottom+13,colors.muted,10,'center');
+      if(axisInside&&t===0)continue; // Die 0 steht bereits an der senkrechten Achse.
+      const px=X(t),value=tickText(t,scales.t.step);line(ctx,px,axisY-3,px,axisY+3,colors.ink);
+      if(axisInside){ctx.font='400 10px system-ui, sans-serif';const tw=ctx.measureText(value).width+4;ctx.fillStyle='#fff';ctx.fillRect(px-tw/2,axisY+6,tw,13);}
+      label(ctx,value,px,axisY+13,colors.muted,10,'center');
     }
-    line(ctx,left,top,left,bottom,colors.axis,1.2);line(ctx,left,bottom,right,bottom,colors.axis);
-    label(ctx,'t / s',right+2,h-6,colors.muted,10,'right');
+    label(ctx,'t / s',right+22,axisY-10,colors.ink,10,'right',650);
     ctx.save();ctx.beginPath();ctx.rect(left-3,top-3,right-left+6,bottom-top+6);ctx.clip();
     // Jede Kurve endet an ihrem eigenen Aufprall. Keine Fortsetzung als Ruhephase.
     activeModels().forEach((flight,index)=>{

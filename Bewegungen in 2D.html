@@ -757,16 +757,27 @@
     const tickDigits=range.step<1?Math.min(3,Math.ceil(-Math.log10(range.step))+(String(range.step).includes('25')?1:0)):range.step%1?1:0;
     for(let i=0;i<=Math.round((range.max-range.min)/range.step);i++) {
       const value=range.min+i*range.step,zero=Math.abs(value)<1e-8;
-      line(ctx,left,Y(value),w-right,Y(value),zero?C.zero:C.line,zero?1.2:.7);
+      line(ctx,left,Y(value),w-right,Y(value),C.line,.7);
       text(ctx,fmt(value,tickDigits),left-7,Y(value),zero?C.dark:C.muted,11,'right');
     }
     const timeStep=niceStep(state.data.timeMax,w<260?3:5),timeDigits=timeStep<1?Math.ceil(-Math.log10(timeStep)):timeStep%1?1:0;
     for(let t=0;t<=state.data.timeMax+1e-8;t+=timeStep) {
       line(ctx,X(t),top,X(t),h-bottom,t===0?C.zero:C.line,t===0?1.2:.7);
-      text(ctx,fmt(t,timeDigits),X(t),h-bottom+13,C.muted,11,'center');
+    }
+    // Die t-Achse liegt bei 0, damit Nulldurchgänge (z. B. Umkehrpunkt) sichtbar sind.
+    const axisY=Y(0),axisInside=axisY<h-bottom-1;
+    arrow(ctx,left,axisY,pw+right-2,0,C.dark,'',[],1.4);
+    for(let t=0;t<=state.data.timeMax+1e-8;t+=timeStep) {
+      if(axisInside&&t===0)continue; // Die 0 steht bereits an der senkrechten Achse.
+      const caption=fmt(t,timeDigits);line(ctx,X(t),axisY-3,X(t),axisY+3,C.dark,1);
+      if(axisInside) {
+        ctx.font='500 11px Inter,system-ui,sans-serif';const tw=ctx.measureText(caption).width+4;
+        ctx.fillStyle='#fff';ctx.fillRect(X(t)-tw/2,axisY+6,tw,14);
+      }
+      text(ctx,caption,X(t),axisY+13,C.muted,11,'center');
     }
     text(ctx,plot.symbol+' ('+plot.unit+')',left,13,plot.color,12,'left',700);
-    text(ctx,'t (s)',w-right,h-7,C.muted,11,'right');
+    text(ctx,'t (s)',w-2,axisY-11,C.dark,11,'right',650);
     const sample=Physics.at(state.run,state.time),value=sample[plot.key];
     ctx.save(); ctx.beginPath();ctx.rect(left-1,top-3,pw+3,ph+6);ctx.clip();
     const trace=(object,dashed)=>{

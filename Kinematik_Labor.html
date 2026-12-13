@@ -3497,6 +3497,10 @@
         };
         var plotRight = width - right;
         var plotBottom = height - bottom;
+        // Die t-Achse liegt bei 0, damit Nulldurchgänge (z. B. Umkehrpunkt) sichtbar sind.
+        var axisY = yScale(0);
+        var axisInside = axisY < plotBottom - 1;
+        var timeLabels = "";
         var clipId = "plotClip-" + plotId;
         var markup = "<defs><clipPath id='" + clipId + "'><rect x='" + left + "' y='" + top +
           "' width='" + plotWidth + "' height='" + plotHeight + "' /></clipPath></defs>" +
@@ -3516,20 +3520,28 @@
           var x = xScale(timeTick);
           markup += "<line x1='" + x + "' y1='" + top + "' x2='" + x + "' y2='" + (height - bottom) +
             "' stroke='#eef2f7' stroke-width='1' />";
-          markup += "<text x='" + x + "' y='" + (height - 16) + "' text-anchor='middle' fill='#68768d' font-size='11'>" +
+          if (i === 0 && axisInside) {
+            continue; // Die 0 steht bereits an der senkrechten Achse.
+          }
+          timeLabels += "<line x1='" + x + "' y1='" + (axisY - 3) + "' x2='" + x + "' y2='" + (axisY + 3) +
+            "' stroke='#354158' stroke-width='1.2' />";
+          timeLabels += "<text x='" + x + "' y='" + (axisY + 17) + "' text-anchor='middle' fill='#68768d' font-size='11'" +
+            " paint-order='stroke' stroke='#fff' stroke-width='4' stroke-linejoin='round'>" +
             fmtAxis(timeTick) + "</text>";
         }
 
         markup += "<line x1='" + left + "' y1='" + top + "' x2='" + left + "' y2='" + (height - bottom) +
           "' stroke='#8b98aa' stroke-width='1.4' />";
-        markup += "<line x1='" + left + "' y1='" + (height - bottom) + "' x2='" + (width - right) + "' y2='" +
-          (height - bottom) + "' stroke='#8b98aa' stroke-width='1.4' />";
+        markup += "<line x1='" + left + "' y1='" + axisY + "' x2='" + (width - 8) + "' y2='" + axisY +
+          "' stroke='#354158' stroke-width='1.6' />" +
+          "<path d='M " + (width - 2) + " " + axisY + " l -7 -3.5 v 7 Z' fill='#354158' />" + timeLabels;
         markup += "<text x='15' y='" + (top + plotHeight / 2) +
           "' text-anchor='middle' transform='rotate(-90 15 " + (top + plotHeight / 2) +
           ")' fill='#5f6d82' font-size='11' font-weight='850'>" +
           escapeHtml(config.axis + " / " + config.unit) + "</text>";
-        markup += "<text x='" + (width - right - 4) + "' y='" + (height - bottom - 8) +
-          "' text-anchor='end' fill='#5f6d82' font-size='11' font-weight='850'>t / s</text>";
+        markup += "<text x='" + (width - 3) + "' y='" + (axisY - 8) +
+          "' text-anchor='end' fill='#354158' font-size='11' font-weight='850'" +
+          " paint-order='stroke' stroke='#fff' stroke-width='4' stroke-linejoin='round'>t / s</text>";
 
         if (comparisonSeries.length) {
           markup += "<g class='plot-comparison-curves' clip-path='url(#" + clipId + ")' aria-hidden='true'>";
