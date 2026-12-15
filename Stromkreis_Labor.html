@@ -177,6 +177,12 @@
       margin-bottom: 6px;
     }
 
+    .seg { margin-top: 10px; }
+    .seg > span { display: block; margin-bottom: 5px; font-size: 0.82rem; font-weight: 800; color: #334155; }
+    .seg > div { display: flex; gap: 6px; }
+    .seg button { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; background: #f8fbff; color: var(--text); font: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+    .seg button.active { border-color: rgba(111, 145, 216, 0.78); background: #e6edff; }
+
     .slider-card output { color: #536da8; font-variant-numeric: tabular-nums; }
 
     input[type="range"] { width: 100%; accent-color: var(--blue); }
@@ -389,6 +395,7 @@
 
     .warning.show { display: block; }
 
+    .with-plot .hint { right: auto; left: 12px; bottom: auto; top: 10px; display: block; }
     .hint {
       position: absolute;
       right: 12px;
@@ -399,6 +406,34 @@
       padding: 4px 9px;
       border-radius: 10px;
     }
+
+    /* Level 1: Diagramm neben dem Stromkreis */
+    .plot-box {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: 48%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px 10px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #ffffff;
+    }
+
+    .stage.with-plot #circuitSvg { width: 51%; }
+
+    #plotSvg { flex: 1 1 0; width: 100%; height: 0; min-height: 0; }
+
+    .plot-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 0.84rem; }
+
+    .plot-controls label { display: inline-flex; align-items: center; gap: 6px; }
+
+    .plot-controls input { width: 16px; height: 16px; accent-color: var(--blue); }
+
+    .plot-controls button.primary, .plot-controls button.secondary { padding: 8px 12px; border-radius: 12px; box-shadow: none; }
 
     .hidden { display: none !important; }
 
@@ -424,6 +459,9 @@
       .back-link { margin-top: 12px; }
       .layout { grid-template-columns: 1fr; }
       .sim-panel { min-height: 640px; }
+      .stage.with-plot { min-height: 760px; }
+      .stage.with-plot #circuitSvg { width: 100%; height: 340px; }
+      .plot-box { top: 345px; left: 12px; width: auto; }
       .sim-task ol { grid-template-columns: 1fr; }
       .law-bar { height: auto; min-height: 104px; flex-wrap: wrap; }
     }
@@ -494,6 +532,14 @@
           <svg id="circuitSvg" viewBox="0 0 860 560" role="img" aria-label="Stromkreis"></svg>
           <div class="warning" id="warning">⚠ Kurzschluss! Sehr grosse Stromstärke</div>
           <div class="hint" id="hint"></div>
+          <div class="plot-box hidden" id="plotBox">
+            <svg id="plotSvg" viewBox="0 0 480 400" role="img" aria-label="Diagramm: Stromstärke und Spannung"></svg>
+            <div class="plot-controls">
+              <button class="primary" id="savePointBtn" type="button">Messpunkt speichern</button>
+              <button class="secondary" id="clearPointsBtn" type="button">Punkte löschen</button>
+              <label><input id="showLines" type="checkbox" /> Geraden anzeigen</label>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -551,7 +597,8 @@
       node: null,           // ausgewählter Knoten [c, r]
       nextId: 1,
       params: {},
-      shortCircuit: false
+      shortCircuit: false,
+      points: []            // gespeicherte Messpunkte in Level 1: { U, I, R }
     };
 
     function P(c, r) { return { x: GRID.ox + c * GRID.sp, y: GRID.oy + r * GRID.sp }; }
@@ -682,18 +729,24 @@
     // ------------------------------------------------------------
     // Levels (vorgefertigte Schaltungen)
     // ------------------------------------------------------------
+    const UNKNOWN = { Y: 50, Z: 125 };                        // Ω, «unbekannte» Widerstände in Level 1
+    const ohmR = p => p.unknown ? UNKNOWN[p.unknown] : p.R;
+    const ohmHidden = p => !!p.unknown && !p.revealed[p.unknown];
+
     const LEVELS = {
       ohm: {
-        params: { U: 4.5, R: 100 },
-        sliders: [
-          { key: "U", label: "Spannung U", unit: "V", min: 0.5, max: 9, step: 0.1, digits: 1 },
-          { key: "R", label: "Widerstand R", unit: "Ω", min: 10, max: 1000, step: 10, digits: 0 }
-        ],
+        // Bereiche so gewählt, dass I ≤ 100 mA immer ins Diagramm passt
+        params: { U: 2, R: 100, unknown: "Y", revealed: { Y: false, Z: false } },
+        sliders(p) {
+          const list = [{ key: "U", label: "Spannung U", unit: "V", min: 0.5, max: 5, step: 0.5, digits: 1 }];
+          if (!p.unknown) list.push({ key: "R", label: "Widerstand R", unit: "Ω", min: 50, max: 400, step: 10, digits: 0 });
+          return list;
+        },
         tasks: [
-          "Verändern Sie die Spannung U bei festem Widerstand. Wie ändert sich die Stromstärke I?",
-          "Verändern Sie den Widerstand R bei fester Spannung. Wie ändert sich I?",
-          "Beobachten Sie die Buchstabengrösse in der Gleichung. Was bedeutet sie?",
-          "Prüfen Sie für drei Einstellungen nach, dass U = R · I gilt."
+          "Wählen Sie den Widerstand Y. Stellen Sie U = 2.0 V ein, lesen Sie I ab und berechnen Sie R = U / I (I in Ampere). Decken Sie Y zur Kontrolle auf.",
+          "Berechnen Sie ebenso den Widerstand Z und decken Sie ihn zur Kontrolle auf.",
+          "Speichern Sie für Y und Z je vier Messpunkte und vergleichen Sie die beiden Geraden.",
+          "Wählen Sie «R wählbar». Berechnen Sie I = U / R für U = 5.0 V und R = 100 Ω, dann für R = 200 Ω. Kontrollieren Sie mit der Simulation."
         ],
         build(p) {
           const c = [];
@@ -703,7 +756,7 @@
           c.push(comp("ammeter", [2, 1], [3, 1]));
           c.push(...wires([3, 1], [6, 1]));
           c.push(...wires([6, 1], [6, 2]));
-          c.push(comp("resistor", [6, 2], [6, 3], { value: p.R }));
+          c.push(comp("resistor", [6, 2], [6, 3], { value: ohmR(p), tag: p.unknown || undefined, hidden: ohmHidden(p) }));
           c.push(...wires([6, 3], [6, 4]));
           c.push(...wires([6, 4], [1, 4]));
           const v = [vmeter([6, 3], [6, 2], { off: { x: 135, y: 0 } })];
@@ -713,13 +766,20 @@
           const bat = state.comps.find(c => c.type === "battery");
           const res = state.comps.find(c => c.type === "resistor");
           const U = Math.abs(state.vmeters[0].U), R = res.value, I = Math.abs(res.I);
-          const size = (x, max) => Math.round(22 + 70 * Math.min(1, x / max));
+          const p = state.params.ohm;
+          if (ohmHidden(p)) {                                 // Formel erst nach dem Aufdecken zeigen
+            return `<div class="law-text">Widerstand ${p.unknown}: &nbsp; <span class="eq-u">U = ${fmtU(U)}</span> &nbsp;&nbsp;
+              <span class="eq-i">I = ${fmtI(I)}</span></div>`;
+          }
+          const rU = [0.5, 5], rR = [50, 400], rI = [0.5 / 400, 0.1];   // Bereiche von U, R und I
+          // logarithmisch: I ist nur dann minimal (maximal), wenn U minimal (maximal) und R maximal (minimal) ist
+          const size = (x, min, max) => Math.round(22 + 70 * Math.min(1, Math.max(0, Math.log(x / min) / Math.log(max / min))));
           return `<div class="ohm-eq">
-              <span class="eq-u ltr" style="font-size:${size(U, 9)}px">U</span>
+              <span class="eq-u ltr" style="font-size:${size(U, ...rU)}px">U</span>
               <span class="op">=</span>
-              <span class="eq-r ltr" style="font-size:${size(R, 1000)}px">R</span>
+              <span class="eq-r ltr" style="font-size:${size(R, ...rR)}px">R</span>
               <span class="op">·</span>
-              <span class="eq-i ltr" style="font-size:${size(I, 0.3)}px">I</span>
+              <span class="eq-i ltr" style="font-size:${size(I, ...rI)}px">I</span>
             </div>
             <div class="law-text" style="min-width:16em">
               <span class="eq-u">${fmtU(U)}</span> = <span class="eq-r">${fmtR(R)}</span> ·
@@ -884,6 +944,10 @@
       document.getElementById("hint").textContent = level === "build"
         ? "Bauteil wählen, dann auf eine Gitterkante klicken"
         : (level === "ohm" ? "" : "Tipp: auf einen Gitterpunkt klicken zeigt die Knotenregel");
+      const withPlot = level === "ohm";
+      document.getElementById("plotBox").classList.toggle("hidden", !withPlot);
+      document.getElementById("stage").classList.toggle("with-plot", withPlot);
+      svg.setAttribute("viewBox", withPlot ? "85 85 730 390" : "0 0 860 560");
       renderSliders();
       renderPalette();
       update();
@@ -902,12 +966,45 @@
     // ------------------------------------------------------------
     // Bedienelemente
     // ------------------------------------------------------------
+    // Level 1: wählbarer Widerstand oder unbekannte Widerstände Y und Z
+    function renderOhmControls(box, p) {
+      const change = () => { renderSliders(); rebuildFromParams(); };
+      const seg = (title, options, current, onPick) => {
+        const div = document.createElement("div");
+        div.className = "seg";
+        div.innerHTML = `<span>${title}</span><div></div>`;
+        options.forEach(([val, text]) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = text;
+          b.classList.toggle("active", val === current);
+          b.setAttribute("aria-pressed", val === current);
+          b.addEventListener("click", () => { if (val !== current) { onPick(val); change(); } });
+          div.lastChild.appendChild(b);
+        });
+        box.appendChild(div);
+      };
+      seg("Widerstand", [["Y", "Y"], ["Z", "Z"], ["", "R wählbar"]], p.unknown, u => { p.unknown = u; });
+      if (p.unknown) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "secondary";
+        b.style.cssText = "width:100%;margin-top:8px";
+        b.textContent = p.revealed[p.unknown] ? `${p.unknown} = ${UNKNOWN[p.unknown]} Ω (wieder verbergen)` : `Widerstand ${p.unknown} aufdecken`;
+        b.addEventListener("click", () => { p.revealed[p.unknown] = !p.revealed[p.unknown]; change(); });
+        box.appendChild(b);
+      }
+      document.getElementById("toBuildBtn").classList.toggle("hidden", ohmHidden(p));
+      document.getElementById("hint").textContent = "Die Quelle gibt die Spannung vor, der Strom stellt sich ein";
+    }
+
     function renderSliders() {
       const L = LEVELS[state.level];
       const p = state.params[state.level];
       const box = document.getElementById("sliders");
       box.innerHTML = "";
-      L.sliders.forEach(s => {
+      if (state.level === "ohm") renderOhmControls(box, p);
+      (typeof L.sliders === "function" ? L.sliders(p) : L.sliders).forEach(s => {
         if (s.showIf && !p[s.showIf]) return;
         if (s.type === "check") {
           const lab = document.createElement("label");
@@ -1259,12 +1356,13 @@
           el("line", { x1: 6, y1: -18, x2: 6, y2: 18, stroke, "stroke-width": 3 }, g);
           const plus = el("text", { x: 16, y: -14, "font-size": 15, "font-weight": 900, fill: "#c45f5f", transform: `rotate(${-ang} 16 -14)` }, g);
           plus.textContent = "+";
-          if (showValues) label(`${fmt(c.value, 1)} V`, 32, "#5a7bd0");
+          if (showValues) label(`${fmt(c.value, Math.abs(c.value * 10 - Math.round(c.value * 10)) < 1e-6 ? 1 : 2)} V`, 32, "#5a7bd0");
           break;
         }
         case "resistor": {
           el("rect", { x: -24, y: -10, width: 48, height: 20, rx: 2, fill: "#fff", stroke, "stroke-width": sw }, g);
-          if (showValues) label((c.tag ? c.tag + " = " : "") + fmtR(c.value), 30, "#c2814f");
+          if (c.hidden) label(c.tag, 30, "#c2814f");
+          else if (showValues) label((c.tag ? c.tag + " = " : "") + fmtR(c.value), 30, "#c2814f");
           else if (c.tag) label(c.tag, 30, "#c2814f");
           break;
         }
@@ -1355,12 +1453,97 @@
     }
 
     // ------------------------------------------------------------
+    // Diagramm in Level 1: Stromstärke und Spannung am Widerstand
+    // ------------------------------------------------------------
+    const PLOT_COLORS = ["#5a7bd0", "#c2814f", "#4d9a73", "#9a63b5", "#c0565a"];
+    const U_AXIS = 5;                                         // V
+    const I_AXIS = 100;                                       // mA, Achsen fest, damit Steigungen vergleichbar sind
+
+    function measured() {
+      const res = state.comps.find(c => c.type === "resistor");
+      return { U: Math.abs(state.vmeters[0].U), I: Math.abs(res.I) * 1000, R: res.value, key: state.params.ohm.unknown || String(res.value) };
+    }
+
+    function renderPlot() {
+      if (state.level !== "ohm") return;
+      const now = measured();
+      const lines = document.getElementById("showLines").checked;
+      const ohm = state.params.ohm;
+      const keys = [...new Set(state.points.map(p => p.key))];
+      const shown = [...new Set([...keys, now.key])];
+      const valueOf = key => UNKNOWN[key] || Number(key);
+      const color = key => PLOT_COLORS[shown.indexOf(key) % PLOT_COLORS.length];
+      const name = key => !UNKNOWN[key] ? `${key} Ω` : ohm.revealed[key] ? `${key}: ${UNKNOWN[key]} Ω` : key;
+
+      const L = 62, T = 30, W = 388, H = 312;                 // Zeichenfläche
+      const px = p => {
+        const u = p.U / U_AXIS, i = p.I / I_AXIS;
+        return { x: L + u * W, y: T + H - i * H };      // U waagrecht (eingestellt), I senkrecht (gemessen)
+      };
+      let h = `<defs><clipPath id="plotClip"><rect x="${L}" y="${T}" width="${W}" height="${H}"/></clipPath></defs>`;
+      const N = 5;
+      const xTick = k => U_AXIS / N * k;
+      const yTick = k => I_AXIS / N * k;
+      for (let k = 0; k <= N; k++) {
+        const x = L + W * k / N, y = T + H - H * k / N;
+        h += `<line x1="${x}" y1="${T}" x2="${x}" y2="${T + H}" stroke="#dce3ef"/>
+          <line x1="${L}" y1="${y}" x2="${L + W}" y2="${y}" stroke="#dce3ef"/>
+          <text x="${x}" y="${T + H + 18}" text-anchor="middle" font-size="13" fill="#5f6c82">${xTick(k)}</text>
+          <text x="${L - 8}" y="${y + 4.5}" text-anchor="end" font-size="13" fill="#5f6c82">${yTick(k)}</text>`;
+      }
+      h += `<path d="M${L} ${T - 8} V${T + H} H${L + W + 8}" fill="none" stroke="#465268" stroke-width="2"/>
+        <text x="${L + W}" y="${T + H + 38}" text-anchor="end" font-size="14" font-weight="700" fill="#354158">U in V</text>
+        <text x="${L - 52}" y="${T - 10}" font-size="14" font-weight="700" fill="#354158">I in mA</text>`;
+
+      if (lines) {
+        shown.forEach(key => {
+          const R = valueOf(key);
+          const a = px({ U: 0, I: 0 }), b = px({ U: U_AXIS, I: U_AXIS / R * 1000 });
+          h += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" clip-path="url(#plotClip)" stroke="${color(key)}" stroke-width="2.5"/>`;
+        });
+      }
+      state.points.forEach(p => {
+        const q = px(p);
+        h += `<circle cx="${q.x}" cy="${q.y}" r="5" fill="${color(p.key)}" stroke="#fff" stroke-width="1.2"/>`;
+      });
+      // aktueller Punkt mit Ablese-Linien zu beiden Achsen
+      const q = px(now);
+      const uText = `I = ${fmt(now.I, 1)} mA`;
+      const right = q.x + 100 > L + W;                       // Beschriftung links, wenn rechts kein Platz ist
+      h += `<path d="M${q.x} ${T + H} V${q.y} H${L}" fill="none" stroke="${color(now.key)}" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <text x="${q.x + (right ? -13 : 13)}" y="${q.y + (right ? -9 : 19)}" text-anchor="${right ? "end" : "start"}" font-size="14" font-weight="800"
+          fill="${color(now.key)}" stroke="#fff" stroke-width="4" paint-order="stroke">${uText}</text>`;
+      h += `<circle cx="${q.x}" cy="${q.y}" r="8" fill="none" stroke="${color(now.key)}" stroke-width="3"/>`;
+
+      // Legende: ein Eintrag pro Widerstand
+      shown.forEach((key, k) => {
+        const x = L + 34 + k * Math.min(78, 360 / shown.length);
+        h += `<circle cx="${x}" cy="${T - 14}" r="5" fill="${color(key)}"/>
+          <text x="${x + 9}" y="${T - 9.5}" font-size="13" font-weight="700" fill="#354158">${name(key)}</text>`;
+      });
+      document.getElementById("plotSvg").innerHTML = h;
+      document.getElementById("clearPointsBtn").disabled = !state.points.length;
+    }
+
+    document.getElementById("savePointBtn").addEventListener("click", () => {
+      const p = measured();
+      const same = q => q.key === p.key && Math.abs(q.U - p.U) < 0.01;
+      const tooMany = !state.points.some(q => q.key === p.key) && new Set(state.points.map(q => q.key)).size >= PLOT_COLORS.length;
+      if (tooMany) state.points = state.points.filter(q => q.key !== state.points[0].key);   // ältesten Widerstand entfernen
+      if (!state.points.some(same)) state.points.push(p);
+      renderPlot();
+    });
+    document.getElementById("clearPointsBtn").addEventListener("click", () => { state.points = []; renderPlot(); });
+    document.getElementById("showLines").addEventListener("change", renderPlot);
+
+    // ------------------------------------------------------------
     // Aktualisieren
     // ------------------------------------------------------------
     function update(redrawEditor = true) {
       solve();
       document.getElementById("lawBar").innerHTML = LEVELS[state.level].law();
       draw();
+      renderPlot();
       renderNodeInfo();
       if (redrawEditor) renderEditor();
       else updateEditorValues();
