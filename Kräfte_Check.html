@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f3f5fb" />
+  <title>Kräfte · Verständnis-Check</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFzLWdyYWRpZW50IiB4MT0iOCIgeTE9IjgiIHgyPSI1NiIgeTI9IjU2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM2ZjgzZDYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzU2YjhiMiIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2FzLWdyYWRpZW50KSIgLz4KICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjE1IiByPSIxMCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC4xMyIgLz4KICA8dGV4dCB4PSIzMSIgeT0iNDIiIGZpbGw9IiNmZmZmZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iLTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFTPC90ZXh0Pgo8L3N2Zz4K">
+  <style>
+    :root {
+      --bg: #f3f5fb;
+      --card: #fcfdff;
+      --text: #354158;
+      --muted: #68768d;
+      --line: #dce3ef;
+      --blue: #7f9fe3;
+      --blue-dark: #5574b8;
+      --green-dark: #39845b;
+      --green-soft: #e3f3ea;
+      --red-dark: #b64c38;
+      --red-soft: #f9e6e3;
+      --shadow: 0 16px 40px rgba(72, 86, 112, 0.09);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(163, 184, 230, 0.25), transparent 34%),
+        radial-gradient(circle at 95% 5%, rgba(169, 215, 222, 0.24), transparent 30%),
+        linear-gradient(180deg, #fafbff 0%, var(--bg) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    button { font: inherit; color: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid rgba(127, 159, 227, 0.42); outline-offset: 2px; }
+    .shell { width: min(820px, calc(100vw - 32px)); margin: 0 auto; padding: 20px 0 48px; }
+    .back-link {
+      display: inline-block; margin-bottom: 14px; color: var(--blue-dark); text-decoration: none;
+      font-size: 0.92rem; font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+    header { margin-bottom: 18px; }
+    .eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue-dark); }
+    h1 { margin: 4px 0 6px; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; letter-spacing: -0.01em; }
+    .lead { margin: 0; color: var(--muted); max-width: 60ch; }
+    .progress {
+      position: sticky; top: 0; z-index: 5; margin: 18px 0; padding: 10px 14px;
+      background: rgba(252, 253, 255, 0.92); backdrop-filter: blur(6px);
+      border: 1px solid var(--line); border-radius: 14px; display: flex; align-items: center; gap: 12px;
+      font-size: 0.9rem; font-weight: 600;
+    }
+    .bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 0; background: var(--blue); transition: width 0.3s; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px;
+    }
+    .qhead { display: flex; gap: 10px; align-items: baseline; margin-bottom: 8px; }
+    .qnum {
+      flex: none; font-size: 0.78rem; font-weight: 700; color: var(--blue-dark);
+      background: #eaf0fc; border-radius: 99px; padding: 2px 10px;
+    }
+    .qtype { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .qtext { font-size: 1.05rem; margin: 0 0 12px; }
+    .sketch { display: flex; justify-content: center; margin: 4px 0 14px; }
+    .sketch svg { width: 100%; max-width: 380px; height: auto; }
+    .sketch { flex-direction: column; align-items: center; }
+    .solcap { font-size: 0.8rem; color: var(--green-dark); font-weight: 600; letter-spacing: 0.03em; margin-top: 2px; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .options.tf button { flex: 1 1 140px; }
+    .options.mc { flex-direction: column; }
+    .options button {
+      text-align: left; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line);
+      background: #fff; cursor: pointer; font-weight: 500; transition: border-color 0.15s, background 0.15s;
+    }
+    .options.tf button { text-align: center; font-weight: 700; }
+    .options button:hover:not(:disabled) { border-color: var(--blue); background: #f5f8ff; }
+    .options button:disabled { cursor: default; }
+    .options button.correct { border-color: var(--green-dark); background: var(--green-soft); }
+    .options button.wrong { border-color: var(--red-dark); background: var(--red-soft); }
+    .options button.dim { opacity: 0.55; }
+    .feedback { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 0.97rem; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-soft); border-left: 4px solid var(--green-dark); }
+    .feedback.no { background: var(--red-soft); border-left: 4px solid var(--red-dark); }
+    .feedback strong { display: block; margin-bottom: 2px; }
+    .result { text-align: center; }
+    .result h2 { margin: 0 0 6px; font-size: 1.3rem; }
+    .result p { margin: 0 0 14px; color: var(--muted); }
+    .reset {
+      padding: 10px 18px; border-radius: 12px; border: none; background: var(--blue-dark); color: #fff;
+      font-weight: 700; cursor: pointer;
+    }
+    .reset:hover { background: #46639f; }
+    i.v { font-family: "Cambria Math", Cambria, Georgia, serif; }
+    @media (max-width: 520px) {
+      .card { padding: 16px; }
+      .qtext { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <a class="back-link" id="backLink" href="../">← Zurück zur Physik-Seite</a>
+    <header>
+      <div class="eyebrow">Dynamik · Kapitel 1</div>
+      <h1>Kräfte: Verständnis-Check</h1>
+      <p class="lead">Kurze Fragen zu Kräften, Gewichtskraft, Normalkraft und Kräftegleichgewicht. Wählen Sie eine Antwort, danach erscheint die Erklärung.</p>
+    </header>
+    <div class="progress" aria-live="polite">
+      <span id="progressText">0 von 0 beantwortet</span>
+      <div class="bar"><span id="progressBar"></span></div>
+      <span id="scoreText">0 richtig</span>
+    </div>
+    <main id="quiz"></main>
+    <section class="card result" id="result" hidden>
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+      <button class="reset" id="resetBtn" type="button">Nochmals von vorne</button>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Zeichenhilfen für die Skizzen ----------
+    var C = { g: "#b64c38", b: "#4969b2", v: "#39845b", k: "#465268", grey: "#8a95a8",
+              wood: "#f3dcb6", woodLine: "#a9824f", ground: "#dfe3ea", o: "#c9822a" };
+
+    function arr(x1, y1, x2, y2, c, w) {
+      w = w || 3;
+      var a = Math.atan2(y2 - y1, x2 - x1), hl = 10, hw = 5.5;
+      var bx = x2 - hl * Math.cos(a), by = y2 - hl * Math.sin(a);
+      var p1x = bx + hw * Math.sin(a), p1y = by - hw * Math.cos(a);
+      var p2x = bx - hw * Math.sin(a), p2y = by + hw * Math.cos(a);
+      return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + bx + '" y2="' + by + '" stroke="' + c +
+        '" stroke-width="' + w + '" stroke-linecap="round"/>' +
+        '<polygon points="' + x2 + ',' + y2 + ' ' + p1x + ',' + p1y + ' ' + p2x + ',' + p2y + '" fill="' + c + '"/>' +
+        '<circle cx="' + x1 + '" cy="' + y1 + '" r="2.6" fill="' + c + '"/>';
+    }
+    function varr(x1, y1, x2, y2) { // Geschwindigkeit: ohne Angriffspunkt
+      var s = arr(x1, y1, x2, y2, C.v, 3);
+      return s.replace(/<circle[^>]*\/>/, "");
+    }
+    function lab(x, y, main, sub, c, anchor) {
+      return '<text x="' + x + '" y="' + y + '" fill="' + c + '" text-anchor="' + (anchor || "start") +
+        '" font-family="Cambria Math, Cambria, Georgia, serif" font-size="16" font-style="italic">' + main +
+        (sub ? '<tspan dy="4" font-size="11" font-style="normal">' + sub + '</tspan>' : "") + '</text>';
+    }
+    function txt(x, y, s, anchor, size, c) {
+      return '<text x="' + x + '" y="' + y + '" fill="' + (c || C.k) + '" text-anchor="' + (anchor || "middle") +
+        '" font-family="Inter, system-ui, sans-serif" font-size="' + (size || 12) + '">' + s + '</text>';
+    }
+    function ground(y, x1, x2) {
+      return '<rect x="' + x1 + '" y="' + y + '" width="' + (x2 - x1) + '" height="8" fill="' + C.ground + '"/>' +
+        '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="' + C.k + '" stroke-width="1.2"/>';
+    }
+    function box(x, y, w, h, fill) {
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (fill || C.wood) +
+        '" stroke="' + C.woodLine + '" stroke-width="1.4" rx="2"/>';
+    }
+    function person(x, yFeet, s) { // stehende Strichfigur, Arme nach oben (s = Massstab)
+      s = s || 1;
+      var p = function (dx, dy) { return (x + dx * s) + "," + (yFeet - dy * s); };
+      return '<g stroke="' + C.k + '" stroke-width="2.2" fill="none" stroke-linecap="round">' +
+        '<polyline points="' + p(-9, 0) + ' ' + p(0, 22) + ' ' + p(9, 0) + '"/>' +
+        '<line x1="' + x + '" y1="' + (yFeet - 22 * s) + '" x2="' + x + '" y2="' + (yFeet - 46 * s) + '"/>' +
+        '<polyline points="' + p(-14, 58) + ' ' + p(0, 42) + ' ' + p(14, 58) + '"/>' +
+        '<circle cx="' + x + '" cy="' + (yFeet - 54 * s) + '" r="' + (7 * s) + '" fill="#fff"/></g>';
+    }
+    function cross(x, y, r) { // rotes Kreuz zum Durchstreichen
+      r = r || 9;
+      return '<g stroke="' + C.g + '" stroke-width="2.6" stroke-linecap="round"><line x1="' + (x - r) + '" y1="' + (y - r) + '" x2="' + (x + r) + '" y2="' + (y + r) + '"/>' +
+        '<line x1="' + (x - r) + '" y1="' + (y + r) + '" x2="' + (x + r) + '" y2="' + (y - r) + '"/></g>';
+    }
+    function svg(w, h, inner) {
+      return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Skizze">' + inner + '</svg>';
+    }
+
+    // ---------- Fragen ----------
+    var QUESTIONS = [
+  {
+    type: "tf",
+    text: "Ein Buch liegt auf dem Tisch. Der Tisch übt keine Kraft auf das Buch aus, er ist nur im Weg.",
+    answer: false,
+    explain: "Der Tisch wird ein klein wenig eingedrückt und drückt wie eine sehr harte Feder zurück: Das ist die Normalkraft. Sie ist gleich gross wie die Gewichtskraft, deshalb bleibt das Buch liegen.",
+    sketch: function (sol) {
+      return svg(260, 150, '<rect x="40" y="88" width="180" height="10" fill="#c9a77c" stroke="#8a6a43"/>' +
+        '<rect x="55" y="98" width="8" height="45" fill="#c9a77c"/><rect x="197" y="98" width="8" height="45" fill="#c9a77c"/>' +
+        box(100, 70, 60, 18, "#bcd9c4") +
+        (sol ? arr(122, 79, 122, 137, C.g) + lab(114, 137, "F", "G", C.g, "end") +
+               arr(138, 88, 138, 30, C.b) + lab(146, 38, "F", "N", C.b) : ""));
+    }
+  },
+  {
+    type: "mc",
+    text: "Welche beiden Wirkungen kann eine Kraft auf einen Körper haben?",
+    options: ["Sie kann ihn erwärmen oder abkühlen.",
+              "Sie kann ihn verformen oder seine Bewegung ändern (schneller, langsamer, andere Richtung).",
+              "Sie kann ihn schwerer oder leichter machen.",
+              "Sie hält ihn in Bewegung, solange sie wirkt."],
+    correct: 1,
+    explain: "Eine Kraft erkennt man an der Verformung oder an der Änderung der Bewegung. Für eine gleichbleibende Bewegung braucht es keine Kraft."
+  },
+  {
+    type: "tf",
+    text: "Ein Ball fliegt nach dem Wurf weiter. Er hat eine Kraft von der Hand in sich, die ihn vorwärts trägt.",
+    answer: false,
+    explain: "Eine Kraft wirkt immer von einem Körper auf einen anderen. Nach dem Abwurf berührt die Hand den Ball nicht mehr. Ohne Luftwiderstand wirkt nur noch die Gewichtskraft der Erde.",
+    sketch: function (sol) {
+      return svg(300, 150, '<path d="M30,130 Q150,-20 270,130" fill="none" stroke="' + C.grey + '" stroke-dasharray="5 5" stroke-width="1.6"/>' +
+        '<circle cx="95" cy="62" r="10" fill="#e9a078" stroke="#b96f49"/>' +
+        arr(108, 56, 160, 40, C.grey, 2.5) + txt(170, 34, "Kraft der Hand?", "start", 12, C.grey) +
+        ground(132, 10, 290) +
+        (sol ? cross(134, 48) + arr(95, 62, 95, 118, C.g) + lab(87, 116, "F", "G", C.g, "end") : ""));
+    }
+  },
+  {
+    type: "mc",
+    text: "Wie gross ist die Gewichtskraft auf einen Körper mit der Masse 2.0 kg (g = 9.81 N/kg)?",
+    options: ["2.0 N", "9.81 N", "ungefähr 20 N", "ungefähr 200 N"],
+    correct: 2,
+    explain: "<i class='v'>F</i><sub>G</sub> = <i class='v'>m</i> · <i class='v'>g</i> = 2.0 kg · 9.81 N/kg ≈ 19.6 N."
+  },
+  {
+    type: "tf",
+    text: "Auf dem Mond hat eine Astronautin eine kleinere Masse als auf der Erde.",
+    answer: false,
+    explain: "Die Masse bleibt überall gleich. Kleiner ist auf dem Mond die Gewichtskraft, weil der Mond schwächer anzieht (g ≈ 1.6 N/kg)."
+  },
+  {
+    type: "tf",
+    text: "Ein Wagen fährt oben durch einen Looping. Die Normalkraft der Bahn auf den Wagen zeigt hier nach unten.",
+    answer: true,
+    explain: "Die Normalkraft steht immer senkrecht zur Unterlage und zeigt von ihr weg. Oben im Looping liegt die Bahn über dem Wagen, also zeigt sie nach unten.",
+    sketch: function (sol) {
+      return svg(260, 150, '<path d="M50.5,140 A85,85 0 1 1 209.5,140" fill="none" stroke="#b7bfcc" stroke-width="12"/>' +
+        '<path d="M56.9,140 A79,79 0 1 1 203.1,140" fill="none" stroke="' + C.k + '" stroke-width="1.4"/>' +
+        box(108, 40, 44, 20, "#e9c7a5") +
+        '<circle cx="117" cy="35.5" r="4.5" fill="' + C.k + '"/><circle cx="143" cy="35.5" r="4.5" fill="' + C.k + '"/>' +
+        (sol ? arr(120, 50, 120, 100, C.g) + lab(112, 100, "F", "G", C.g, "end") +
+               arr(140, 40, 140, 88, C.b) + lab(148, 88, "F", "N", C.b) : ""));
+    }
+  },
+  {
+    type: "tf",
+    text: "Auf einer schiefen Unterlage zeigt die Normalkraft senkrecht nach oben.",
+    answer: false,
+    explain: "Die Normalkraft steht senkrecht zur Oberfläche der Unterlage, nicht senkrecht zum Boden. Auf einer schiefen Unterlage ist sie deshalb schräg.",
+    sketch: function (sol) {
+      return svg(260, 150, '<polygon points="20,135 240,135 240,40" fill="' + C.ground + '" stroke="' + C.k + '" stroke-width="1.2"/>' +
+        '<g transform="translate(130,88) rotate(-23.4)">' + box(-25, -24, 50, 24) + '</g>' +
+        arr(130, 88, 130, 28, C.grey, 2.5) + txt(138, 32, "so?", "start", 12, C.grey) +
+        (sol ? cross(130, 46) + arr(130, 88, 106, 33, C.b) + lab(100, 34, "F", "N", C.b, "end") : ""));
+    }
+  },
+  {
+    type: "mc",
+    text: "Zwei Personen ziehen an einer Kiste: 300 N nach rechts und 100 N nach links. Wie gross ist die resultierende Kraft?",
+    options: ["400 N nach rechts", "200 N nach rechts", "200 N nach links", "0 N, die Kräfte heben sich auf"],
+    correct: 1,
+    explain: "Mit Vorzeichen addieren (positiv nach rechts): <i class='v'>F</i><sub>res</sub> = 300 N − 100 N = 200 N, also nach rechts.",
+    sketch: function (sol) {
+      return svg(300, 130, ground(80, 20, 280) + box(125, 40, 50, 40) +
+        arr(175, 60, 255, 60, C.b) + txt(232, 50, "300 N", "middle", 12, C.b) +
+        arr(125, 60, 98, 60, C.b) + txt(98, 50, "100 N", "middle", 12, C.b) +
+        (sol ? arr(150, 110, 203, 110, C.o) + lab(142, 115, "F", "res", C.o, "end") + txt(210, 115, "= 200 N", "start", 12, C.o) : ""));
+    }
+  },
+  {
+    type: "tf",
+    text: "Wenn die Kräfte auf einen Körper im Gleichgewicht sind, wirken gar keine Kräfte auf ihn.",
+    answer: false,
+    explain: "Im Gleichgewicht wirken durchaus Kräfte, sie heben sich nur auf: <i class='v'>F</i><sub>res</sub> = 0. Beim Buch auf dem Tisch wirken zum Beispiel Gewichtskraft und Normalkraft."
+  },
+  {
+    type: "tf",
+    text: "Eine Fallschirmspringerin sinkt mit offenem Schirm gleichmässig zu Boden. Der Luftwiderstand ist dabei grösser als die Gewichtskraft.",
+    answer: false,
+    explain: "Die Geschwindigkeit bleibt gleich, also sind die Kräfte im Gleichgewicht: Luftwiderstand und Gewichtskraft sind gleich gross. Grösser ist der Luftwiderstand nur kurz nach dem Öffnen, solange sie langsamer wird.",
+    sketch: function (sol) {
+      return svg(240, 220, '<g transform="translate(0,40)"><path d="M70,50 Q120,10 170,50 Q120,40 70,50 Z" fill="#f2d3a8" stroke="#b96f49"/>' +
+        '<line x1="72" y1="50" x2="112" y2="92" stroke="' + C.grey + '"/><line x1="168" y1="50" x2="128" y2="92" stroke="' + C.grey + '"/>' +
+        person(120, 140, 0.95) + varr(190, 85, 190, 125) + lab(198, 118, "v", "", C.v) +
+        (sol ? arr(120, 108, 120, 168, C.g) + lab(112, 168, "F", "G", C.g, "end") +
+               arr(120, 38, 120, -22, C.b) + lab(128, -12, "F", "Luft", C.b) : "") + '</g>');
+    }
+  },
+  {
+    type: "tf",
+    text: "Eine Person steht in einem Lift, der mit konstanter Geschwindigkeit nach oben fährt. Die Normalkraft des Bodens auf die Person ist grösser als ihre Gewichtskraft, sonst würde sie nicht mitfahren.",
+    answer: false,
+    explain: "Gleichgewicht heisst nicht Ruhe: Bleibt die Geschwindigkeit gleich, ist <i class='v'>F</i><sub>res</sub> = 0 und damit <i class='v'>a</i> = 0. Normalkraft und Gewichtskraft sind gleich gross, genau wie im stehenden Lift.",
+    sketch: function (sol) {
+      return svg(260, 175, '<line x1="130" y1="0" x2="130" y2="30" stroke="' + C.k + '" stroke-width="2"/>' +
+        '<rect x="80" y="30" width="100" height="120" fill="#eef1f6" stroke="' + C.k + '" stroke-width="1.4"/>' +
+        person(130, 148, 0.95) + varr(215, 120, 215, 70) + lab(223, 100, "v", "", C.v) +
+        (sol ? arr(122, 116, 122, 166, C.g) + lab(114, 166, "F", "G", C.g, "end") +
+               arr(147, 148, 147, 98, C.b) + lab(155, 106, "F", "N", C.b) : ""));
+    }
+  },
+  {
+    type: "tf",
+    text: "Hängt man an eine Feder die doppelte Masse, wird sie doppelt so stark gedehnt (solange sie nicht überdehnt wird).",
+    answer: true,
+    explain: "Federgesetz: Die Kraft ist proportional zur Dehnung. Doppelte Gewichtskraft heisst doppelte Dehnung.",
+    sketch: function (sol) {
+      function spring(x, len) {
+        var pts = [], n = 10, top = 20;
+        pts.push(x + "," + top); pts.push(x + "," + (top + 8));
+        for (var i = 0; i < n; i++) pts.push((x + (i % 2 ? -8 : 8)) + "," + (top + 8 + (i + 0.5) * (len - 16) / n));
+        pts.push(x + "," + (top + len - 8)); pts.push(x + "," + (top + len));
+        return '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + C.k + '" stroke-width="1.6"/>';
+      }
+      return svg(260, 190, '<rect x="30" y="12" width="200" height="8" fill="' + C.ground + '" stroke="' + C.k + '"/>' +
+        spring(90, 50) + box(78, 70, 24, 20, "#c4cbd8") + txt(72, 84, "m", "end", 12) +
+        spring(170, 90) + box(158, 110, 24, 34, "#c4cbd8") + txt(152, 131, "2m", "end", 12) +
+        (sol ? arr(90, 80, 90, 108, C.g) + lab(98, 108, "F", "G", C.g) +
+               arr(170, 127, 170, 183, C.g) + lab(178, 182, "2F", "G", C.g) : ""));
+    }
+  }
+];
+
+    // ---------- Ablauf ----------
+    var answered = 0, correct = 0;
+    var quiz = document.getElementById("quiz");
+
+    function render() {
+      answered = 0; correct = 0;
+      quiz.innerHTML = "";
+      QUESTIONS.forEach(function (q, i) {
+        var card = document.createElement("article");
+        card.className = "card";
+        var opts = q.type === "tf" ? ["wahr", "falsch"] : q.options;
+        var html = '<div class="qhead"><span class="qnum">Frage ' + (i + 1) + '</span><span class="qtype">' +
+          (q.type === "tf" ? "Wahr oder falsch?" : "Eine Antwort ist richtig") + '</span></div>' +
+          '<p class="qtext">' + q.text + '</p>';
+        if (q.sketch) html += '<div class="sketch">' + q.sketch(false) + '</div>';
+        html += '<div class="options ' + q.type + '">';
+        opts.forEach(function (o, k) { html += '<button type="button" data-k="' + k + '">' + o + '</button>'; });
+        html += '</div><div class="feedback"></div>';
+        card.innerHTML = html;
+        var buttons = card.querySelectorAll(".options button");
+        buttons.forEach(function (btn) {
+          btn.addEventListener("click", function () { choose(q, card, buttons, +btn.dataset.k); });
+        });
+        quiz.appendChild(card);
+      });
+      document.getElementById("result").hidden = true;
+      update();
+    }
+
+    function choose(q, card, buttons, k) {
+      var right = q.type === "tf" ? (q.answer ? 0 : 1) : q.correct;
+      var ok = k === right;
+      buttons.forEach(function (b, j) {
+        b.disabled = true;
+        if (j === right) b.classList.add("correct");
+        else if (j === k) b.classList.add("wrong");
+        else b.classList.add("dim");
+      });
+      var fb = card.querySelector(".feedback");
+      fb.className = "feedback show " + (ok ? "ok" : "no");
+      fb.innerHTML = "<strong>" + (ok ? "Richtig." : "Leider falsch.") + "</strong>" + q.explain;
+      if (q.sketch) {
+        var sk = card.querySelector(".sketch");
+        sk.innerHTML = q.sketch(true) + '<div class="solcap">Lösungsskizze</div>';
+        sk.classList.add("sol");
+      }
+      answered++; if (ok) correct++;
+      update();
+    }
+
+    function update() {
+      var n = QUESTIONS.length;
+      document.getElementById("progressText").textContent = answered + " von " + n + " beantwortet";
+      document.getElementById("scoreText").textContent = correct + " richtig";
+      document.getElementById("progressBar").style.width = (100 * answered / n) + "%";
+      if (answered === n) {
+        var r = document.getElementById("result");
+        r.hidden = false;
+        var share = correct / n;
+        document.getElementById("resultTitle").textContent = correct + " von " + n + " richtig";
+        document.getElementById("resultText").textContent =
+          share >= 0.85 ? "Sehr gut. Sie haben die wichtigsten Ideen des Kapitels verstanden." :
+          share >= 0.6 ? "Gut. Lesen Sie die Erklärungen zu den falschen Antworten noch einmal genau." :
+          "Gehen Sie die Erklärungen durch und schauen Sie die Abschnitte im Skript noch einmal an.";
+      }
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      render(); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    (function setupBackLink() {
+      var link = document.getElementById("backLink");
+      var targets = {
+        gymnasium: { href: "../gymi/simulationen/", label: "← Zurück zu Gymnasium-Simulationen" },
+        fms: { href: "../fms/simulationen/", label: "← Zurück zu FMS-Simulationen" }
+      };
+      var source = new URLSearchParams(window.location.search).get("from");
+      if (!source && document.referrer.indexOf("/physik/fms/") !== -1) source = "fms";
+      if (!source && document.referrer.indexOf("/physik/gymi/") !== -1) source = "gymnasium";
+      if (targets[source]) { link.href = targets[source].href; link.textContent = targets[source].label; }
+    })();
+
+    render();
+  </script>
+</body>
+</html>
