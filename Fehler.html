@@ -83,7 +83,7 @@
       background: var(--panel);
       color: var(--blue-dark);
       box-shadow: 0 8px 18px rgba(39, 55, 82, 0.08);
-      font-size: 0.9rem;
+      font-size: 0.99rem;
       font-weight: 900;
       white-space: nowrap;
     }
@@ -156,7 +156,7 @@
       border-radius: 999px;
       background: var(--blue-soft);
       color: var(--blue-dark);
-      font-size: 0.75rem;
+      font-size: 0.88rem;
       font-weight: 950;
     }
 
@@ -449,7 +449,7 @@
       display: block;
       margin-bottom: 3px;
       color: #7e2634;
-      font-size: 0.78rem;
+      font-size: 0.88rem;
       text-transform: uppercase;
       letter-spacing: 0.045em;
     }
@@ -487,6 +487,30 @@
       h2 { margin-bottom: 6px; }
       .solution-box { min-height: 165px; }
     }
+
+    /* ---------- Gemeinsame, ruhige Gestaltung aller Simulationen ---------- */
+    :root { --bg: #f3f5f8; --card: #fff; --card-solid: #fff; --text: #1f2b3d; --dark: #1f2b3d; --muted: #586579; --line: #dce2ea; --shadow: none; --radius: 14px; }
+    body { background: #f3f5f8 !important; color: #1f2b3d; }
+    .panel { background: #fff; border-color: #dce2ea; border-radius: 14px; box-shadow: none; }
+    header, .app-header { display: flex; align-items: center; justify-content: flex-start; gap: 8px 18px; margin: 0 0 12px; padding: 0; background: none; border: 0; box-shadow: none; }
+    header > :last-child:not(.back-link):not(:first-child) { margin-left: auto; }
+    header h1, .app-header h1 { margin: 0; font-size: 1.35rem; line-height: 1.2; letter-spacing: -0.02em; }
+    header .subtitle, .eyebrow, .kicker { display: none; }
+    .back-link, header .back-link { order: -1; flex: none; display: flex; align-items: center; justify-content: center; gap: 0; width: 40px; height: 40px; min-height: 0; margin: 0 -10px 0 0; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; color: #586579; font-size: 0; text-decoration: none; }
+    .back-link::before { content: "←"; font-size: 20px; }
+    .back-link:hover { background: #e6eaf0; color: #1f2b3d; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; min-width: 0; min-height: 0; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: #3f6fc4; box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="range"]::-moz-range-thumb { width: 17px; height: 17px; border: 3px solid #fff; border-radius: 50%; background: #3f6fc4; box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="range"]:disabled { opacity: 0.4; }
+    button.primary { background: #3f6fc4; border-color: #3f6fc4; color: #fff; box-shadow: none; }
+    button.primary:hover:not(:disabled) { background: #2c57a5; }
+    details.sim-task { padding: 8px 16px; background: #fff; border-bottom: 1px solid #dce2ea; }
+    details.sim-task summary { width: fit-content; cursor: pointer; font-size: 1rem; font-weight: 600; color: #2c57a5; }
+    details.sim-task ol { margin: 6px 0 4px; font-size: 1rem; line-height: 1.4; color: #1f2b3d; }
+    .mini-steps { display: none; }
   </style>
 </head>
 <body>
@@ -504,7 +528,6 @@
     <main class="app">
       <aside class="panel control-panel">
         <div class="panel-inner">
-          <h2>Anleitung</h2>
           <div class="mini-steps">
             <div class="mini-step"><span>1</span> Mehrfach messen.</div>
             <div class="mini-step"><span>2</span> Streuung beobachten.</div>

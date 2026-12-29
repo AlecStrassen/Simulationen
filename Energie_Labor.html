@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f3f5f8" />
+  <title>Energie-Labor · Energie umwandeln</title>
+  <style>
+    /* Gemeinsame Gestaltung der Labore: grosse Bühne, wenige Regler, beamertauglich. */
+    :root {
+      --bg: #f3f5f8; --surface: #ffffff; --card: #ffffff; --card-solid: #ffffff;
+      --text: #1f2b3d; --dark: #1f2b3d; --muted: #586579; --line: #dce2ea;
+      --blue: #3f6fc4; --blue-dark: #2c57a5; --blue-soft: #e9f0fb;
+      --green: #3f9a6b; --green-dark: #2a7a50; --orange: #d9824f; --orange-dark: #b05c2a;
+      --cyan: #3b93a6; --cyan-dark: #1f7486; --red: #cf6a5a; --red-dark: #ab4535;
+      --purple: #8a68b8; --purple-dark: #68479a; --yellow: #d6a13c; --yellow-dark: #8d6212;
+      --force-weight: #b64c38; --force-normal: #4969b2; --force-tension: #28754d;
+      --force-friction: #70479e; --force-applied: #986000; --force-resultant: #176c7c; --force-component: #596980;
+      --radius: 0.875rem;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { font-size: 100%; }
+    html, body { margin: 0; min-height: 100%; }
+    @media (min-width: 1500px) and (min-height: 800px) { html { font-size: clamp(16PX, 1.04vw, 22PX); } }
+    body {
+      color: var(--text); background: var(--bg); line-height: 1.4;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    :focus-visible { outline: 3px solid rgba(63, 111, 196, 0.45); outline-offset: 2px; }
+    sub { font-size: 0.72em; line-height: 0; vertical-align: -0.3em; }
+    .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+      overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+
+    .app-shell { max-width: 2400px; margin: 0 auto; padding: 0.75rem 1rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+
+    /* Kopfzeile: Titel, Themen, Aktionen */
+    .app-header { display: flex; align-items: center; gap: 0.75rem 1.125rem; flex-wrap: wrap; }
+    .app-header h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; white-space: nowrap; }
+    .back-link { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; color: var(--muted);
+      text-decoration: none; font-size: 1.25rem; }
+    .back-link:hover { background: #e6eaf0; color: var(--text); }
+    .title-wrap { display: flex; align-items: center; gap: 6px; }
+    .level-picker { display: flex; max-width: 100%; gap: 4px; padding: 4px; border-radius: 0.75rem; background: #e6eaf0; overflow-x: auto; scrollbar-width: none; }
+    .level-button { min-height: 2.5rem; padding: 6px 1rem; border: 0; border-radius: 9px; background: transparent; color: var(--muted);
+      font-weight: 600; white-space: nowrap; }
+    .level-button:hover { color: var(--text); }
+    .level-button[aria-checked="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .quiet-button { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 6px 0.875rem; border: 1px solid var(--line);
+      border-radius: 0.625rem; background: #fff; color: var(--blue-dark); font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .quiet-button:hover { border-color: #b4c2d8; }
+
+    /* Arbeitsfläche */
+    .workspace { display: grid; grid-template-columns: 18.5rem minmax(0, 1fr); gap: 0.75rem; min-height: 0; }
+    .main-column { display: grid; gap: 0.75rem; min-width: 0; min-height: 0; }
+    .panel { min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .controls-panel { display: flex; flex-direction: column; }
+    .panel-scroll { padding: 1rem; overflow: hidden auto; min-height: 0; scrollbar-width: thin; }
+    .stage-title { display: flex; align-items: baseline; gap: 8px 1.25rem; flex-wrap: wrap; }
+
+    /* Regler */
+    .control-stack { display: grid; gap: 1.125rem; }
+    .control-top { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; }
+    .control-top > :first-child { min-width: 0; }
+    .control-label { font-weight: 600; font-size: 0.95rem; hyphens: auto; -webkit-hyphens: auto; }
+    .control-label small { display: none; }
+    .value-chip { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input[type="range"] { width: 100%; height: 1.75rem; margin: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; --thumb: var(--blue); }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.375rem; height: 1.375rem; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="range"]::-moz-range-thumb { width: 1.0625rem; height: 1.0625rem; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="checkbox"] { width: 1.125rem; height: 1.125rem; accent-color: var(--blue); }
+    input[type="number"], select { min-height: 2.25rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; }
+    select { width: 100%; }
+    .switch-row { display: flex; align-items: center; gap: 0.625rem; font-weight: 500; cursor: pointer; }
+    .preset-label { display: none; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.125rem; }
+    .preset-button { min-height: 2.25rem; padding: 5px 0.75rem; border: 1px solid var(--line); border-radius: 62.4375rem; background: #fff; font-size: 0.9rem; font-weight: 500; }
+    .preset-button:hover { border-color: #a9b9d3; }
+    .preset-button.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+    .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 0.625rem; background: #e9edf2; }
+    .segmented button { min-height: 2.25rem; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+    .segmented button[aria-pressed="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+
+    /* Abspielen */
+    .transport { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0.625rem 0.875rem; border-top: 1px solid var(--line); }
+    .transport-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 2.625rem; padding: 6px 0.875rem;
+      border: 1px solid var(--line); border-radius: 0.625rem; background: #fff; font-weight: 600; white-space: nowrap; }
+    .transport-button:hover, .secondary-button:hover { border-color: #a9b9d3; }
+    .transport-button.primary { min-width: 7rem; border-color: var(--blue); background: var(--blue); color: #fff; }
+    .transport-button.primary:hover { background: var(--blue-dark); }
+    .transport-spacer { flex: 1; }
+    .time-control { display: flex; align-items: center; gap: 0.625rem; flex: 1 1 10rem; min-width: 0; }
+    .time-control output, .time-readout { min-width: 3.625rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+    .speed-select { width: auto; min-height: 2.625rem; }
+
+    /* Messwerte */
+    .metric-grid { display: flex; flex-wrap: wrap; gap: 6px 1.625rem; }
+    .metric { white-space: nowrap; }
+    .metric span:first-child { color: var(--muted); font-size: 0.86rem; }
+    .metric strong, .metric-value { display: block; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .formula-badge { margin-left: auto; font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 1.12rem; color: var(--blue-dark); white-space: nowrap; }
+
+    details.more { border-top: 1px solid var(--line); margin-top: 1.125rem; padding-top: 0.75rem; }
+    details.more summary { cursor: pointer; font-weight: 600; color: var(--blue-dark); }
+    details.more p { margin: 8px 0 0; font-size: 0.92rem; }
+
+    @media (min-width: 1000px) and (min-height: 600px) {
+      .app-shell { height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
+    }
+    @media (max-width: 999px) {
+      .workspace { display: flex; flex-direction: column; }
+      .workspace > .main-column { order: -1; }
+      .panel-scroll { overflow: visible; }
+      .control-stack { grid-template-columns: repeat(auto-fit, minmax(14.375rem, 1fr)); }
+      .formula-badge { margin-left: 0; }
+    }
+    @media (max-width: 620px) {
+      .app-shell { padding: 8px; }
+      .header-actions { margin-left: 0; }
+      .level-picker { width: 100%; }
+      .level-button { padding-inline: 0.6875rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    /* Newton */
+    .main-column { grid-template-rows: minmax(0, 1.45fr) minmax(0, 1fr); }
+    .simulation-panel { display: flex; flex-direction: column; }
+    .scene-heading { display: flex; align-items: center; gap: 0.625rem 1.625rem; flex-wrap: wrap; padding: 0.75rem 1.125rem 4px; }
+    .stage { flex: 1 1 auto; min-height: 0; }
+    .stage svg, .plot svg { display: block; width: 100%; height: 100%; }
+    .stage-caption { padding: 0 1.125rem 0.625rem; font-size: 1.05rem; }
+    .control-stack label { display: grid; gap: 2px; }
+    .diagram-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 0.625rem 0.875rem; }
+    .plot-heading { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0 6px; }
+    .plot-heading h2 { margin: 0; font-size: 1rem; }
+    .plot-legend { display: flex; gap: 0.875rem; font-weight: 600; font-size: 0.92rem; }
+    .plot-legend i { display: inline-block; width: 1rem; margin-right: 6px; border-top: 3px solid; vertical-align: 4px; }
+    .plot { min-height: 0; }
+    #timeOut { width: auto; min-width: 5.9rem; white-space: nowrap; text-align: right; }
+    svg text { font-family: inherit; }
+    .halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+    @media (max-width: 999px) {
+      .main-column { grid-template-rows: auto; }
+      .stage { height: 46vw; min-height: 15rem; max-height: 26.25rem; flex: none; }
+      .plot { height: 15.625rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="title-wrap">
+        <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/" title="Zurück zur Physik-Seite" aria-label="Zurück zur Physik-Seite">←</a>
+        <h1>Energie-Labor</h1>
+      </div>
+      <nav class="level-picker" id="levelPicker" role="radiogroup" aria-label="Thema auswählen">
+        <button class="level-button" type="button" role="radio" aria-checked="true" data-level="1">1 Halfpipe</button>
+        <button class="level-button" type="button" role="radio" aria-checked="false" data-level="2">2 Achterbahn</button>
+        <button class="level-button" type="button" role="radio" aria-checked="false" data-level="3">3 Trampolin</button>
+      </nav>
+      <div class="header-actions">
+        <a class="quiet-button" id="checkLink" href="Energie_Check.html">Verständnis-Check</a>
+        <button class="quiet-button" id="fullscreenButton" type="button">Vollbild</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel controls-panel" aria-label="Einstellungen">
+        <div class="panel-scroll">
+          <div id="controls"></div>
+          <details class="more"><summary>Erklärung</summary><div id="more"></div></details>
+        </div>
+      </aside>
+      <div class="main-column">
+        <section class="panel simulation-panel" aria-label="Simulation">
+          <div class="scene-heading"><div class="metric-grid" id="metrics"></div><div class="formula-badge" id="formula"></div></div>
+          <div class="stage" id="stage"></div>
+          <div class="stage-caption" id="caption"></div>
+          <div class="transport">
+            <button class="transport-button primary" id="play" type="button">▶ Start</button>
+            <button class="transport-button" id="reset" type="button">↺ Zurücksetzen</button>
+            <div class="time-control"><input id="time" type="range" min="0" max="6" step="0.01" value="0" aria-label="Verlauf" /><output id="timeOut"></output></div>
+            <select class="speed-select" id="speed" aria-label="Abspieltempo"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.2">0,2×</option></select>
+          </div>
+        </section>
+        <section class="panel diagram-panel" aria-label="Diagramm">
+          <div class="plot-heading"><h2 id="plotTitle"></h2><div class="plot-legend" id="legend"></div></div>
+          <div class="plot" id="plot"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+      var G = 9.81;
+      var C = { a: "#3f6fc4", b: "#c9713c", weight: "#b64c38", normal: "#4969b2", friction: "#70479e", applied: "#986000", spring: "#28754d", muted: "#586579", line: "#8491a4", dark: "#465268" };
+      var $ = function (id) { return document.getElementById(id); };
+      function fmt(x, digits) {
+        var text = (Math.abs(x) < 0.0005 ? 0 : x).toFixed(digits == null ? 1 : digits);
+        return text.replace(".", ",").replace(/^-(?=0,?0*$)/, "").replace("-", "−");
+      }
+      function sub(text) { return text.replace(/_(\{[^}]+\}|.)/g, function (_, s) { return "<tspan font-size='72%' dy='4'>" + s.replace(/[{}]/g, "") + "</tspan><tspan dy='-4'>&#8203;</tspan>"; }); }
+      function text(x, y, s, o) {
+        o = o || {};
+        return "<text class='halo' x='" + x + "' y='" + y + "' text-anchor='" + (o.anchor || "middle") + "' font-size='" + (o.size || 16) + "' font-weight='" + (o.weight || 600) + "' fill='" + (o.color || C.muted) + "'>" + sub(s) + "</text>";
+      }
+      function line(x1, y1, x2, y2, color, width, dash) {
+        return "<line x1='" + x1 + "' y1='" + y1 + "' x2='" + x2 + "' y2='" + y2 + "' stroke='" + color + "' stroke-width='" + (width || 2) + "'" + (dash ? " stroke-dasharray='" + dash + "'" : "") + "/>";
+      }
+      function arrow(x, y, dx, dy, color, label, o) {
+        o = o || {};
+        var len = Math.hypot(dx, dy);
+        if (len < 1) return "";
+        var ux = dx / len, uy = dy / len, head = Math.min(13, len * 0.6), w = head * 0.46, ex = x + dx, ey = y + dy, bx = ex - ux * head, by = ey - uy * head;
+        return line(x, y, bx, by, color, o.width || 4.5) +
+          "<polygon points='" + ex + "," + ey + " " + (bx - uy * w) + "," + (by + ux * w) + " " + (bx + uy * w) + "," + (by - ux * w) + "' fill='" + color + "'/>" +
+          (label ? text(o.lx != null ? o.lx : ex + ux * 8, o.ly != null ? o.ly : ey + 6, label, { anchor: o.anchor || (ux < -0.3 ? "end" : "start"), color: color, size: 17, weight: 700 }) : "");
+      }
+      function ground(w, y) { return "<rect x='0' y='" + y + "' width='" + w + "' height='120' fill='#e9edf2'/>" + line(0, y, w, y, C.line); }
+      // Einfache Figur; swing bewegt die Beine, hand ist die Position der Hand
+      function person(x, y, k, color, o) {
+        o = o || {};
+        var s = (o.swing || 0) * 13 * k;
+        return "<g stroke-linecap='round' stroke-linejoin='round'>" +
+          "<path d='M" + (x - s) + " " + (y - 3) + "L" + x + " " + (y - 52 * k) + "L" + (x + s) + " " + (y - 3) + "' fill='none' stroke='" + C.dark + "' stroke-width='" + 10 * k + "'/>" +
+          "<rect x='" + (x - 15 * k) + "' y='" + (y - 98 * k) + "' width='" + 30 * k + "' height='" + 50 * k + "' rx='" + 11 * k + "' fill='" + color + "'/>" +
+          (o.hand || []).map(function (h) { return "<path d='M" + x + " " + (y - 86 * k) + "L" + h[0] + " " + h[1] + "' stroke='" + color + "' stroke-width='" + 8 * k + "' fill='none'/>"; }).join("") +
+          "<circle cx='" + x + "' cy='" + (y - 113 * k) + "' r='" + 13 * k + "' fill='#f0c9a4'/></g>";
+      }
+      function niceStep(range, count) {
+        var raw = range / count, pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), n = raw / pow;
+        return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
+      }
+      function metric(label, value, color) { return "<div class='metric'><span>" + label + "</span><strong" + (color ? " style='color:" + color + "'" : "") + ">" + value + "</strong></div>"; }
+
+      // Gemeinsame Bedienung: Themen, Regler, Start/Pause, Zeitregler
+      function lab(modes) {
+        var state = { mode: 1, q: 0, running: false, speed: 1 }, last = null;
+        function M() { return modes[state.mode]; }
+        function P() { return modes[state.mode].state; }
+        function view(id, h, min) {
+          var box = $(id).getBoundingClientRect();
+          return { w: Math.max(min, Math.min(1500, box.width / Math.max(box.height, 1) * h)), h: h };
+        }
+        function draw() {
+          var m = M(), p = P(), end = m.end(p), a, b;
+          state.q = Math.min(state.q, end);
+          $("metrics").innerHTML = m.metrics(state.q, p);
+          a = view("stage", 300, 560); b = view("plot", 210, 440);
+          $("stage").innerHTML = "<svg viewBox='0 0 " + a.w + " " + a.h + "' role='img' aria-label='" + m.name + "'>" + m.stage(state.q, p, a.w, a.h) + "</svg>";
+          $("plot").innerHTML = "<svg viewBox='0 0 " + b.w + " " + b.h + "' role='img' aria-label='" + m.plotTitle + "'>" + m.plot(state.q, p, b.w, b.h) + "</svg>";
+          $("time").max = end; $("time").step = end / 1000; $("time").value = state.q; $("timeOut").innerHTML = m.out(state.q);
+          $("play").textContent = state.running ? "❚❚ Pause" : state.q >= end * 0.9999 ? "↺ Nochmals" : "▶ Start";
+        }
+        function drawControls() {
+          var p = P();
+          $("controls").innerHTML = "<div class='control-stack'>" + M().controls.filter(function (c) { return !c.show || c.show(p); }).map(function (c) {
+            if (c.options) return "<div><div class='control-label' style='margin-bottom:6px'>" + c.label + "</div><div class='segmented'>" + c.options.map(function (o, i) {
+              return "<button type='button' data-seg='" + c.key + "' data-i='" + i + "' aria-pressed='" + (p[c.key] === o[1]) + "'>" + o[0] + "</button>";
+            }).join("") + "</div></div>";
+            if (c.check) return "<label class='switch-row' style='display:flex'><input type='checkbox' data-check='" + c.key + "'" + (p[c.key] ? " checked" : "") + "> " + c.label + "</label>";
+            return "<label><span class='control-top'><span class='control-label'>" + c.label + "</span><span class='value-chip' id='out-" + c.key + "'>" + fmt(p[c.key], c.digits) + " " + c.unit + "</span></span><input type='range' data-key='" + c.key + "' min='" + c.min + "' max='" + c.max + "' step='" + c.step + "' value='" + p[c.key] + "'></label>";
+          }).join("") + "</div>";
+          $("plotTitle").textContent = M().plotTitle;
+          $("legend").innerHTML = (M().legend || []).map(function (l) { return "<span><i style='color:" + l[1] + "'></i>" + l[0] + "</span>"; }).join("");
+        }
+        function reset() { state.q = 0; state.running = false; draw(); }
+        function selectMode(mode) {
+          state.mode = mode;
+          document.querySelectorAll(".level-button").forEach(function (b) {
+            var on = Number(b.dataset.level) === mode;
+            b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
+          });
+          $("formula").innerHTML = M().formula; $("caption").textContent = M().caption; $("more").innerHTML = M().more;
+          var query = new URLSearchParams(window.location.search); query.set("level", mode);
+          try { window.history.replaceState(null, "", window.location.pathname + "?" + query + window.location.hash); } catch (e) { /* lokale Datei */ }
+          drawControls(); reset();
+        }
+        function find(key) { return M().controls.filter(function (c) { return c.key === key; })[0]; }
+        function tick(now) {
+          if (!state.running) return;
+          if (last !== null) state.q += Math.min(0.1, (now - last) / 1000) * state.speed * M().rate(P());
+          last = now;
+          if (state.q >= M().end(P())) { state.q = M().end(P()); state.running = false; }
+          draw();
+          if (state.running) requestAnimationFrame(tick);
+        }
+        $("levelPicker").addEventListener("click", function (e) { var b = e.target.closest("[data-level]"); if (b) selectMode(Number(b.dataset.level)); });
+        $("levelPicker").addEventListener("keydown", function (e) {
+          var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, n = Object.keys(modes).length;
+          if (!step) return;
+          e.preventDefault(); selectMode((state.mode - 1 + step + n) % n + 1);
+          document.querySelector(".level-button[aria-checked='true']").focus();
+        });
+        $("controls").addEventListener("input", function (e) {
+          var key = e.target.dataset.key, c = key && find(key);
+          if (!c) return;
+          P()[key] = Number(e.target.value);
+          $("out-" + key).textContent = fmt(P()[key], c.digits) + " " + c.unit;
+          reset();
+        });
+        $("controls").addEventListener("change", function (e) {
+          if (e.target.dataset.check) { P()[e.target.dataset.check] = e.target.checked; draw(); }
+        });
+        $("controls").addEventListener("click", function (e) {
+          var b = e.target.closest("[data-seg]");
+          if (!b) return;
+          P()[b.dataset.seg] = find(b.dataset.seg).options[b.dataset.i][1];
+          drawControls(); reset();
+        });
+        $("play").addEventListener("click", function () {
+          if (state.running) state.running = false;
+          else {
+            if (state.q >= M().end(P()) * 0.9999) state.q = 0;
+            state.running = true; last = null; requestAnimationFrame(tick);
+          }
+          draw();
+        });
+        $("reset").addEventListener("click", reset);
+        $("time").addEventListener("input", function () { state.running = false; state.q = Number(this.value); draw(); });
+        $("speed").addEventListener("change", function () { state.speed = Number(this.value); });
+        window.addEventListener("resize", draw);
+        var targets = {
+          gymnasium: { href: "https://alecstrassen.github.io/physik/gymi/simulationen/", label: "Zurück zu Gymnasium-Simulationen" },
+          fms: { href: "https://alecstrassen.github.io/physik/fms/simulationen/", label: "Zurück zu FMS-Simulationen" }
+        };
+        var query = new URLSearchParams(window.location.search), source = targets[query.get("from")];
+        if (source) { $("backLink").href = source.href; $("backLink").title = source.label; $("backLink").setAttribute("aria-label", source.label); }
+        selectMode(modes[query.get("level")] ? Number(query.get("level")) : 1);
+      }
+
+      var E = { pot: ["E_{pot}", "#4969b2"], kin: ["E_{kin}", "#c9713c"], sp: ["Spannenergie", "#28754d"], inn: ["innere Energie", "#b64c38"] };
+
+      // Bahn als dichte Punktfolge mit Bogenlänge s, Höhe y und Steigung dy/ds
+      function makeTrack(points) {
+        var s = [0], i;
+        for (i = 1; i < points.length; i += 1) s.push(s[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+        function at(v) {
+          var lo = 0, hi = points.length - 1, mid;
+          v = Math.max(0, Math.min(s[hi], v));
+          while (hi - lo > 1) { mid = (lo + hi) >> 1; if (s[mid] <= v) lo = mid; else hi = mid; }
+          var ds = s[hi] - s[lo], u = (v - s[lo]) / ds, dx = points[hi][0] - points[lo][0], dy = points[hi][1] - points[lo][1];
+          return { x: points[lo][0] + u * dx, y: points[lo][1] + u * dy, tx: dx / ds, ty: dy / ds };
+        }
+        return { points: points, length: s[s.length - 1], at: at };
+      }
+      // Bewegung auf der Bahn mit konstanter Reibungskraft R; ein Eintrag pro 0,01 s
+      function run(track, s0, m, R, T) {
+        var s = s0, v = 0, way = 0, out = [], dt = 0.002, i, k, start = track.at(s0).y, done = false, left = false;
+        function acc(x) { return -G * track.at(x).ty; }
+        for (i = 0; i <= T * 100; i += 1) {
+          var c = track.at(s), pot = m * G * c.y, inn = Math.min(R * way, m * G * start - pot), kin = Math.max(0, m * G * start - pot - inn);
+          if (done) { inn += kin; kin = 0; }
+          out.push({ s: s, x: c.x, y: c.y, tx: c.tx, ty: c.ty, dir: v < 0 ? -1 : 1, v: Math.sqrt(2 * kin / m), pot: pot, kin: kin, inn: inn });
+          if (done || left) break;
+          for (k = 0; k < 5 && !done && !left; k += 1) {
+            var a0 = acc(s), drive = v !== 0 ? -Math.sign(v) * R / m : Math.abs(a0) > R / m ? -Math.sign(a0) * R / m : -a0;
+            var vm = v + (a0 + drive) * dt / 2, a1 = acc(s + v * dt / 2) + drive, next = v + a1 * dt;
+            if (v === 0 && a0 + drive === 0) { done = true; break; }
+            if (v !== 0 && next * v < 0) next = 0;
+            s += vm * dt; way += Math.abs(vm * dt); v = next;
+            if (s < 0) { s = 0; v = 0; }
+            if (s >= track.length) { s = track.length; left = true; } // Bahnende: Der Wagen fährt noch
+          }
+        }
+        return out;
+      }
+      var cache = {};
+      function motion(key, make) { if (!cache[key]) cache[key] = make(); return cache[key]; }
+      function now(list, t) { return list[Math.min(list.length - 1, Math.round(t * 100))]; }
+      function energy(J, total) { return total >= 10000 ? fmt(J / 1000, 0) + " kJ" : total >= 2000 ? fmt(J / 1000, 1) + " kJ" : fmt(J, 0) + " J"; }
+
+      // Energiebalken: je Energieform ein Balken, rechts alle aufeinander
+      function bars(z, keys, show, w, h) {
+        var total = keys.reduce(function (sum, k) { return sum + z[k]; }, 0), base = h - 34, H = base - 34, n = keys.length + 1, gap = Math.min(190, (w - 40) / n), bw = Math.min(92, gap * 0.56), x0 = (w - gap * n) / 2 + gap / 2, y = base;
+        var out = line(x0 - gap / 2, base - H, x0 + gap * (n - 0.5), base - H, C.muted, 2, "6 5");
+        if (!show) return out + line(x0 - gap / 2, base, x0 + gap * (n - 0.5), base, "#33415a", 2) + text(w / 2, base - H / 2 + 6, "Wie gross sind die Balken jetzt?", { size: 19 }) +
+          keys.map(function (k, i) { return text(x0 + i * gap, h - 12, E[k][0], { color: E[k][1], weight: 700 }); }).join("") + text(x0 + (n - 1) * gap, h - 12, "Summe", { weight: 700, color: "#33415a" });
+        // gerundete Werte so anzeigen, dass sie zusammen genau die Summe ergeben
+        var unit = total >= 10000 ? 1000 : total >= 2000 ? 100 : 1, shown = {}, rest = Math.round(total / unit), big = keys[0];
+        keys.forEach(function (k) { shown[k] = Math.round(z[k] / unit); rest -= shown[k]; if (z[k] > z[big]) big = k; });
+        shown[big] += rest;
+        keys.forEach(function (k, i) {
+          var height = z[k] / total * H, x = x0 + i * gap;
+          out += "<rect x='" + (x - bw / 2) + "' y='" + (base - height) + "' width='" + bw + "' height='" + height + "' fill='" + E[k][1] + "'/>";
+          out += (height > H - 26 ? "<text x='" + x + "' y='" + (base - height + 22) + "' text-anchor='middle' font-size='16' font-weight='700' fill='#fff'>" + energy(shown[k] * unit, total) + "</text>" : text(x, base - height - 9, energy(shown[k] * unit, total), { color: E[k][1], weight: 700 })) + text(x, h - 12, E[k][0], { color: E[k][1], weight: 700 });
+          y -= height;
+          out += "<rect x='" + (x0 + (n - 1) * gap - bw / 2) + "' y='" + y + "' width='" + bw + "' height='" + height + "' fill='" + E[k][1] + "'/>";
+        });
+        return out + line(x0 - gap / 2, base, x0 + gap * (n - 0.5), base, "#33415a", 2) + text(x0 + (n - 1) * gap, base - H - 9, energy(total, total), { weight: 700, color: "#33415a" }) + text(x0 + (n - 1) * gap, h - 12, "Summe", { weight: 700, color: "#33415a" });
+      }
+      var SHOW = { key: "bars", label: "Balken zeigen", check: true };
+      function values(z) { return metric("Höhe h", fmt(z.y) + " m") + metric("Geschwindigkeit v", fmt(z.v) + " m/s"); }
+
+      var PIPE = 4, FLAT = 4;
+      var pipe = makeTrack((function () {
+        var p = [], i;
+        for (i = 0; i <= 300; i += 1) p.push([PIPE - PIPE * Math.cos(i / 300 * Math.PI / 2), PIPE - PIPE * Math.sin(i / 300 * Math.PI / 2)]);
+        for (i = 1; i <= 300; i += 1) p.push([PIPE + FLAT + PIPE * Math.sin(i / 300 * Math.PI / 2), PIPE - PIPE * Math.cos(i / 300 * Math.PI / 2)]);
+        return p;
+      }()));
+      function coaster(h, c) {
+        if (c === h) c += 0.05; // gleich hoch: Der Wagen kommt knapp nicht über den Hügel
+        return makeTrack((function () {
+          var p = [], x, k = 12;
+          for (x = 0; x <= 135; x += 0.1) {
+            p.push([x, x < 45 ? h * (1 + Math.cos(Math.PI * (x + k) / (45 + k))) / (1 + Math.cos(Math.PI * k / (45 + k))) :
+              x < 80 ? c * (1 - Math.cos(Math.PI * (x - 45) / 35)) / 2 : x < 118 ? c * (1 + Math.cos(Math.PI * (x - 80) / 38)) / 2 : 0]);
+          }
+          return p;
+        }()));
+      }
+      function path(points, X, Y) { return points.map(function (p, i) { return (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join(""); }
+
+      var SPRING = 5000;
+      function jump(p) {
+        var mg = p.m * G, depth = (mg + Math.sqrt(mg * mg + 2 * SPRING * mg * p.h)) / SPRING, y = p.h + depth, v = 0, total = mg * y, out = [], i, k, dt = 0.0005;
+        for (i = 0; i <= 800; i += 1) {
+          var pull = Math.max(0, depth - y), pot = mg * Math.max(0, y), sp = Math.min(SPRING * pull * pull / 2, total - pot), kin = Math.max(0, total - pot - sp);
+          out.push({ y: Math.max(0, y), v: Math.sqrt(2 * kin / p.m), dir: v < 0 ? -1 : 1, pull: pull, depth: depth, pot: pot, sp: sp, kin: kin });
+          for (k = 0; k < 20; k += 1) { v += (-G + SPRING * Math.max(0, depth - y) / p.m) * dt; y += v * dt; }
+        }
+        return out;
+      }
+
+      lab({
+        1: {
+          name: "Halfpipe", formula: "E<sub>pot</sub> + E<sub>kin</sub> + innere Energie = konstant", plotTitle: "Energie der Skaterin und der Umgebung", caption: "Wie hoch kommt die Skaterin auf der anderen Seite?",
+          more: "<p>Beim Hinunterfahren wird potenzielle in kinetische Energie umgewandelt, beim Hinauffahren umgekehrt. Ohne Reibung kommt sie wieder gleich hoch.</p><p>Mit Reibung verschwindet keine Energie. Rollen, Bahn und Luft werden etwas wärmer. Diese innere Energie kann die Skaterin nicht mehr nutzen.</p>",
+          state: { h: 3, m: 60, R: 0, bars: true },
+          controls: [
+            { key: "R", label: "Reibung", options: [["ohne", 0], ["wenig", 20], ["viel", 60]] },
+            { key: "h", label: "Starthöhe h", min: 1, max: 4, step: 0.5, unit: "m", digits: 1 },
+            { key: "m", label: "Masse m", min: 40, max: 90, step: 10, unit: "kg", digits: 0 }, SHOW
+          ],
+          list: function (p) {
+            return motion("1|" + p.h + "|" + p.m + "|" + p.R, function () { return run(pipe, PIPE * Math.acos((PIPE - p.h) / PIPE) * -1 + PIPE * Math.PI / 2, p.m, p.R, p.R ? 60 : 16); });
+          },
+          end: function (p) { return (this.list(p).length - 1) / 100; }, rate: function () { return 1; },
+          out: function (t) { return fmt(t) + " s"; },
+          metrics: function (t, p) { return metric("Zeit t", fmt(t) + " s") + values(now(this.list(p), t)); },
+          stage: function (t, p, w) {
+            var z = now(this.list(p), t), W = 2 * PIPE + FLAT, s = Math.min((w - 90) / W, 52), y0 = 272, x0 = (w - W * s) / 2, X = function (x) { return x0 + x * s; }, Y = function (y) { return y0 - y * s; };
+            var out = "<path d='" + path(pipe.points, X, Y) + "h26V300H" + (x0 - 26) + "V" + Y(PIPE) + "Z' fill='#dfe5ee'/><path d='" + path(pipe.points, X, Y) + "' fill='none' stroke='" + C.line + "' stroke-width='4'/>";
+            out += line(x0 - 20, Y(p.h), X(W) + 20, Y(p.h), C.normal, 2, "7 6") + text(w / 2, Y(p.h) - 9, "Starthöhe", { color: C.normal, size: 15 });
+            var deg = -Math.atan2(z.ty, z.tx) * 180 / Math.PI, k = 0.7 * s / 52;
+            out += "<g transform='translate(" + X(z.x) + " " + Y(z.y) + ") rotate(" + deg + ")'><rect x='-22' y='-11' width='44' height='5' rx='2.5' fill='" + C.dark + "'/><circle cx='-13' cy='-4' r='4' fill='" + C.dark + "'/><circle cx='13' cy='-4' r='4' fill='" + C.dark + "'/>" + person(0, -9, k, C.b, { swing: 0.9, hand: [[-20 * k, -9 - 62 * k], [20 * k, -9 - 62 * k]] }) + "</g>";
+            var nx = -z.ty, ny = z.tx, ax = X(z.x) + nx * 96 * k, ay = Y(z.y) - ny * 96 * k;
+            return out + (z.v > 0.15 ? arrow(ax, ay, z.dir * z.tx * z.v * 11, -z.dir * z.ty * z.v * 11, C.a, "v", { width: 3.5 }) : "");
+          },
+          plot: function (t, p, w, h) { return bars(now(this.list(p), t), ["pot", "kin", "inn"], p.bars, w, h); }
+        },
+        2: {
+          name: "Achterbahn", formula: "E<sub>pot</sub> + E<sub>kin</sub> = konstant", plotTitle: "Energie des Wagens", caption: "Kommt der Wagen über den Hügel? Wie schnell ist er dort?",
+          more: "<p>Der Wagen startet aus der Ruhe und fährt ohne Reibung. Er kommt nur über Hügel, die weniger hoch sind als der Start.</p><p>Die Geschwindigkeit hängt nur vom Höhenunterschied zum Start ab, nicht von der Masse und nicht von der Form der Bahn.</p>",
+          state: { h: 40, c: 25, m: 500, bars: true },
+          controls: [
+            { key: "h", label: "Starthöhe", min: 10, max: 40, step: 5, unit: "m", digits: 0 },
+            { key: "c", label: "Höhe des Hügels", min: 5, max: 40, step: 5, unit: "m", digits: 0 },
+            { key: "m", label: "Masse m", min: 300, max: 900, step: 100, unit: "kg", digits: 0 }, SHOW
+          ],
+          track: function (p) { return motion("T|" + p.h + "|" + p.c, function () { return coaster(p.h, p.c); }); },
+          list: function (p) { var track = this.track(p); return motion("2|" + p.h + "|" + p.c + "|" + p.m, function () { return run(track, 0, p.m, 0, 24); }); },
+          end: function (p) { return (this.list(p).length - 1) / 100; }, rate: function () { return 1; },
+          out: function (t) { return fmt(t) + " s"; },
+          metrics: function (t, p) { return metric("Zeit t", fmt(t) + " s") + values(now(this.list(p), t)); },
+          stage: function (t, p, w) {
+            var z = now(this.list(p), t), pts = this.track(p).points, s = Math.min((w - 90) / 135, 5.5), sy = Math.min(5.4, s * 1.25), y0 = 262, x0 = (w - 135 * s) / 2 + 12, X = function (x) { return x0 + x * s; }, Y = function (y) { return y0 - y * sy; }, i;
+            var out = ground(w, y0 + 5);
+            for (i = 0; i < pts.length; i += 60) if (pts[i][1] > 2) out += line(X(pts[i][0]), Y(pts[i][1]), X(pts[i][0]), y0 + 5, "#cfd7e2", 3);
+            out += line(x0 - 34, Y(p.h), x0, Y(p.h), C.line, 5) + line(x0 - 28, Y(p.h), x0 - 28, y0 + 5, "#cfd7e2", 3) + "<path d='" + path(pts, X, Y) + "' fill='none' stroke='" + C.dark + "' stroke-width='5' stroke-linejoin='round'/>";
+            out += line(x0, Y(p.h), X(135), Y(p.h), C.normal, 2, "7 6") + text(X(135), Y(p.h) - 9, "Starthöhe " + fmt(p.h, 0) + " m", { color: C.normal, size: 15, anchor: "end" });
+            out += text(X(80), (Y(p.c) + y0) / 2 + 8, fmt(p.c, 0) + " m", { size: 15 });
+            var deg = -Math.atan2(z.ty * sy, z.tx * s) * 180 / Math.PI, r = deg * Math.PI / 180;
+            out += "<g transform='translate(" + X(z.x) + " " + Y(z.y) + ") rotate(" + deg + ")'><circle cx='-6' cy='-20' r='5.5' fill='#f0c9a4'/><circle cx='7' cy='-20' r='5.5' fill='#f0c9a4'/><path d='M-19 -17H14Q21 -15 21 -5H-19Z' fill='" + C.b + "'/><circle cx='-11' cy='-4' r='4' fill='" + C.dark + "'/><circle cx='12' cy='-4' r='4' fill='" + C.dark + "'/></g>";
+            return out + (z.v > 0.4 ? arrow(X(z.x) + 38 * Math.sin(r), Y(z.y) - 38 * Math.cos(r), z.dir * Math.cos(r) * z.v * 3.4, z.dir * Math.sin(r) * z.v * 3.4, C.a, "v", { width: 3.5 }) : "");
+          },
+          plot: function (t, p, w, h) { return bars(now(this.list(p), t), ["pot", "kin"], p.bars, w, h); }
+        },
+        3: {
+          name: "Trampolin", formula: "E<sub>pot</sub> + E<sub>kin</sub> + Spannenergie = konstant", plotTitle: "Energie von Kind und Trampolin", caption: "Unten steht das Kind kurz still. Wo ist die Energie dann?",
+          more: "<p>Die Höhe wird vom tiefsten Punkt aus gemessen. Dort ist E<sub>pot</sub> null und das Kind steht kurz still. Die ganze Energie steckt als Spannenergie im gespannten Tuch.</p><p>Reibung und Luftwiderstand sind weggelassen. In Wirklichkeit wird bei jedem Sprung ein Teil in innere Energie umgewandelt.</p>",
+          state: { h: 1, m: 40, bars: true },
+          controls: [
+            { key: "h", label: "Fallhöhe über dem Tuch", min: 0.5, max: 2, step: 0.25, unit: "m", digits: 2 },
+            { key: "m", label: "Masse m", min: 20, max: 80, step: 10, unit: "kg", digits: 0 }, SHOW
+          ],
+          list: function (p) { return motion("3|" + p.h + "|" + p.m, function () { return jump(p); }); },
+          end: function () { return 8; }, rate: function () { return 1; },
+          out: function (t) { return fmt(t, 2) + " s"; },
+          metrics: function (t, p) { var z = now(this.list(p), t); return metric("Zeit t", fmt(t, 2) + " s") + metric("Höhe h", fmt(z.y, 2) + " m") + metric("Geschwindigkeit v", fmt(z.v) + " m/s"); },
+          stage: function (t, p, w) {
+            var z = now(this.list(p), t), s = 62, y0 = 284, cloth = y0 - 1.15 * s, Y = function (y) { return cloth + (z.depth - y) * s; }, cx = w / 2, half = 165, feet = Y(z.y), low = z.pull > 0 ? feet : cloth;
+            var out = ground(w, y0) + line(cx - half, cloth, cx - half - 14, y0, C.dark, 6) + line(cx + half, cloth, cx + half + 14, y0, C.dark, 6);
+            out += line(cx - half - 60, Y(0), cx + half + 60, Y(0), C.normal, 2, "7 6") + text(cx + half + 66, Y(0) + 5, "h = 0", { anchor: "start", color: C.normal, size: 15 });
+            out += "<path d='M" + (cx - half) + " " + cloth + "Q" + (cx - 40) + " " + (low + (low - cloth) * 0.05) + " " + (cx - 16) + " " + low + "H" + (cx + 16) + "Q" + (cx + 40) + " " + (low + (low - cloth) * 0.05) + " " + (cx + half) + " " + cloth + "' fill='none' stroke='" + C.spring + "' stroke-width='5' stroke-linejoin='round'/>";
+            var k = 0.5 + p.m / 80 * 0.14;
+            out += person(cx, feet - 3, k, C.b, { swing: 0.6, hand: [[cx - 26 * k, feet - 112 * k], [cx + 26 * k, feet - 112 * k]] });
+            return out + (z.v > 0.15 ? arrow(cx + 48, feet - 45, 0, -z.dir * z.v * 13, C.a, "v", { width: 3.5, lx: cx + 58, ly: feet - 45 - z.dir * z.v * 6 }) : text(cx + 48, feet - 36, "v = 0", { anchor: "start", color: C.a, weight: 700 }));
+          },
+          plot: function (t, p, w, h) { return bars(now(this.list(p), t), ["pot", "kin", "sp"], p.bars, w, h); }
+        }
+      });
+    }());
+  </script>
+  <script>
+    (function () {
+      var check = document.getElementById("checkLink");
+      check.addEventListener("click", function () {
+        var here = new URLSearchParams(window.location.search);
+        var target = new URLSearchParams();
+        ["from", "level"].forEach(function (key) { if (here.get(key)) target.set(key, here.get(key)); });
+        check.href = check.getAttribute("href").split("?")[0] + (target.toString() ? "?" + target.toString() : "");
+      });
+      var full = document.getElementById("fullscreenButton");
+      if (!document.fullscreenEnabled) { full.hidden = true; return; }
+      full.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        full.textContent = document.fullscreenElement ? "Vollbild beenden" : "Vollbild";
+      });
+    }());
+  </script>
+</body>
+</html>

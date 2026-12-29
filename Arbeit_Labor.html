@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f3f5f8" />
+  <title>Arbeit-Labor · Kraft mal Weg</title>
+  <style>
+    /* Gemeinsame Gestaltung der Labore: grosse Bühne, wenige Regler, beamertauglich. */
+    :root {
+      --bg: #f3f5f8; --surface: #ffffff; --card: #ffffff; --card-solid: #ffffff;
+      --text: #1f2b3d; --dark: #1f2b3d; --muted: #586579; --line: #dce2ea;
+      --blue: #3f6fc4; --blue-dark: #2c57a5; --blue-soft: #e9f0fb;
+      --green: #3f9a6b; --green-dark: #2a7a50; --orange: #d9824f; --orange-dark: #b05c2a;
+      --cyan: #3b93a6; --cyan-dark: #1f7486; --red: #cf6a5a; --red-dark: #ab4535;
+      --purple: #8a68b8; --purple-dark: #68479a; --yellow: #d6a13c; --yellow-dark: #8d6212;
+      --force-weight: #b64c38; --force-normal: #4969b2; --force-tension: #28754d;
+      --force-friction: #70479e; --force-applied: #986000; --force-resultant: #176c7c; --force-component: #596980;
+      --radius: 0.875rem;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { font-size: 100%; }
+    html, body { margin: 0; min-height: 100%; }
+    @media (min-width: 1500px) and (min-height: 800px) { html { font-size: clamp(16PX, 1.04vw, 22PX); } }
+    body {
+      color: var(--text); background: var(--bg); line-height: 1.4;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    :focus-visible { outline: 3px solid rgba(63, 111, 196, 0.45); outline-offset: 2px; }
+    sub { font-size: 0.72em; line-height: 0; vertical-align: -0.3em; }
+    .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+      overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+
+    .app-shell { max-width: 2400px; margin: 0 auto; padding: 0.75rem 1rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+
+    /* Kopfzeile: Titel, Themen, Aktionen */
+    .app-header { display: flex; align-items: center; gap: 0.75rem 1.125rem; flex-wrap: wrap; }
+    .app-header h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; white-space: nowrap; }
+    .back-link { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; color: var(--muted);
+      text-decoration: none; font-size: 1.25rem; }
+    .back-link:hover { background: #e6eaf0; color: var(--text); }
+    .title-wrap { display: flex; align-items: center; gap: 6px; }
+    .level-picker { display: flex; max-width: 100%; gap: 4px; padding: 4px; border-radius: 0.75rem; background: #e6eaf0; overflow-x: auto; scrollbar-width: none; }
+    .level-button { min-height: 2.5rem; padding: 6px 1rem; border: 0; border-radius: 9px; background: transparent; color: var(--muted);
+      font-weight: 600; white-space: nowrap; }
+    .level-button:hover { color: var(--text); }
+    .level-button[aria-checked="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .quiet-button { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 6px 0.875rem; border: 1px solid var(--line);
+      border-radius: 0.625rem; background: #fff; color: var(--blue-dark); font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .quiet-button:hover { border-color: #b4c2d8; }
+
+    /* Arbeitsfläche */
+    .workspace { display: grid; grid-template-columns: 18.5rem minmax(0, 1fr); gap: 0.75rem; min-height: 0; }
+    .main-column { display: grid; gap: 0.75rem; min-width: 0; min-height: 0; }
+    .panel { min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .controls-panel { display: flex; flex-direction: column; }
+    .panel-scroll { padding: 1rem; overflow: hidden auto; min-height: 0; scrollbar-width: thin; }
+    .stage-title { display: flex; align-items: baseline; gap: 8px 1.25rem; flex-wrap: wrap; }
+
+    /* Regler */
+    .control-stack { display: grid; gap: 1.125rem; }
+    .control-top { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; }
+    .control-top > :first-child { min-width: 0; }
+    .control-label { font-weight: 600; font-size: 0.95rem; hyphens: auto; -webkit-hyphens: auto; }
+    .control-label small { display: none; }
+    .value-chip { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input[type="range"] { width: 100%; height: 1.75rem; margin: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; --thumb: var(--blue); }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.375rem; height: 1.375rem; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="range"]::-moz-range-thumb { width: 1.0625rem; height: 1.0625rem; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="checkbox"] { width: 1.125rem; height: 1.125rem; accent-color: var(--blue); }
+    input[type="number"], select { min-height: 2.25rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; }
+    select { width: 100%; }
+    .switch-row { display: flex; align-items: center; gap: 0.625rem; font-weight: 500; cursor: pointer; }
+    .preset-label { display: none; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.125rem; }
+    .preset-button { min-height: 2.25rem; padding: 5px 0.75rem; border: 1px solid var(--line); border-radius: 62.4375rem; background: #fff; font-size: 0.9rem; font-weight: 500; }
+    .preset-button:hover { border-color: #a9b9d3; }
+    .preset-button.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+    .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 0.625rem; background: #e9edf2; }
+    .segmented button { min-height: 2.25rem; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+    .segmented button[aria-pressed="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+
+    /* Abspielen */
+    .transport { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0.625rem 0.875rem; border-top: 1px solid var(--line); }
+    .transport-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 2.625rem; padding: 6px 0.875rem;
+      border: 1px solid var(--line); border-radius: 0.625rem; background: #fff; font-weight: 600; white-space: nowrap; }
+    .transport-button:hover, .secondary-button:hover { border-color: #a9b9d3; }
+    .transport-button.primary { min-width: 7rem; border-color: var(--blue); background: var(--blue); color: #fff; }
+    .transport-button.primary:hover { background: var(--blue-dark); }
+    .transport-spacer { flex: 1; }
+    .time-control { display: flex; align-items: center; gap: 0.625rem; flex: 1 1 10rem; min-width: 0; }
+    .time-control output, .time-readout { min-width: 3.625rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+    .speed-select { width: auto; min-height: 2.625rem; }
+
+    /* Messwerte */
+    .metric-grid { display: flex; flex-wrap: wrap; gap: 6px 1.625rem; }
+    .metric { white-space: nowrap; }
+    .metric span:first-child { color: var(--muted); font-size: 0.86rem; }
+    .metric strong, .metric-value { display: block; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .formula-badge { margin-left: auto; font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 1.12rem; color: var(--blue-dark); white-space: nowrap; }
+
+    details.more { border-top: 1px solid var(--line); margin-top: 1.125rem; padding-top: 0.75rem; }
+    details.more summary { cursor: pointer; font-weight: 600; color: var(--blue-dark); }
+    details.more p { margin: 8px 0 0; font-size: 0.92rem; }
+
+    @media (min-width: 1000px) and (min-height: 600px) {
+      .app-shell { height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
+    }
+    @media (max-width: 999px) {
+      .workspace { display: flex; flex-direction: column; }
+      .workspace > .main-column { order: -1; }
+      .panel-scroll { overflow: visible; }
+      .control-stack { grid-template-columns: repeat(auto-fit, minmax(14.375rem, 1fr)); }
+      .formula-badge { margin-left: 0; }
+    }
+    @media (max-width: 620px) {
+      .app-shell { padding: 8px; }
+      .header-actions { margin-left: 0; }
+      .level-picker { width: 100%; }
+      .level-button { padding-inline: 0.6875rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    /* Newton */
+    .main-column { grid-template-rows: minmax(0, 1.45fr) minmax(0, 1fr); }
+    .simulation-panel { display: flex; flex-direction: column; }
+    .scene-heading { display: flex; align-items: center; gap: 0.625rem 1.625rem; flex-wrap: wrap; padding: 0.75rem 1.125rem 4px; }
+    .stage { flex: 1 1 auto; min-height: 0; }
+    .stage svg, .plot svg { display: block; width: 100%; height: 100%; }
+    .stage-caption { padding: 0 1.125rem 0.625rem; font-size: 1.05rem; }
+    .control-stack label { display: grid; gap: 2px; }
+    .diagram-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 0.625rem 0.875rem; }
+    .plot-heading { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0 6px; }
+    .plot-heading h2 { margin: 0; font-size: 1rem; }
+    .plot-legend { display: flex; gap: 0.875rem; font-weight: 600; font-size: 0.92rem; }
+    .plot-legend i { display: inline-block; width: 1rem; margin-right: 6px; border-top: 3px solid; vertical-align: 4px; }
+    .plot { min-height: 0; }
+    #timeOut { width: auto; min-width: 5.9rem; white-space: nowrap; text-align: right; }
+    svg text { font-family: inherit; }
+    .halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+    @media (max-width: 999px) {
+      .main-column { grid-template-rows: auto; }
+      .stage { height: 46vw; min-height: 15rem; max-height: 26.25rem; flex: none; }
+      .plot { height: 15.625rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="title-wrap">
+        <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/" title="Zurück zur Physik-Seite" aria-label="Zurück zur Physik-Seite">←</a>
+        <h1>Arbeit-Labor</h1>
+      </div>
+      <nav class="level-picker" id="levelPicker" role="radiogroup" aria-label="Thema auswählen">
+        <button class="level-button" type="button" role="radio" aria-checked="true" data-level="1">1 Ziehen und Tragen</button>
+        <button class="level-button" type="button" role="radio" aria-checked="false" data-level="2">2 Heben und Rampe</button>
+        <button class="level-button" type="button" role="radio" aria-checked="false" data-level="3">3 Feder spannen</button>
+      </nav>
+      <div class="header-actions">
+        <a class="quiet-button" id="checkLink" href="Arbeit_Check.html">Verständnis-Check</a>
+        <button class="quiet-button" id="fullscreenButton" type="button">Vollbild</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel controls-panel" aria-label="Einstellungen">
+        <div class="panel-scroll">
+          <div id="controls"></div>
+          <details class="more"><summary>Erklärung</summary><div id="more"></div></details>
+        </div>
+      </aside>
+      <div class="main-column">
+        <section class="panel simulation-panel" aria-label="Simulation">
+          <div class="scene-heading"><div class="metric-grid" id="metrics"></div><div class="formula-badge" id="formula"></div></div>
+          <div class="stage" id="stage"></div>
+          <div class="stage-caption" id="caption"></div>
+          <div class="transport">
+            <button class="transport-button primary" id="play" type="button">▶ Start</button>
+            <button class="transport-button" id="reset" type="button">↺ Zurücksetzen</button>
+            <div class="time-control"><input id="time" type="range" min="0" max="6" step="0.01" value="0" aria-label="Verlauf" /><output id="timeOut"></output></div>
+            <select class="speed-select" id="speed" aria-label="Abspieltempo"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.2">0,2×</option></select>
+          </div>
+        </section>
+        <section class="panel diagram-panel" aria-label="Diagramm">
+          <div class="plot-heading"><h2 id="plotTitle"></h2><div class="plot-legend" id="legend"></div></div>
+          <div class="plot" id="plot"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+      var G = 9.81;
+      var C = { a: "#3f6fc4", b: "#c9713c", weight: "#b64c38", normal: "#4969b2", friction: "#70479e", applied: "#986000", spring: "#28754d", muted: "#586579", line: "#8491a4", dark: "#465268" };
+      var $ = function (id) { return document.getElementById(id); };
+      function fmt(x, digits) {
+        var text = (Math.abs(x) < 0.0005 ? 0 : x).toFixed(digits == null ? 1 : digits);
+        return text.replace(".", ",").replace(/^-(?=0,?0*$)/, "").replace("-", "−");
+      }
+      function sub(text) { return text.replace(/_(\{[^}]+\}|.)/g, function (_, s) { return "<tspan font-size='72%' dy='4'>" + s.replace(/[{}]/g, "") + "</tspan><tspan dy='-4'>&#8203;</tspan>"; }); }
+      function text(x, y, s, o) {
+        o = o || {};
+        return "<text class='halo' x='" + x + "' y='" + y + "' text-anchor='" + (o.anchor || "middle") + "' font-size='" + (o.size || 16) + "' font-weight='" + (o.weight || 600) + "' fill='" + (o.color || C.muted) + "'>" + sub(s) + "</text>";
+      }
+      function line(x1, y1, x2, y2, color, width, dash) {
+        return "<line x1='" + x1 + "' y1='" + y1 + "' x2='" + x2 + "' y2='" + y2 + "' stroke='" + color + "' stroke-width='" + (width || 2) + "'" + (dash ? " stroke-dasharray='" + dash + "'" : "") + "/>";
+      }
+      function arrow(x, y, dx, dy, color, label, o) {
+        o = o || {};
+        var len = Math.hypot(dx, dy);
+        if (len < 1) return "";
+        var ux = dx / len, uy = dy / len, head = Math.min(13, len * 0.6), w = head * 0.46, ex = x + dx, ey = y + dy, bx = ex - ux * head, by = ey - uy * head;
+        return line(x, y, bx, by, color, o.width || 4.5) +
+          "<polygon points='" + ex + "," + ey + " " + (bx - uy * w) + "," + (by + ux * w) + " " + (bx + uy * w) + "," + (by - ux * w) + "' fill='" + color + "'/>" +
+          (label ? text(o.lx != null ? o.lx : ex + ux * 8, o.ly != null ? o.ly : ey + 6, label, { anchor: o.anchor || (ux < -0.3 ? "end" : "start"), color: color, size: 17, weight: 700 }) : "");
+      }
+      function ground(w, y) { return "<rect x='0' y='" + y + "' width='" + w + "' height='120' fill='#e9edf2'/>" + line(0, y, w, y, C.line); }
+      // Einfache Figur; swing bewegt die Beine, hand ist die Position der Hand
+      function person(x, y, k, color, o) {
+        o = o || {};
+        var s = (o.swing || 0) * 13 * k;
+        return "<g stroke-linecap='round' stroke-linejoin='round'>" +
+          "<path d='M" + (x - s) + " " + (y - 3) + "L" + x + " " + (y - 52 * k) + "L" + (x + s) + " " + (y - 3) + "' fill='none' stroke='" + C.dark + "' stroke-width='" + 10 * k + "'/>" +
+          "<rect x='" + (x - 15 * k) + "' y='" + (y - 98 * k) + "' width='" + 30 * k + "' height='" + 50 * k + "' rx='" + 11 * k + "' fill='" + color + "'/>" +
+          (o.hand || []).map(function (h) { return "<path d='M" + x + " " + (y - 86 * k) + "L" + h[0] + " " + h[1] + "' stroke='" + color + "' stroke-width='" + 8 * k + "' fill='none'/>"; }).join("") +
+          "<circle cx='" + x + "' cy='" + (y - 113 * k) + "' r='" + 13 * k + "' fill='#f0c9a4'/></g>";
+      }
+      function niceStep(range, count) {
+        var raw = range / count, pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), n = raw / pow;
+        return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
+      }
+      function metric(label, value, color) { return "<div class='metric'><span>" + label + "</span><strong" + (color ? " style='color:" + color + "'" : "") + ">" + value + "</strong></div>"; }
+
+      // Gemeinsame Bedienung: Themen, Regler, Start/Pause, Zeitregler
+      function lab(modes) {
+        var state = { mode: 1, q: 0, running: false, speed: 1 }, last = null;
+        function M() { return modes[state.mode]; }
+        function P() { return modes[state.mode].state; }
+        function view(id, h, min) {
+          var box = $(id).getBoundingClientRect();
+          return { w: Math.max(min, Math.min(1500, box.width / Math.max(box.height, 1) * h)), h: h };
+        }
+        function draw() {
+          var m = M(), p = P(), end = m.end(p), a, b;
+          state.q = Math.min(state.q, end);
+          $("metrics").innerHTML = m.metrics(state.q, p);
+          a = view("stage", 300, 560); b = view("plot", 210, 440);
+          $("stage").innerHTML = "<svg viewBox='0 0 " + a.w + " " + a.h + "' role='img' aria-label='" + m.name + "'>" + m.stage(state.q, p, a.w, a.h) + "</svg>";
+          $("plot").innerHTML = "<svg viewBox='0 0 " + b.w + " " + b.h + "' role='img' aria-label='" + m.plotTitle + "'>" + m.plot(state.q, p, b.w, b.h) + "</svg>";
+          $("time").max = end; $("time").step = end / 1000; $("time").value = state.q; $("timeOut").innerHTML = m.out(state.q);
+          $("play").textContent = state.running ? "❚❚ Pause" : state.q >= end * 0.9999 ? "↺ Nochmals" : "▶ Start";
+        }
+        function drawControls() {
+          var p = P();
+          $("controls").innerHTML = "<div class='control-stack'>" + M().controls.filter(function (c) { return !c.show || c.show(p); }).map(function (c) {
+            if (c.options) return "<div><div class='control-label' style='margin-bottom:6px'>" + c.label + "</div><div class='segmented'>" + c.options.map(function (o, i) {
+              return "<button type='button' data-seg='" + c.key + "' data-i='" + i + "' aria-pressed='" + (p[c.key] === o[1]) + "'>" + o[0] + "</button>";
+            }).join("") + "</div></div>";
+            if (c.check) return "<label class='switch-row' style='display:flex'><input type='checkbox' data-check='" + c.key + "'" + (p[c.key] ? " checked" : "") + "> " + c.label + "</label>";
+            return "<label><span class='control-top'><span class='control-label'>" + c.label + "</span><span class='value-chip' id='out-" + c.key + "'>" + fmt(p[c.key], c.digits) + " " + c.unit + "</span></span><input type='range' data-key='" + c.key + "' min='" + c.min + "' max='" + c.max + "' step='" + c.step + "' value='" + p[c.key] + "'></label>";
+          }).join("") + "</div>";
+          $("plotTitle").textContent = M().plotTitle;
+          $("legend").innerHTML = (M().legend || []).map(function (l) { return "<span><i style='color:" + l[1] + "'></i>" + l[0] + "</span>"; }).join("");
+        }
+        function reset() { state.q = 0; state.running = false; draw(); }
+        function selectMode(mode) {
+          state.mode = mode;
+          document.querySelectorAll(".level-button").forEach(function (b) {
+            var on = Number(b.dataset.level) === mode;
+            b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
+          });
+          $("formula").innerHTML = M().formula; $("caption").textContent = M().caption; $("more").innerHTML = M().more;
+          var query = new URLSearchParams(window.location.search); query.set("level", mode);
+          try { window.history.replaceState(null, "", window.location.pathname + "?" + query + window.location.hash); } catch (e) { /* lokale Datei */ }
+          drawControls(); reset();
+        }
+        function find(key) { return M().controls.filter(function (c) { return c.key === key; })[0]; }
+        function tick(now) {
+          if (!state.running) return;
+          if (last !== null) state.q += Math.min(0.1, (now - last) / 1000) * state.speed * M().rate(P());
+          last = now;
+          if (state.q >= M().end(P())) { state.q = M().end(P()); state.running = false; }
+          draw();
+          if (state.running) requestAnimationFrame(tick);
+        }
+        $("levelPicker").addEventListener("click", function (e) { var b = e.target.closest("[data-level]"); if (b) selectMode(Number(b.dataset.level)); });
+        $("levelPicker").addEventListener("keydown", function (e) {
+          var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, n = Object.keys(modes).length;
+          if (!step) return;
+          e.preventDefault(); selectMode((state.mode - 1 + step + n) % n + 1);
+          document.querySelector(".level-button[aria-checked='true']").focus();
+        });
+        $("controls").addEventListener("input", function (e) {
+          var key = e.target.dataset.key, c = key && find(key);
+          if (!c) return;
+          P()[key] = Number(e.target.value);
+          $("out-" + key).textContent = fmt(P()[key], c.digits) + " " + c.unit;
+          reset();
+        });
+        $("controls").addEventListener("change", function (e) {
+          if (e.target.dataset.check) { P()[e.target.dataset.check] = e.target.checked; draw(); }
+        });
+        $("controls").addEventListener("click", function (e) {
+          var b = e.target.closest("[data-seg]");
+          if (!b) return;
+          P()[b.dataset.seg] = find(b.dataset.seg).options[b.dataset.i][1];
+          drawControls(); reset();
+        });
+        $("play").addEventListener("click", function () {
+          if (state.running) state.running = false;
+          else {
+            if (state.q >= M().end(P()) * 0.9999) state.q = 0;
+            state.running = true; last = null; requestAnimationFrame(tick);
+          }
+          draw();
+        });
+        $("reset").addEventListener("click", reset);
+        $("time").addEventListener("input", function () { state.running = false; state.q = Number(this.value); draw(); });
+        $("speed").addEventListener("change", function () { state.speed = Number(this.value); });
+        window.addEventListener("resize", draw);
+        var targets = {
+          gymnasium: { href: "https://alecstrassen.github.io/physik/gymi/simulationen/", label: "Zurück zu Gymnasium-Simulationen" },
+          fms: { href: "https://alecstrassen.github.io/physik/fms/simulationen/", label: "Zurück zu FMS-Simulationen" }
+        };
+        var query = new URLSearchParams(window.location.search), source = targets[query.get("from")];
+        if (source) { $("backLink").href = source.href; $("backLink").title = source.label; $("backLink").setAttribute("aria-label", source.label); }
+        selectMode(modes[query.get("level")] ? Number(query.get("level")) : 1);
+      }
+
+      // Kraft-Weg-Diagramm: areas sind Flächen (= Arbeit), lines die Kraft
+      function forcePlot(w, h, xMax, yMax, xDigits, content) {
+        var yStep = niceStep(yMax, 4), top = Math.ceil(yMax / yStep - 0.001) * yStep, xStep = niceStep(xMax, 7), i;
+        var X = function (v) { return 66 + v / xMax * (w - 120); }, Y = function (v) { return 14 + (top - v) / top * (h - 50); }, out = "";
+        for (i = 0; i <= top + yStep / 2; i += yStep) out += line(66, Y(i), X(xMax), Y(i), "#e6eaf0", 1) + "<text x='58' y='" + (Y(i) + 5) + "' text-anchor='end' font-size='14' fill='" + C.muted + "'>" + fmt(i, yStep < 1 ? 1 : 0) + "</text>";
+        for (i = 0; i <= xMax + xStep / 1000; i += xStep) out += line(X(i), 14, X(i), Y(0), "#e6eaf0", 1) + "<text x='" + X(i) + "' y='" + (h - 17) + "' text-anchor='middle' font-size='14' fill='" + C.muted + "'>" + fmt(i, xDigits) + "</text>";
+        out += content(X, Y);
+        return out + "<path d='M66 " + Y(0) + "V8M66 " + Y(0) + "H" + (X(xMax) + 12) + "' stroke='#33415a' stroke-width='2' fill='none'/>" +
+          "<text x='" + (w - 4) + "' y='" + (Y(0) - 8) + "' text-anchor='end' font-size='14' font-weight='700' fill='#33415a'>Δx / m</text><text transform='translate(15 " + (h / 2) + ") rotate(-90)' font-size='14' font-weight='700' fill='#33415a'>F / N</text>";
+      }
+      function block(X, Y, x1, x2, F, color, opacity) {
+        return x2 <= x1 ? "" : "<rect x='" + X(x1) + "' y='" + Y(F) + "' width='" + (X(x2) - X(x1)) + "' height='" + (Y(0) - Y(F)) + "' fill='" + color + "' fill-opacity='" + (opacity || 0.2) + "'/>";
+      }
+      function dot(x, y, color) { return "<circle cx='" + x + "' cy='" + y + "' r='6' fill='#fff' stroke='" + color + "' stroke-width='3'/>"; }
+      function joule(W) { return W >= 10000 ? fmt(W / 1000, 1) + " kJ" : fmt(W, W < 20 && W > 0 ? 1 : 0) + " J"; }
+
+      var CASE = 10, CARPET = 4, WAY = 6;
+      function suitcase(x, y) {
+        return "<path d='M" + (x - 9) + " " + (y - 78) + "v-12h18v12' fill='none' stroke='" + C.dark + "' stroke-width='4'/><rect x='" + (x - 25) + "' y='" + (y - 80) + "' width='50' height='70' rx='8' fill='#5b86c9'/>" +
+          line(x - 9, y - 70, x - 9, y - 20, "#8fb0e0", 3) + line(x + 9, y - 70, x + 9, y - 20, "#8fb0e0", 3) +
+          "<circle cx='" + (x - 15) + "' cy='" + (y - 6) + "' r='6' fill='" + C.dark + "'/><circle cx='" + (x + 15) + "' cy='" + (y - 6) + "' r='6' fill='" + C.dark + "'/>";
+      }
+
+      lab({
+        1: {
+          name: "Koffer ziehen oder tragen", formula: "W = F · Δx", plotTitle: "Kraft in Bewegungsrichtung", caption: "Wie viel Arbeit verrichtet Paula am Koffer?",
+          more: "<p>Die Arbeit ist die Fläche unter der Linie. Das gilt auch, wenn sich die Kraft unterwegs ändert.</p><p>Beim Tragen zeigt die Kraft nach oben, der Koffer bewegt sich aber waagrecht. Diese Kraft verrichtet keine Arbeit, auch wenn der Arm müde wird.</p>",
+          state: { carry: false, F1: 10, F2: 30, area: true },
+          controls: [
+            { key: "carry", label: "Was macht Paula?", options: [["Ziehen", false], ["Tragen", true]] },
+            { key: "F1", label: "Zugkraft auf dem Boden", min: 5, max: 40, step: 5, unit: "N", digits: 0, show: function (p) { return !p.carry; } },
+            { key: "F2", label: "Zugkraft auf dem Teppich", min: 5, max: 40, step: 5, unit: "N", digits: 0, show: function (p) { return !p.carry; } },
+            { key: "area", label: "Fläche zeigen", check: true, show: function (p) { return !p.carry; } }
+          ],
+          end: function () { return WAY; }, rate: function () { return 1; },
+          out: function (q) { return "Δx = " + fmt(q) + " m"; },
+          force: function (q, p) { return p.carry ? 0 : q < CARPET ? p.F1 : p.F2; },
+          work: function (q, p) { return p.carry ? 0 : p.F1 * Math.min(q, CARPET) + p.F2 * Math.max(0, q - CARPET); },
+          metrics: function (q, p) { return metric("Strecke Δx", fmt(q) + " m") + metric("Kraft in Bewegungsrichtung", fmt(this.force(q, p), 0) + " N") + metric("Arbeit W", joule(this.work(q, p)), C.a); },
+          stage: function (q, p, w) {
+            var y = 236, X = function (v) { return 110 + v / WAY * (w - 330); }, x = X(q), swing = q > 0 && q < WAY ? Math.sin(q * 9) : 0.7, out = ground(w, y), i;
+            if (!p.carry) out += "<rect x='" + X(CARPET) + "' y='" + (y - 3) + "' width='" + (w - X(CARPET)) + "' height='10' fill='#c98f7a'/>" + text(w - 14, y + 54, "Teppich", { anchor: "end", color: "#a05f48", size: 15 }) + text(14, y + 54, "glatter Boden", { anchor: "start", size: 15 });
+            for (i = 0; i <= WAY; i += 1) out += line(X(i), y + 7, X(i), y + 16, C.line, 1.5) + "<text x='" + X(i) + "' y='" + (y + 33) + "' text-anchor='middle' font-size='15' font-weight='500' fill='" + C.muted + "'>" + i + " m</text>";
+            if (p.carry) {
+              out += person(x - 44, y, 1.15, C.b, { swing: swing, hand: [[x, y - 114]] }) + "<g transform='translate(0 -26)'>" + suitcase(x, y) + "</g>";
+              out += arrow(x, y - 116, 0, -84, C.applied, "F", { lx: x + 12, ly: y - 186 }) + arrow(x, y - 70, 0, 84, C.weight, "F_G", { lx: x + 34, ly: y - 6 });
+              out += arrow(x + 70, y - 90, 56, 0, C.a, "Bewegung", { width: 3.5 });
+            } else {
+              var F = this.force(q, p), hx = x + 118, hy = y - 62;
+              out += line(x + 25, hy, hx, hy, C.dark, 3) + suitcase(x, y) + person(x + 140, y, 1.15, C.b, { swing: swing, hand: [[hx, hy]] });
+              out += arrow(x + 25, hy, F * 2.1, 0, C.applied, "F_{Zug}", { lx: x + 32, ly: hy - 14 }) + arrow(x - 24, y - 8, -F * 2.1, 0, C.friction, "F_R", { lx: x - 34, ly: y - 22 });
+            }
+            return out;
+          },
+          plot: function (q, p, w, h) {
+            var self = this;
+            return forcePlot(w, h, WAY, 40, 0, function (X, Y) {
+              if (p.carry) return line(X(0), Y(0), X(q), Y(0), C.a, 5) + dot(X(q), Y(0), C.a) + (q > 0 ? text(X(3), Y(18), "Kraft senkrecht zur Bewegung: Fläche = 0, also W = 0", { size: 16 }) : "");
+              var c = Math.min(q, CARPET), out = "";
+              if (p.area) out += block(X, Y, 0, c, p.F1, C.a) + block(X, Y, CARPET, q, p.F2, C.b, 0.25);
+              out += line(X(0), Y(p.F1), X(c), Y(p.F1), C.a, 3.5);
+              if (q > CARPET) out += line(X(CARPET), Y(p.F1), X(CARPET), Y(p.F2), C.muted, 2, "4 4") + line(X(CARPET), Y(p.F2), X(q), Y(p.F2), C.b, 3.5);
+              if (p.area && c > 1.2) out += text(X(c / 2), (Y(p.F1) + Y(0)) / 2 + 6, joule(p.F1 * c), { color: C.a, weight: 700 });
+              if (p.area && q > CARPET + 0.8) out += text(X((CARPET + q) / 2), (Y(p.F2) + Y(0)) / 2 + 6, joule(p.F2 * (q - CARPET)), { color: "#a4531f", weight: 700 });
+              return out + dot(X(q), Y(self.force(q, p)), q > CARPET ? C.b : C.a);
+            });
+          }
+        },
+        2: {
+          name: "Direkt heben oder über die Rampe", formula: "W<sub>H</sub> = m · g · h", plotTitle: "Kraft und Strecke", caption: "Bei welchem Weg ist die Kraft kleiner? Bei welchem die Arbeit?",
+          more: "<p>Auf der Rampe braucht es weniger Kraft, dafür ist der Weg länger. Beide Flächen sind gleich gross: Die Arbeit hängt nur von der Höhe ab.</p><p>Das gilt ohne Reibung und bei konstanter Geschwindigkeit.</p>",
+          legend: [["direkt", C.a], ["Rampe", C.b]],
+          state: { m: 40, h: 1.25, L: 4, area: true },
+          controls: [
+            { key: "m", label: "Masse m", min: 20, max: 100, step: 5, unit: "kg", digits: 0 },
+            { key: "h", label: "Höhe h", min: 0.5, max: 1.5, step: 0.25, unit: "m", digits: 2 },
+            { key: "L", label: "Länge der Rampe", min: 2, max: 6, step: 0.5, unit: "m", digits: 1 },
+            { key: "area", label: "Fläche zeigen", check: true }
+          ],
+          end: function (p) { return p.L; }, rate: function (p) { return p.L / 6; },
+          out: function (q) { return "Δx = " + fmt(q) + " m"; },
+          metrics: function (q, p) {
+            var F = p.m * G, R = F * p.h / p.L;
+            return metric("Kraft direkt", fmt(F, 0) + " N", C.a) + metric("Kraft Rampe", fmt(R, 0) + " N", "#a4531f") + metric("Arbeit direkt", joule(F * Math.min(q, p.h)), C.a) + metric("Arbeit Rampe", joule(R * q), "#a4531f");
+          },
+          stage: function (q, p, w) {
+            var s = Math.min((w - 60) / 8.9, 95), y = 262, base = Math.sqrt(p.L * p.L - p.h * p.h), total = 0.4 + base + 1.3 + 1.4;
+            var x0 = (w - total * s) / 2 + 0.4 * s, xp = x0 + base * s, top = y - p.h * s, k = 0.5 * s, deg = Math.asin(p.h / p.L) * 180 / Math.PI, out = "";
+            function crate(cx, cy, rot, color) {
+              return "<g transform='translate(" + cx + " " + cy + ") rotate(" + rot + ")'><rect x='" + -k / 2 + "' y='" + -k + "' width='" + k + "' height='" + k + "' rx='4' fill='" + color + "'/><path d='M" + (-k / 2 + 5) + " " + (-k + 5) + "L" + (k / 2 - 5) + " -5M" + (k / 2 - 5) + " " + (-k + 5) + "L" + (-k / 2 + 5) + " -5' stroke='#fff' stroke-opacity='.55' stroke-width='3'/></g>";
+            }
+            var xr = x0 + q / p.L * base * s, yr = y - q / p.L * p.h * s, xd = xp + 1.3 * s + 0.65 * s, yd = y - Math.min(q, p.h) * s;
+            out += "<path d='M" + x0 + " " + y + "L" + xp + " " + top + "V" + y + "Z' fill='#f3dfd2' stroke='#c79a80' stroke-width='2'/>";
+            out += "<rect x='" + xp + "' y='" + top + "' width='" + 1.3 * s + "' height='" + (y - top) + "' fill='#dfe5ee' stroke='" + C.line + "' stroke-width='2'/>" + text(xp + 0.65 * s, (top + y) / 2 + 6, "h = " + fmt(p.h, 2) + " m", { size: 16 });
+            out += line(xp + 1.3 * s, top, xd + 0.7 * s, top, C.line, 2, "6 5") + line(xd, y, xd, top, C.a, 2, "3 6");
+            out += crate(xr, yr, -deg, C.b) + crate(xd, yd, 0, C.a) + ground(w, y);
+            var F = p.m * G * 0.07, R = F * p.h / p.L, r = deg * Math.PI / 180, cx = xr - k / 2 * Math.sin(r), cy = yr - k / 2 * Math.cos(r);
+            out += arrow(xd, yd - k / 2, 0, -F - k / 2, C.applied, "F", { lx: xd + 12, ly: yd - k - F + 14 });
+            out += arrow(cx + k / 2 * Math.cos(r), cy - k / 2 * Math.sin(r), Math.max(R, 16) * Math.cos(r), -Math.max(R, 16) * Math.sin(r), C.applied, "F", { ly: cy - k / 2 * Math.sin(r) - R * Math.sin(r) - 4 });
+            return out + text(x0 + base * s / 2, y + 26, "Rampe " + fmt(p.L) + " m", { color: "#a4531f", size: 15 }) + text(xd, y + 26, "direkt", { color: C.a, size: 15 });
+          },
+          plot: function (q, p, w, h) {
+            var F = p.m * G, R = F * p.h / p.L, d = Math.min(q, p.h);
+            return forcePlot(w, h, p.L, F, 1, function (X, Y) {
+              var out = "";
+              if (p.area) out += block(X, Y, 0, d, F, C.a) + block(X, Y, 0, q, R, C.b, 0.28);
+              out += line(X(0), Y(F), X(d), Y(F), C.a, 3.5) + line(X(0), Y(R), X(q), Y(R), C.b, 3.5);
+              if (q >= p.h) out += line(X(p.h), Y(F), X(p.h), Y(0), C.a, 2, "4 4");
+              return out + dot(X(d), Y(F), C.a) + dot(X(q), Y(R), C.b);
+            });
+          }
+        },
+        3: {
+          name: "Feder spannen", formula: "W<sub>S</sub> = ½ · D · (Δx)²", plotTitle: "Kraft und Dehnung", caption: "Weshalb darf man hier nicht einfach F · Δx rechnen?",
+          more: "<p>Die Kraft wächst mit der Dehnung: F = D · Δx. Am Anfang ist sie null.</p><p>Die Fläche ist deshalb ein Dreieck, halb so gross wie das Rechteck F · Δx. Doppelte Dehnung braucht viermal so viel Arbeit.</p>",
+          state: { D: 25, area: true, rect: false },
+          controls: [
+            { key: "D", label: "Federkonstante D", min: 10, max: 50, step: 5, unit: "N/m", digits: 0 },
+            { key: "area", label: "Fläche zeigen", check: true },
+            { key: "rect", label: "Mit F · Δx vergleichen", check: true }
+          ],
+          end: function () { return 0.4; }, rate: function () { return 0.08; },
+          out: function (q) { return "Δx = " + fmt(q, 2) + " m"; },
+          metrics: function (q, p) { return metric("Dehnung Δx", fmt(q, 2) + " m") + metric("Kraft F", fmt(p.D * q) + " N", C.applied) + metric("Arbeit W<sub>S</sub>", fmt(p.D * q * q / 2, 2) + " J", C.a) + (p.rect ? metric("F · Δx", fmt(p.D * q * q, 2) + " J", C.muted) : ""); },
+          stage: function (q, p, w) {
+            var x0 = 60, s = (w - 280) / 0.8, rest = 0.4 * s, end = x0 + rest + q * s, y = 118, n = 13, d = "M" + x0 + " " + y + "h14", i, len = end - x0 - 34;
+            for (i = 0; i < n * 16; i += 1) { var u = (i + 1) / (n * 16); d += "L" + (x0 + 14 + u * len + 7 * (Math.cos(u * n * 2 * Math.PI) - 1)).toFixed(1) + " " + (y - 26 * Math.sin(u * n * 2 * Math.PI)).toFixed(1); }
+            var out = "<rect x='34' y='46' width='26' height='144' fill='#c6cfdb'/>" + line(60, 46, 60, 190, C.line, 3);
+            out += "<path d='" + d + "L" + end + " " + y + "' fill='none' stroke='" + C.spring + "' stroke-width='4.5' stroke-linejoin='round'/><circle cx='" + (end + 9) + "' cy='" + y + "' r='9' fill='#fff' stroke='" + C.dark + "' stroke-width='4'/>";
+            out += arrow(end + 19, y, p.D * q * 7, 0, C.applied, "F");
+            out += "<rect x='" + (x0 + rest - 18) + "' y='222' width='" + (0.4 * s + 36) + "' height='44' rx='6' fill='#f6ecd2' stroke='#d3bf8d'/>";
+            for (i = 0; i <= 8; i += 1) out += line(x0 + rest + i * 0.05 * s, 222, x0 + rest + i * 0.05 * s, i % 2 ? 230 : 236, "#8b7440", 2) + (i % 2 ? "" : "<text x='" + (x0 + rest + i * 0.05 * s) + "' y='256' text-anchor='middle' font-size='15' font-weight='600' fill='#6f5b2c'>" + (i ? fmt(i * 0.05) : "0 m") + "</text>");
+            out += line(x0 + rest, y + 34, x0 + rest, 222, C.muted, 2, "5 5") + line(end, y + 14, end, 222, C.a, 2.5, "5 5");
+            if (q > 0.03) out += arrow(x0 + rest, 200, q * s, 0, C.a, "", { width: 3 }) + text(x0 + rest + q * s / 2, 190, "Δx", { color: C.a, size: 17, weight: 700 });
+            return out;
+          },
+          plot: function (q, p, w, h) {
+            return forcePlot(w, h, 0.4, 20, 2, function (X, Y) {
+              var F = p.D * q, out = "";
+              if (p.rect && q > 0) out += "<rect x='" + X(0) + "' y='" + Y(F) + "' width='" + (X(q) - X(0)) + "' height='" + (Y(0) - Y(F)) + "' fill='#8491a4' fill-opacity='.14' stroke='" + C.muted + "' stroke-width='2' stroke-dasharray='6 5'/>";
+              if (p.area) out += "<path d='M" + X(0) + " " + Y(0) + "L" + X(q) + " " + Y(F) + "V" + Y(0) + "Z' fill='" + C.a + "' fill-opacity='.22'/>";
+              return out + line(X(0), Y(0), X(q), Y(F), C.a, 3.5) + dot(X(q), Y(F), C.a);
+            });
+          }
+        }
+      });
+    }());
+  </script>
+  <script>
+    (function () {
+      var check = document.getElementById("checkLink");
+      check.addEventListener("click", function () {
+        var here = new URLSearchParams(window.location.search);
+        var target = new URLSearchParams();
+        ["from", "level"].forEach(function (key) { if (here.get(key)) target.set(key, here.get(key)); });
+        check.href = check.getAttribute("href").split("?")[0] + (target.toString() ? "?" + target.toString() : "");
+      });
+      var full = document.getElementById("fullscreenButton");
+      if (!document.fullscreenEnabled) { full.hidden = true; return; }
+      full.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        full.textContent = document.fullscreenElement ? "Vollbild beenden" : "Vollbild";
+      });
+    }());
+  </script>
+</body>
+</html>

@@ -1,1100 +1,153 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f3f5fb" />
+  <meta name="theme-color" content="#f3f5f8" />
   <title>Newton-Labor · Kräfte verändern Bewegung</title>
-  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFzLWdyYWRpZW50IiB4MT0iOCIgeTE9IjgiIHgyPSI1NiIgeTI9IjU2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM2ZjgzZDYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzU2YjhiMiIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2FzLWdyYWRpZW50KSIgLz4KICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjE1IiByPSIxMCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC4xMyIgLz4KICA8dGV4dCB4PSIzMSIgeT0iNDIiIGZpbGw9IiNmZmZmZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iLTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFTPC90ZXh0Pgo8L3N2Zz4K" type="image/svg+xml" />
   <style>
+    /* Gemeinsame Gestaltung der Labore: grosse Bühne, wenige Regler, beamertauglich. */
     :root {
-      --bg: #f3f5fb;
-      --card: rgba(252, 253, 255, 0.9);
-      --card-solid: #fcfdff;
-      --text: #354158;
-      --muted: #68768d;
-      --line: #dce3ef;
-      --blue: #7f9fe3;
-      --blue-dark: #5574b8;
-      --green: #81c9a1;
-      --green-dark: #39845b;
-      --orange: #e9a078;
-      --orange-dark: #b96f49;
-      --cyan: #91c9d5;
-      --cyan-dark: #4f91a0;
-      --red: #df8c89;
-      --dark: #465268;
-      --shadow: 0 20px 48px rgba(72, 86, 112, 0.1);
-      --radius: 24px;
+      --bg: #f3f5f8; --surface: #ffffff; --card: #ffffff; --card-solid: #ffffff;
+      --text: #1f2b3d; --dark: #1f2b3d; --muted: #586579; --line: #dce2ea;
+      --blue: #3f6fc4; --blue-dark: #2c57a5; --blue-soft: #e9f0fb;
+      --green: #3f9a6b; --green-dark: #2a7a50; --orange: #d9824f; --orange-dark: #b05c2a;
+      --cyan: #3b93a6; --cyan-dark: #1f7486; --red: #cf6a5a; --red-dark: #ab4535;
+      --purple: #8a68b8; --purple-dark: #68479a; --yellow: #d6a13c; --yellow-dark: #8d6212;
+      --force-weight: #b64c38; --force-normal: #4969b2; --force-tension: #28754d;
+      --force-friction: #70479e; --force-applied: #986000; --force-resultant: #176c7c; --force-component: #596980;
+      --radius: 0.875rem;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { font-size: 100%; }
+    html, body { margin: 0; min-height: 100%; }
+    @media (min-width: 1500px) and (min-height: 800px) { html { font-size: clamp(16PX, 1.04vw, 22PX); } }
     body {
-      min-height: 100%;
-      width: 100%;
-    }
-
-    body {
-      margin: 0;
-      color: var(--text);
+      color: var(--text); background: var(--bg); line-height: 1.4;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at 8% 10%, rgba(163, 184, 230, 0.25), transparent 34%),
-        radial-gradient(circle at 95% 5%, rgba(169, 215, 222, 0.24), transparent 30%),
-        linear-gradient(180deg, #fafbff 0%, var(--bg) 100%);
     }
-
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-
-    button {
-      color: inherit;
-    }
-
-    button:focus-visible,
-    input:focus-visible,
-    select:focus-visible,
-    a:focus-visible {
-      outline: 3px solid rgba(127, 159, 227, 0.42);
-      outline-offset: 2px;
-    }
-
-    .app-shell {
-      width: min(1540px, calc(100vw - 24px));
-      margin: 0 auto;
-      padding: clamp(8px, 1.15vw, 16px) 0;
-      display: grid;
-      gap: 10px;
-    }
-
-    .app-header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 22px;
-      min-width: 0;
-    }
-
-    .title-wrap {
-      min-width: 0;
-    }
-
-    .eyebrow,
-    .panel-kicker {
-      display: block;
-      color: var(--blue-dark);
-      font-weight: 950;
-      letter-spacing: 0.11em;
-      text-transform: uppercase;
-    }
-
-    .eyebrow {
-      margin-bottom: 4px;
-      font-size: 0.73rem;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(1.72rem, 2.5vw, 2.5rem);
-      line-height: 1;
-      letter-spacing: -0.052em;
-    }
-
-    .subtitle {
-      margin: 5px 0 0;
-      color: var(--muted);
-      font-size: clamp(0.84rem, 1.05vw, 1rem);
-      line-height: 1.32;
-    }
-
-    .back-link {
-      display: inline-flex;
-      flex: 0 0 auto;
-      align-items: center;
-      justify-content: center;
-      min-height: 42px;
-      padding: 9px 14px;
-      border: 1px solid rgba(127, 159, 227, 0.32);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.74);
-      color: #536da8;
-      box-shadow: 0 10px 24px rgba(72, 86, 112, 0.08);
-      text-decoration: none;
-      font-size: 0.86rem;
-      font-weight: 900;
-      white-space: nowrap;
-      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
-    }
-
-    .back-link:hover {
-      border-color: rgba(127, 159, 227, 0.58);
-      background: rgba(255, 255, 255, 0.94);
-      transform: translateY(-1px);
-    }
-
-    .axiom-picker {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-      padding: 7px;
-      border: 1px solid rgba(217, 226, 239, 0.96);
-      border-radius: 22px;
-      background: rgba(252, 253, 255, 0.72);
-      box-shadow: 0 13px 34px rgba(72, 86, 112, 0.08);
-      backdrop-filter: blur(14px);
-    }
-
-    .axiom-button {
-      appearance: none;
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      min-height: 58px;
-      padding: 8px 13px;
-      border: 1px solid transparent;
-      border-radius: 16px;
-      background: transparent;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
-    }
-
-    .axiom-button:hover {
-      background: rgba(255, 255, 255, 0.76);
-      transform: translateY(-1px);
-    }
-
-    .axiom-button[aria-checked="true"] {
-      border-color: rgba(127, 159, 227, 0.38);
-      background: #fff;
-      box-shadow: 0 0 0 3px rgba(127, 159, 227, 0.08), 0 10px 24px rgba(72, 86, 112, 0.08);
-    }
-
-    .axiom-number {
-      display: grid;
-      width: 36px;
-      height: 36px;
-      place-items: center;
-      border-radius: 12px;
-      background: #edf2fc;
-      color: var(--blue-dark);
-      font-size: 0.88rem;
-      font-weight: 950;
-    }
-
-    .axiom-button[aria-checked="true"] .axiom-number {
-      background: linear-gradient(145deg, #5574b8, #405f9f);
-      color: #fff;
-      box-shadow: 0 7px 15px rgba(127, 159, 227, 0.26);
-    }
-
-    .axiom-copy {
-      min-width: 0;
-    }
-
-    .axiom-copy strong,
-    .axiom-copy small {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .axiom-copy strong {
-      font-size: 0.91rem;
-      letter-spacing: -0.018em;
-    }
-
-    .axiom-copy small {
-      margin-top: 2px;
-      color: var(--muted);
-      font-size: 0.72rem;
-    }
-
-    .workspace {
-      --main-view-height: max(560px, calc(100dvh - 200px));
-      display: grid;
-      grid-template-columns: minmax(238px, 292px) minmax(410px, 1fr) minmax(350px, 510px);
-      grid-template-rows: var(--main-view-height) auto;
-      grid-template-areas:
-        "controls simulation analysis"
-        "quiz quiz quiz";
-      gap: 10px;
-      min-width: 0;
-      align-items: stretch;
-    }
-
-    .panel {
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-      border: 1px solid rgba(217, 226, 239, 0.96);
-      border-radius: var(--radius);
-      background: var(--card);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
-    }
-
-    .panel-heading,
-    .scene-heading {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 15px 10px;
-      border-bottom: 1px solid rgba(220, 227, 239, 0.86);
-    }
-
-    .panel-heading > div,
-    .scene-heading > div {
-      min-width: 0;
-    }
-
-    .panel-kicker {
-      margin-bottom: 3px;
-      font-size: 0.66rem;
-    }
-
-    .panel h2,
-    .panel h3 {
-      margin: 0;
-      letter-spacing: -0.025em;
-    }
-
-    .panel h2 {
-      font-size: 1rem;
-    }
-
-    .panel h3 {
-      font-size: 0.91rem;
-    }
-
-    .panel-description,
-    .scene-hint {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 0.75rem;
-      line-height: 1.32;
-      overflow-wrap: anywhere;
-    }
-
-    .controls-panel {
-      grid-area: controls;
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
-    }
-
-    .panel-scroll,
-    .analysis-scroll {
-      min-height: 0;
-      overflow: auto;
-      overscroll-behavior: contain;
-      padding: 12px 14px 14px;
-      scrollbar-width: thin;
-      scrollbar-color: #cbd6e7 transparent;
-    }
-
-    .preset-label {
-      display: block;
-      margin-bottom: 7px;
-      color: var(--muted);
-      font-size: 0.69rem;
-      font-weight: 850;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 11px;
-    }
-
-    .preset-button,
-    .surface-button {
-      min-height: 34px;
-      padding: 6px 9px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-      color: #5e6c83;
-      font-size: 0.71rem;
-      font-weight: 850;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.15s ease;
-    }
-
-    .preset-button:hover,
-    .surface-button:hover {
-      border-color: rgba(127, 159, 227, 0.65);
-      color: var(--blue-dark);
-      transform: translateY(-1px);
-    }
-
-    .preset-button.active,
-    .surface-button[aria-pressed="true"] {
-      border-color: rgba(127, 159, 227, 0.55);
-      background: #eef3fd;
-      color: var(--blue-dark);
-    }
-
-    .control-stack {
-      display: grid;
-      gap: 8px;
-    }
-
-    .control {
-      padding: 9px 10px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--card-solid);
-    }
-
-    .control.disabled {
-      opacity: 0.5;
-    }
-
-    .control-top {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 6px;
-    }
-
-    .control-label {
-      min-width: 0;
-      font-size: 0.76rem;
-      font-weight: 900;
-    }
-
-    .control-label small {
-      display: block;
-      margin-top: 1px;
-      color: var(--muted);
-      font-size: 0.63rem;
-      font-weight: 650;
-    }
-
-    .value-chip {
-      min-width: 66px;
-      padding: 5px 7px;
-      border: 1px solid #d5deec;
-      border-radius: 9px;
-      background: #fff;
-      color: var(--dark);
-      font-size: 0.71rem;
-      font-variant-numeric: tabular-nums;
-      font-weight: 900;
-      text-align: right;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      height: 22px;
-      margin: -4px 0;
-      border-radius: 999px;
-      accent-color: var(--blue);
-      cursor: pointer;
-    }
-
-    .surface-picker {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .switch-row {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: start;
-      gap: 9px;
-      padding: 10px;
-      border: 1px solid rgba(145, 201, 213, 0.44);
-      border-radius: 14px;
-      background: #f3fafb;
-      color: #536d75;
-      font-size: 0.71rem;
-      font-weight: 800;
-      line-height: 1.3;
-      cursor: pointer;
-    }
-
-    .switch-row input {
-      width: 17px;
-      height: 17px;
-      margin: 1px 0 0;
-      accent-color: var(--cyan-dark);
-    }
-
-    .formula-note {
-      margin-top: 10px;
-      padding: 10px;
-      border: 1px solid rgba(145, 201, 213, 0.48);
-      border-radius: 14px;
-      background: #f2fafb;
-      color: #536d75;
-      font-size: 0.7rem;
-      line-height: 1.4;
-    }
-
-    .formula-note strong {
-      display: block;
-      margin-bottom: 3px;
-      color: var(--dark);
-      font-size: 0.73rem;
-    }
-
-    .experiment-panel {
-      grid-area: simulation;
-      display: grid;
-      grid-template-rows: auto minmax(230px, 1fr) auto auto;
-    }
-
-    .scene-heading {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      padding: 11px 14px 8px;
-    }
-
-    .formula-badge {
-      align-self: center;
-      padding: 6px 9px;
-      border: 1px solid rgba(127, 159, 227, 0.34);
-      border-radius: 10px;
-      background: #f3f6fd;
-      color: #536da8;
-      font-family: "Cambria Math", Cambria, Georgia, serif;
-      font-size: 0.75rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .axiom-copy sub,
-    .formula-badge sub,
-    .metric sub,
-    .equation-live sub,
-    .force-meta sub {
-      font-size: 0.72em;
-      line-height: 0;
-    }
-
-    .stage {
-      position: relative;
-      min-height: 0;
-      overflow: hidden;
-      background:
-        radial-gradient(circle, rgba(127, 159, 227, 0.18) 1.25px, transparent 1.35px) 0 0 / 20px 20px,
-        linear-gradient(180deg, #fbfdff 0%, #f5f8fc 100%);
-    }
-
-    #experimentCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      min-height: 250px;
-    }
-
-    .stage-key {
-      position: absolute;
-      right: 10px;
-      bottom: 9px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 5px;
-      pointer-events: none;
-    }
-
-    .stage-key span {
-      padding: 4px 7px;
-      border: 1px solid rgba(217, 226, 239, 0.9);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.88);
-      color: var(--muted);
-      font-size: 0.61rem;
-      font-weight: 850;
-    }
-
-    .stage-key i {
-      display: inline-block;
-      width: 9px;
-      height: 3px;
-      margin-right: 4px;
-      border-radius: 999px;
-      vertical-align: middle;
-    }
-
-    .transport {
-      display: grid;
-      grid-template-columns: auto auto auto minmax(120px, 1fr) minmax(68px, auto);
-      align-items: center;
-      gap: 7px;
-      padding: 8px 10px;
-      border-top: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.78);
-    }
-
-    .transport-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 34px;
-      padding: 6px 10px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: #fff;
-      color: #5e6c83;
-      font-size: 0.72rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .transport-button.primary {
-      min-width: 82px;
-      border-color: rgba(127, 159, 227, 0.5);
-      background: linear-gradient(145deg, #5574b8, #405f9f);
-      color: #fff;
-      box-shadow: 0 8px 18px rgba(127, 159, 227, 0.23);
-    }
-
-    .transport-button:hover {
-      transform: translateY(-1px);
-    }
-
-    .time-control {
-      display: grid;
-      grid-template-columns: minmax(80px, 1fr) 58px;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .time-control output {
-      color: var(--dark);
-      font-size: 0.72rem;
-      font-variant-numeric: tabular-nums;
-      font-weight: 950;
-      text-align: right;
-    }
-
-    .speed-select {
-      width: 100%;
-      min-width: 68px;
-      min-height: 34px;
-      padding: 5px 24px 5px 8px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-      color: #5e6c83;
-      font-size: 0.7rem;
-      font-weight: 850;
-    }
-
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      padding: 7px 10px 9px;
-      background: rgba(246, 249, 253, 0.92);
-    }
-
-    .metric {
-      min-width: 0;
-      padding: 6px 8px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: #fff;
-    }
-
-    .metric span,
-    .metric strong {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .metric span {
-      color: var(--muted);
-      font-size: 0.61rem;
-      font-weight: 750;
-    }
-
-    .metric strong {
-      margin-top: 2px;
-      color: var(--dark);
-      font-size: 0.79rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .analysis-panel {
-      grid-area: analysis;
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
-    }
-
-    .analysis-scroll {
-      display: grid;
-      align-content: start;
-      gap: 9px;
-    }
-
-    .law-card,
-    .force-card,
-    .plot-card,
-    .observation-card {
-      padding: 10px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.78);
-    }
-
-    .law-card {
-      border-color: rgba(127, 159, 227, 0.35);
-      background: #f4f7fd;
-    }
-
-    .law-card strong {
-      display: block;
-      margin-bottom: 4px;
-      color: var(--blue-dark);
-      font-size: 0.69rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .law-card p,
-    .observation-card p {
-      margin: 0;
-      color: #57667e;
-      font-size: 0.71rem;
-      line-height: 1.42;
-    }
-
-    .equation-live {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(127, 159, 227, 0.2);
-      color: var(--dark);
-      font-family: "Cambria Math", Cambria, Georgia, serif;
-      font-size: 0.79rem;
-      font-weight: 800;
-      line-height: 1.48;
-    }
-
-    .force-card h3,
-    .plot-card h3,
-    .observation-card h3 {
-      margin-bottom: 8px;
-    }
-
-    .force-row + .force-row {
-      margin-top: 7px;
-    }
-
-    .force-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 3px;
-      color: var(--muted);
-      font-size: 0.65rem;
-      font-weight: 800;
-    }
-
-    .force-meta strong {
-      color: var(--dark);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .force-track {
-      position: relative;
-      height: 9px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: #edf1f7;
-    }
-
-    .force-track::after {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 1px;
-      background: rgba(70, 82, 104, 0.35);
-      content: "";
-    }
-
-    .force-fill {
-      position: absolute;
-      top: 1px;
-      height: 7px;
-      border-radius: 999px;
-    }
-
-    .force-fill.positive {
-      left: 50%;
-    }
-
-    .force-fill.negative {
-      right: 50%;
-    }
-
-    .force-fill.blue { background: var(--blue); }
-    .force-fill.orange { background: var(--orange); }
-    .force-fill.cyan { background: var(--cyan-dark); }
-    .force-fill.green { background: var(--green-dark); }
-    .force-fill.dark { background: var(--dark); }
-
-    .plot-card {
-      min-height: 235px;
-    }
-
-    #historyCanvas {
-      display: block;
-      width: 100%;
-      height: 200px;
-      border-radius: 10px;
-      background: #fbfcff;
-    }
-
-    .plot-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 0.61rem;
-      font-weight: 800;
-    }
-
-    .plot-legend span::before {
-      display: inline-block;
-      width: 9px;
-      height: 3px;
-      margin-right: 4px;
-      border-radius: 999px;
-      background: var(--legend-color);
-      vertical-align: middle;
-      content: "";
-    }
-
-    .observation-card {
-      border-color: rgba(129, 201, 161, 0.44);
-      background: #f3faf6;
-    }
-
-    .observation-card h3 {
-      color: var(--green-dark);
-    }
-
-    .quiz-panel {
-      grid-area: quiz;
-    }
-
-    .score-chip {
-      flex: 0 0 auto;
-      padding: 6px 9px;
-      border: 1px solid rgba(129, 201, 161, 0.48);
-      border-radius: 999px;
-      background: #f1faf5;
-      color: var(--green-dark);
-      font-size: 0.7rem;
-      font-weight: 950;
-      white-space: nowrap;
-    }
-
-    .quiz-body {
-      display: grid;
-      grid-template-columns: minmax(260px, 0.9fr) minmax(420px, 1.4fr) minmax(220px, 0.7fr);
-      gap: 12px;
-      align-items: start;
-      padding: 12px 14px 14px;
-    }
-
-    .quiz-progress {
-      min-width: 0;
-    }
-
-    .progress-track {
-      height: 8px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: #e8edf5;
-    }
-
-    .progress-bar {
-      width: 0;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, var(--blue), var(--cyan));
-      transition: width 0.18s ease;
-    }
-
-    .quiz-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 7px;
-      color: var(--muted);
-      font-size: 0.66rem;
-      font-weight: 800;
-    }
-
-    .quiz-question {
-      margin: 8px 0 0;
-      color: var(--dark);
-      font-size: 0.86rem;
-      line-height: 1.38;
-    }
-
-    .answer-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .answer-button {
-      min-height: 46px;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #fff;
-      color: #56657c;
-      font-size: 0.71rem;
-      font-weight: 800;
-      line-height: 1.3;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .answer-button:hover:not(:disabled) {
-      border-color: rgba(127, 159, 227, 0.62);
-      background: #f7f9fe;
-      transform: translateY(-1px);
-    }
-
-    .answer-button.correct {
-      border-color: rgba(99, 184, 135, 0.68);
-      background: #edf9f2;
-      color: #35764f;
-    }
-
-    .answer-button.wrong {
-      border-color: rgba(223, 140, 137, 0.68);
-      background: #fff3f2;
-      color: #9d5553;
-    }
-
-    .quiz-feedback {
-      min-height: 62px;
-      padding: 9px 10px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #f8f9fc;
-      color: var(--muted);
-      font-size: 0.69rem;
-      line-height: 1.4;
-    }
-
-    .quiz-feedback.good {
-      border-color: rgba(129, 201, 161, 0.5);
-      background: #f2faf5;
-      color: #4d715d;
-    }
-
-    .quiz-feedback.bad {
-      border-color: rgba(223, 140, 137, 0.48);
-      background: #fff5f4;
-      color: #8f5b59;
-    }
-
-    .quiz-feedback:focus {
-      outline: 3px solid rgba(127, 159, 227, 0.42);
-      outline-offset: 2px;
-    }
-
-    .next-question {
-      width: 100%;
-      min-height: 36px;
-      margin-top: 7px;
-      border: 1px solid rgba(127, 159, 227, 0.45);
-      border-radius: 11px;
-      background: #fff;
-      color: var(--blue-dark);
-      font-size: 0.71rem;
-      font-weight: 950;
-      cursor: pointer;
-    }
-
-    .next-question:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    @media (max-width: 1120px) {
-      .workspace {
-        grid-template-columns: minmax(245px, 292px) minmax(0, 1fr);
-        grid-template-rows: minmax(550px, auto) auto auto;
-        grid-template-areas:
-          "controls simulation"
-          "analysis analysis"
-          "quiz quiz";
-      }
-
-      .analysis-panel {
-        min-height: 460px;
-      }
-
-      .analysis-scroll {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .plot-card {
-        grid-row: span 2;
-      }
-    }
-
-    @media (max-width: 820px) {
-      .app-header {
-        align-items: flex-start;
-      }
-
-      .back-link {
-        min-height: 40px;
-        padding: 8px 11px;
-        font-size: 0.75rem;
-      }
-
-      .axiom-picker {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-      }
-
-      .axiom-button {
-        flex: 0 0 min(80vw, 290px);
-        scroll-snap-align: start;
-      }
-
-      .workspace {
-        display: grid;
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-        grid-template-areas: "controls" "simulation" "analysis" "quiz";
-      }
-
-      .controls-panel,
-      .experiment-panel,
-      .analysis-panel {
-        min-height: auto;
-      }
-
-      .panel-scroll,
-      .analysis-scroll {
-        overflow: visible;
-      }
-
-      .experiment-panel {
-        grid-template-rows: auto 340px auto auto;
-      }
-
-      .analysis-scroll {
-        grid-template-columns: 1fr;
-      }
-
-      .plot-card {
-        grid-row: auto;
-      }
-
-      .quiz-body {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 560px) {
-      .app-shell {
-        width: min(100% - 14px, 1540px);
-      }
-
-      .app-header {
-        display: block;
-      }
-
-      .back-link {
-        margin-top: 10px;
-      }
-
-      .scene-heading {
-        grid-template-columns: 1fr;
-      }
-
-      .formula-badge {
-        justify-self: start;
-        white-space: normal;
-      }
-
-      .experiment-panel {
-        grid-template-rows: auto 310px auto auto;
-      }
-
-      .transport {
-        grid-template-columns: repeat(3, minmax(0, auto));
-      }
-
-      .time-control {
-        grid-column: 1 / 3;
-        grid-row: 2;
-      }
-
-      .speed-control {
-        grid-column: 3;
-        grid-row: 2;
-      }
-
-      .metric-grid,
-      .answer-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .stage-key {
-        left: 8px;
-        right: 8px;
-        justify-content: flex-start;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-      }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    :focus-visible { outline: 3px solid rgba(63, 111, 196, 0.45); outline-offset: 2px; }
+    sub { font-size: 0.72em; line-height: 0; vertical-align: -0.3em; }
+    .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+      overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+
+    .app-shell { max-width: 2400px; margin: 0 auto; padding: 0.75rem 1rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+
+    /* Kopfzeile: Titel, Themen, Aktionen */
+    .app-header { display: flex; align-items: center; gap: 0.75rem 1.125rem; flex-wrap: wrap; }
+    .app-header h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; white-space: nowrap; }
+    .back-link { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; color: var(--muted);
+      text-decoration: none; font-size: 1.25rem; }
+    .back-link:hover { background: #e6eaf0; color: var(--text); }
+    .title-wrap { display: flex; align-items: center; gap: 6px; }
+    .level-picker { display: flex; max-width: 100%; gap: 4px; padding: 4px; border-radius: 0.75rem; background: #e6eaf0; overflow-x: auto; scrollbar-width: none; }
+    .level-button { min-height: 2.5rem; padding: 6px 1rem; border: 0; border-radius: 9px; background: transparent; color: var(--muted);
+      font-weight: 600; white-space: nowrap; }
+    .level-button:hover { color: var(--text); }
+    .level-button[aria-checked="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .quiet-button { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 6px 0.875rem; border: 1px solid var(--line);
+      border-radius: 0.625rem; background: #fff; color: var(--blue-dark); font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .quiet-button:hover { border-color: #b4c2d8; }
+
+    /* Arbeitsfläche */
+    .workspace { display: grid; grid-template-columns: 18.5rem minmax(0, 1fr); gap: 0.75rem; min-height: 0; }
+    .main-column { display: grid; gap: 0.75rem; min-width: 0; min-height: 0; }
+    .panel { min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .controls-panel { display: flex; flex-direction: column; }
+    .panel-scroll { padding: 1rem; overflow: hidden auto; min-height: 0; scrollbar-width: thin; }
+    .stage-title { display: flex; align-items: baseline; gap: 8px 1.25rem; flex-wrap: wrap; }
+
+    /* Regler */
+    .control-stack { display: grid; gap: 1.125rem; }
+    .control-top { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; }
+    .control-top > :first-child { min-width: 0; }
+    .control-label { font-weight: 600; font-size: 0.95rem; hyphens: auto; -webkit-hyphens: auto; }
+    .control-label small { display: none; }
+    .value-chip { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input[type="range"] { width: 100%; height: 1.75rem; margin: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; --thumb: var(--blue); }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.375rem; height: 1.375rem; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="range"]::-moz-range-thumb { width: 1.0625rem; height: 1.0625rem; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="checkbox"] { width: 1.125rem; height: 1.125rem; accent-color: var(--blue); }
+    input[type="number"], select { min-height: 2.25rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; }
+    select { width: 100%; }
+    .switch-row { display: flex; align-items: center; gap: 0.625rem; font-weight: 500; cursor: pointer; }
+    .preset-label { display: none; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.125rem; }
+    .preset-button { min-height: 2.25rem; padding: 5px 0.75rem; border: 1px solid var(--line); border-radius: 62.4375rem; background: #fff; font-size: 0.9rem; font-weight: 500; }
+    .preset-button:hover { border-color: #a9b9d3; }
+    .preset-button.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+    .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 0.625rem; background: #e9edf2; }
+    .segmented button { min-height: 2.25rem; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+    .segmented button[aria-pressed="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+
+    /* Abspielen */
+    .transport { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0.625rem 0.875rem; border-top: 1px solid var(--line); }
+    .transport-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 2.625rem; padding: 6px 0.875rem;
+      border: 1px solid var(--line); border-radius: 0.625rem; background: #fff; font-weight: 600; white-space: nowrap; }
+    .transport-button:hover, .secondary-button:hover { border-color: #a9b9d3; }
+    .transport-button.primary { min-width: 7rem; border-color: var(--blue); background: var(--blue); color: #fff; }
+    .transport-button.primary:hover { background: var(--blue-dark); }
+    .transport-spacer { flex: 1; }
+    .time-control { display: flex; align-items: center; gap: 0.625rem; flex: 1 1 10rem; min-width: 0; }
+    .time-control output, .time-readout { min-width: 3.625rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+    .speed-select { width: auto; min-height: 2.625rem; }
+
+    /* Messwerte */
+    .metric-grid { display: flex; flex-wrap: wrap; gap: 6px 1.625rem; }
+    .metric { white-space: nowrap; }
+    .metric span:first-child { color: var(--muted); font-size: 0.86rem; }
+    .metric strong, .metric-value { display: block; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .formula-badge { margin-left: auto; font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 1.12rem; color: var(--blue-dark); white-space: nowrap; }
+
+    details.more { border-top: 1px solid var(--line); margin-top: 1.125rem; padding-top: 0.75rem; }
+    details.more summary { cursor: pointer; font-weight: 600; color: var(--blue-dark); }
+    details.more p { margin: 8px 0 0; font-size: 0.92rem; }
+
+    @media (min-width: 1000px) and (min-height: 600px) {
+      .app-shell { height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
+    }
+    @media (max-width: 999px) {
+      .workspace { display: flex; flex-direction: column; }
+      .workspace > .main-column { order: -1; }
+      .panel-scroll { overflow: visible; }
+      .control-stack { grid-template-columns: repeat(auto-fit, minmax(14.375rem, 1fr)); }
+      .formula-badge { margin-left: 0; }
+    }
+    @media (max-width: 620px) {
+      .app-shell { padding: 8px; }
+      .header-actions { margin-left: 0; }
+      .level-picker { width: 100%; }
+      .level-button { padding-inline: 0.6875rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    /* Newton */
+    .main-column { grid-template-rows: minmax(0, 1.45fr) minmax(0, 1fr); }
+    .simulation-panel { display: flex; flex-direction: column; }
+    .scene-heading { display: flex; align-items: center; gap: 0.625rem 1.625rem; flex-wrap: wrap; padding: 0.75rem 1.125rem 4px; }
+    .stage { flex: 1 1 auto; min-height: 0; }
+    .stage svg, .plot svg { display: block; width: 100%; height: 100%; }
+    .stage-caption { padding: 0 1.125rem 0.625rem; font-size: 1.05rem; }
+    .control-stack label { display: grid; gap: 2px; }
+    .diagram-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 0.625rem 0.875rem; }
+    .plot-heading { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0 6px; }
+    .plot-heading h2 { margin: 0; font-size: 1rem; }
+    .plot-legend { display: flex; gap: 0.875rem; font-weight: 600; font-size: 0.92rem; }
+    .plot-legend i { display: inline-block; width: 1rem; margin-right: 6px; border-top: 3px solid; vertical-align: 4px; }
+    .plot { min-height: 0; }
+    #timeOut { width: auto; min-width: 5.9rem; white-space: nowrap; text-align: right; }
+    svg text { font-family: inherit; }
+    .halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+    @media (max-width: 999px) {
+      .main-column { grid-template-rows: auto; }
+      .stage { height: 46vw; min-height: 15rem; max-height: 26.25rem; flex: none; }
+      .plot { height: 15.625rem; }
     }
   </style>
 </head>
@@ -1102,1380 +155,395 @@
   <main class="app-shell">
     <header class="app-header">
       <div class="title-wrap">
-        <span class="eyebrow">Interaktive Simulation</span>
+        <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/" title="Zurück zur Physik-Seite" aria-label="Zurück zur Physik-Seite">←</a>
         <h1>Newton-Labor</h1>
-        <p class="subtitle">Kräfte sichtbar machen, Bewegungen vorhersagen und die drei Newtonschen Axiome verstehen.</p>
       </div>
-      <a class="back-link" id="backLink" href="../">← Zurück zur Physik-Seite</a>
+      <nav class="level-picker" id="levelPicker" role="radiogroup" aria-label="Thema auswählen">
+        <button class="level-button" type="button" role="radio" aria-checked="true" data-axiom="1">1 Trägheit</button>
+        <button class="level-button" type="button" role="radio" aria-checked="false" data-axiom="2">2 Kraft und Masse</button>
+        <button class="level-button" type="button" role="radio" aria-checked="false" data-axiom="3">3 Wechselwirkung</button>
+      </nav>
+      <div class="header-actions">
+        <a class="quiet-button" id="checkLink" href="Newton_Check.html">Verständnis-Check</a>
+        <button class="quiet-button" id="fullscreenButton" type="button">Vollbild</button>
+      </div>
     </header>
 
-    <nav class="axiom-picker" id="axiomPicker" role="radiogroup" aria-label="Newtonsches Axiom auswählen">
-      <button class="axiom-button" type="button" role="radio" aria-checked="true" tabindex="0" data-mode="inertia">
-        <span class="axiom-number">1</span>
-        <span class="axiom-copy">
-          <strong>Trägheit</strong>
-          <small>F<sub>res</sub> = 0 · v bleibt konstant</small>
-        </span>
-      </button>
-      <button class="axiom-button" type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="dynamics">
-        <span class="axiom-number">2</span>
-        <span class="axiom-copy">
-          <strong>Kraft und Masse</strong>
-          <small>F<sub>res</sub> = m · a</small>
-        </span>
-      </button>
-      <button class="axiom-button" type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="interaction">
-        <span class="axiom-number">3</span>
-        <span class="axiom-copy">
-          <strong>Wechselwirkung</strong>
-          <small>Actio = Reactio</small>
-        </span>
-      </button>
-    </nav>
-
     <div class="workspace">
-      <aside class="panel controls-panel" aria-labelledby="controlsTitle">
-        <div class="panel-heading">
-          <div>
-            <span class="panel-kicker">Einstellungen</span>
-            <h2 id="controlsTitle">Experiment festlegen</h2>
-            <p class="panel-description" id="controlsIntro"></p>
-          </div>
-        </div>
-        <div class="panel-scroll" id="controlsBody"></div>
-      </aside>
-
-      <section class="panel experiment-panel" aria-labelledby="sceneTitle">
-        <div class="scene-heading">
-          <div>
-            <span class="panel-kicker" id="sceneEyebrow">1. Axiom</span>
-            <h2 id="sceneTitle">Trägheitsgleiter</h2>
-            <p class="scene-hint" id="sceneHint"></p>
-          </div>
-          <div class="formula-badge" id="formulaBadge"></div>
-        </div>
-        <div class="stage">
-          <canvas id="experimentCanvas" role="img" aria-label="Visualisierung des Trägheitsprinzips"></canvas>
-          <div class="stage-key" id="stageKey" aria-hidden="true"></div>
-        </div>
-        <div class="transport" aria-label="Zeitsteuerung">
-          <button class="transport-button primary" id="playButton" type="button">
-            <span id="playIcon" aria-hidden="true">▶</span>
-            <span id="playLabel">Start</span>
-          </button>
-          <button class="transport-button" id="stepButton" type="button">+0,5 s</button>
-          <button class="transport-button" id="resetButton" type="button">↺ Reset</button>
-          <label class="time-control">
-            <span class="sr-only">Zeitpunkt</span>
-            <input id="timeSlider" type="range" min="0" max="12" value="0" step="0.01" />
-            <output id="timeOutput" for="timeSlider">0,0 s</output>
-          </label>
-          <label class="speed-control">
-            <span class="sr-only">Abspielgeschwindigkeit</span>
-            <select class="speed-select" id="speedSelect">
-              <option value="0.5">0,5×</option>
-              <option value="1" selected>1×</option>
-              <option value="2">2×</option>
-            </select>
-          </label>
-        </div>
-        <div class="metric-grid" id="metricGrid"></div>
-      </section>
-
-      <aside class="panel analysis-panel" aria-labelledby="analysisTitle">
-        <div class="panel-heading">
-          <div>
-            <span class="panel-kicker">Auswertung</span>
-            <h2 id="analysisTitle">Kräfte und Messwerte</h2>
-            <p class="panel-description" id="analysisIntro"></p>
-          </div>
-        </div>
-        <div class="analysis-scroll">
-          <article class="law-card">
-            <strong id="lawLabel">Newtons 1. Axiom</strong>
-            <p id="lawText"></p>
-            <div class="equation-live" id="equationLive"></div>
-          </article>
-          <article class="force-card">
-            <h3 id="forceTitle">Kräftebilanz</h3>
-            <div id="forceRows"></div>
-          </article>
-          <article class="plot-card">
-            <h3 id="plotTitle">Zeitverlauf</h3>
-            <canvas id="historyCanvas" role="img" aria-label="Zeitdiagramme der Simulation"></canvas>
-            <div class="plot-legend" id="plotLegend"></div>
-          </article>
-          <article class="observation-card">
-            <h3>Beobachtung</h3>
-            <p id="observationText"></p>
-          </article>
+      <aside class="panel controls-panel" aria-label="Einstellungen">
+        <div class="panel-scroll">
+          <div id="controls"></div>
+          <details class="more"><summary>Erklärung</summary><div id="more"></div></details>
         </div>
       </aside>
-
-      <section class="panel quiz-panel" aria-labelledby="quizTitle">
-        <div class="panel-heading">
-          <div>
-            <span class="panel-kicker" id="quizLevel">1. Axiom</span>
-            <h2 id="quizTitle">Verständnis-Check</h2>
-            <p class="panel-description">Vorhersagen, Kräfte unterscheiden und kurz rechnen.</p>
+      <div class="main-column">
+        <section class="panel simulation-panel" aria-label="Bewegung">
+          <div class="scene-heading"><div class="metric-grid" id="metrics"></div><div class="formula-badge" id="formula"></div></div>
+          <div class="stage" id="stage"></div>
+          <div class="stage-caption" id="caption"></div>
+          <div class="transport">
+            <button class="transport-button primary" id="play" type="button">▶ Start</button>
+            <button class="transport-button" id="reset" type="button">↺ Zurücksetzen</button>
+            <div class="time-control"><input id="time" type="range" min="0" max="6" step="0.01" value="0" aria-label="Zeit" /><output id="timeOut">0,0 s</output></div>
+            <select class="speed-select" id="speed" aria-label="Abspieltempo"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.2">0,2×</option></select>
           </div>
-          <span class="score-chip" id="quizScore">0 / 3</span>
-        </div>
-        <div class="quiz-body">
-          <div class="quiz-progress">
-            <div class="progress-track" id="quizProgressTrack" role="progressbar" aria-label="Quizfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <div class="progress-bar" id="quizProgress"></div>
-            </div>
-            <div class="quiz-meta">
-              <span id="quizCounter">Frage 1 von 3</span>
-              <span id="quizKind">Vorhersage</span>
-            </div>
-            <h3 class="quiz-question" id="quizQuestion"></h3>
-          </div>
-          <div class="answer-list" id="quizAnswers"></div>
-          <div>
-            <div class="quiz-feedback" id="quizFeedback" tabindex="-1" aria-live="polite">Wähle eine Antwort. Du erhältst sofort eine Begründung.</div>
-            <button class="next-question" id="nextQuestion" type="button" disabled>Nächste Frage</button>
-          </div>
-        </div>
-      </section>
+        </section>
+        <section class="panel diagram-panel" aria-label="Diagramm">
+          <div class="plot-heading"><h2>Geschwindigkeit-Zeit</h2><div class="plot-legend" id="legend"></div></div>
+          <div class="plot" id="plot"></div>
+        </section>
+      </div>
     </div>
-    <p class="sr-only" id="simulationStatus" aria-live="polite"></p>
   </main>
-
   <script>
     (function () {
       "use strict";
+      var G = 9.81;
+      var CONTACT = 0.5; // Kontaktdauer beim Abstossen in s
+      var C = { a: "#3f6fc4", b: "#c9713c", weight: "#b64c38", normal: "#4969b2", friction: "#70479e", applied: "#986000", counter: "#28754d", res: "#176c7c", muted: "#586579", line: "#8491a4" };
+      var $ = function (id) { return document.getElementById(id); };
+      var SURFACES = [["ohne Reibung", 0], ["Schnee", 0.1], ["Holzboden", 0.3]];
 
-      var MAX_TIME = 12;
-      var EPSILON = 1e-9;
-      var COLORS = {
-        blue: "#7f9fe3",
-        blueDark: "#5574b8",
-        orange: "#e9a078",
-        orangeDark: "#b96f49",
-        cyan: "#70b6c5",
-        cyanDark: "#4f91a0",
-        green: "#63b887",
-        greenDark: "#39845b",
-        red: "#df8c89",
-        dark: "#465268",
-        muted: "#68768d",
-        line: "#dce3ef"
-      };
-
-      var MODE_META = {
-        inertia: {
-          number: 1,
-          eyebrow: "1. Axiom · Trägheitsprinzip",
-          title: "Trägheitsgleiter",
-          hint: "Der kurze Anstoß ist vor t = 0 beendet. Beobachte, was ohne resultierende Kraft geschieht.",
-          formula: "F<sub>res</sub> = 0  ⇒  v = konstant",
-          controls: "Vergleiche eine ideale Bahn mit einer vereinfachten Widerstandskraft.",
-          analysis: "Spurpunkte liegen jeweils eine Sekunde auseinander. Ihre Abstände zeigen die Geschwindigkeit. Bei gleicher Widerstandskraft ist die Änderung für kleinere Massen stärker."
+      var MODES = {
+        1: {
+          formula: "F<sub>res</sub> = 0 &nbsp;⇒&nbsp; v bleibt gleich", duration: 6, track: [0, 30],
+          caption: "Braucht der Stein eine Kraft, damit er weitergleitet?",
+          more: "<p>Nein. Ohne resultierende Kraft bleibt die Geschwindigkeit gleich, auch ohne Antrieb.</p><p>Auf Schnee und Holz wird der Stein langsamer, weil ihn die Reibungskraft bremst.</p>",
+          presets: [["Ohne Reibung", { mu: 0, v0: 3 }], ["Schnee", { mu: 0.1, v0: 3 }], ["In Ruhe", { mu: 0, v0: 0 }]]
         },
-        dynamics: {
-          number: 2,
-          eyebrow: "2. Axiom · Grundgleichung",
-          title: "Kraft–Masse-Wagen",
-          hint: "Verändere Kraft und Masse. Die gestrichelte Resultierende ist eine Vektorsumme, keine zusätzliche Kraft.",
-          formula: "F<sub>res</sub> = m · a",
-          controls: "Zwei entgegengesetzte Kräfte bestimmen gemeinsam die Beschleunigung.",
-          analysis: "Der transparente Vergleichswagen hat die doppelte Masse, aber dieselbe resultierende Kraft."
+        2: {
+          formula: "F<sub>res</sub> = m · a", duration: 6, track: [-10, 40],
+          caption: "Wie ändert sich die Beschleunigung, wenn man die Kraft oder die Masse verdoppelt?",
+          more: "<p>Die Beschleunigung zeigt in die Richtung der resultierenden Kraft.</p><p>Doppelte Kraft: doppelte Beschleunigung. Doppelte Masse: halbe Beschleunigung.</p><p>Sind beide Kräfte gleich gross, bleibt die Geschwindigkeit gleich. Der Wagen kann dabei fahren.</p>",
+          presets: [["Anfahren", { m: 2, right: 4, left: 0, v0: 0 }], ["Bremsen", { m: 2, right: 0, left: 4, v0: 8 }], ["Gleich grosse Kräfte", { m: 2, right: 6, left: 6, v0: 4 }]]
         },
-        interaction: {
-          number: 3,
-          eyebrow: "3. Axiom · Wechselwirkung",
-          title: "Skater-Abstoß",
-          hint: "Während des Kontakts wirken gleich große, entgegengesetzte Kräfte auf zwei verschiedene Körper.",
-          formula: "F(A→B) = −F(B→A)",
-          controls: "Stelle die Massen, die Wechselwirkungskraft und die Kontaktdauer ein.",
-          analysis: "Vergleiche Kraft, Beschleunigung und Impuls beider Skater."
+        3: {
+          formula: "F⃗<sub>A→B</sub> = − F⃗<sub>B→A</sub>", duration: 4, track: [-7, 7],
+          caption: "A stösst B weg. Wer spürt die grössere Kraft?",
+          more: "<p>Beide Kräfte sind immer gleich gross und entgegengesetzt. Sie wirken nur, solange sich die Hände berühren.</p><p>Sie gleichen sich nicht aus, weil sie auf verschiedene Körper wirken. Die leichtere Person wird stärker beschleunigt.</p>",
+          presets: [["Gleich schwer", { mA: 60, mB: 60 }], ["B doppelt so schwer", { mA: 45, mB: 90 }]]
         }
       };
-
-      var PRESETS = {
-        inertia: [
-          { id: "rest", label: "Stillstand", values: { mass: 2, v0: 0, surface: "ideal", resistance: 0.8 } },
-          { id: "glide", label: "Gleichförmig", values: { mass: 2, v0: 2, surface: "ideal", resistance: 0.8 } },
-          { id: "slow", label: "Abbremsen", values: { mass: 2, v0: 3, surface: "rough", resistance: 1.5 } }
-        ],
-        dynamics: [
-          { id: "balance", label: "Kräftegleichgewicht", values: { mass: 2, forceRight: 8, forceLeft: 8, v0: 2, compare: true } },
-          { id: "force", label: "Doppelte Kraft", values: { mass: 2, forceRight: 12, forceLeft: 0, v0: 0, compare: true } },
-          { id: "mass", label: "Doppelte Masse", values: { mass: 6, forceRight: 8, forceLeft: 2, v0: 0, compare: true } }
-        ],
-        interaction: [
-          { id: "equal", label: "Gleiche Massen", values: { massA: 60, massB: 60, force: 180, duration: 0.6 } },
-          { id: "light-a", label: "A ist leichter", values: { massA: 40, massB: 80, force: 180, duration: 0.6 } },
-          { id: "light-b", label: "B ist leichter", values: { massA: 90, massB: 45, force: 220, duration: 0.7 } }
-        ]
+      var CONTROLS = {
+        1: [["v0", "Anfangsgeschwindigkeit v₀", 0, 5, 0.5, "m/s", 1]],
+        2: [["m", "Masse m", 1, 10, 0.5, "kg", 1], ["right", "Kraft nach rechts F⃗₁", 0, 20, 1, "N", 0], ["left", "Kraft nach links F⃗₂", 0, 20, 1, "N", 0], ["v0", "Anfangsgeschwindigkeit v₀", 0, 8, 0.5, "m/s", 1]],
+        3: [["mA", "Masse von A", 30, 100, 5, "kg", 0], ["mB", "Masse von B", 30, 100, 5, "kg", 0], ["f", "Kraft beim Abstossen", 50, 300, 10, "N", 0]]
       };
-
-      var QUIZZES = {
-        inertia: [
-          {
-            kind: "Vorhersage",
-            question: "Ein Gleiter bewegt sich nach rechts. Die resultierende Kraft ist null. Was geschieht?",
-            answers: ["Er wird sofort langsamer.", "Er bewegt sich gleichförmig weiter.", "Er beschleunigt weiter.", "Er kehrt um."],
-            correct: 1,
-            explanation: "Ohne resultierende Kraft ist a = 0. Die Geschwindigkeit bleibt daher unverändert – auch wenn sie nicht null ist."
-          },
-          {
-            kind: "Kräftebild",
-            question: "Auf dem Gleiter wirken Gewichtskraft nach unten und Normalkraft nach oben. Beide sind gleich groß. Was folgt?",
-            answers: ["Es wirken gar keine Kräfte.", "Er beschleunigt nach oben.", "Die y-Komponente F<sub>res,y</sub> ist null.", "Die Gewichtskraft verschwindet."],
-            correct: 2,
-            explanation: "Die Kräfte existieren weiterhin, heben sich in der Summe aber auf: F<sub>res,y</sub> = F<sub>N</sub> + F<sub>G</sub> = 0; dabei ist F<sub>G</sub> in y-Richtung negativ."
-          },
-          {
-            kind: "Begründung",
-            question: "Warum wird ein Gleiter auf einer rauen Bahn langsamer?",
-            answers: ["Weil Bewegung von selbst endet.", "Weil seine Masse abnimmt.", "Weil eine Widerstandskraft entgegen der Bewegung wirkt.", "Weil die Normalkraft nach hinten zeigt."],
-            correct: 2,
-            explanation: "Die Widerstandskraft wirkt der Bewegung entgegen. Deshalb werden die Spurabstände und damit die Geschwindigkeit immer kleiner."
-          }
-        ],
-        dynamics: [
-          {
-            kind: "Rechnung",
-            question: "Auf einen 2-kg-Wagen wirken 10 N nach rechts und 4 N nach links. Wie groß ist seine Beschleunigung?",
-            answers: ["3 m/s² nach rechts", "7 m/s² nach rechts", "3 m/s² nach links", "14 m/s² nach rechts"],
-            correct: 0,
-            explanation: "F<sub>res,x</sub> = 10 N − 4 N = 6 N. Somit gilt a = 6 N / 2 kg = 3 m/s² nach rechts."
-          },
-          {
-            kind: "Vergleich",
-            question: "Die resultierende Kraft bleibt gleich, die Masse wird verdoppelt. Was passiert mit der Beschleunigung?",
-            answers: ["Sie verdoppelt sich.", "Sie halbiert sich.", "Sie bleibt gleich.", "Sie wird immer null."],
-            correct: 1,
-            explanation: "Aus a = F<sub>res</sub> / m folgt: Doppelte Masse bei gleicher Kraft ergibt die halbe Beschleunigung."
-          },
-          {
-            kind: "Konzept",
-            question: "Zwei gleich große Kräfte wirken entgegengesetzt auf denselben fahrenden Wagen. Welche Aussage stimmt?",
-            answers: ["Der Wagen muss anhalten.", "Die Geschwindigkeit bleibt konstant.", "Die stärkere Kraft gewinnt.", "Der Wagen beschleunigt nach links."],
-            correct: 1,
-            explanation: "Die resultierende Kraft F<sub>res</sub> und damit a sind null. Eine bereits vorhandene Geschwindigkeit bleibt deshalb konstant."
-          }
-        ],
-        interaction: [
-          {
-            kind: "Wechselwirkung",
-            question: "Skater A stößt Skater B mit 120 N nach rechts. Welche Kraft übt B auf A aus?",
-            answers: ["120 N nach links", "120 N nach rechts", "Nur bei gleichen Massen 120 N", "Keine Kraft"],
-            correct: 0,
-            explanation: "Die Wechselwirkungskräfte sind immer gleich groß und entgegengesetzt: B wirkt auf A mit 120 N nach links."
-          },
-          {
-            kind: "Vergleich",
-            question: "Warum beschleunigt der leichtere Skater stärker, obwohl beide gleich große Kräfte erfahren?",
-            answers: ["Weil auf ihn doch mehr Kraft wirkt.", "Weil a = F/m gilt.", "Weil sein Impuls nicht erhalten ist.", "Weil er weniger Gewichtskraft hat."],
-            correct: 1,
-            explanation: "Die Kräfte sind gleich groß. Durch die kleinere Masse entsteht beim leichteren Skater gemäß a = F/m die größere Beschleunigung."
-          },
-          {
-            kind: "Kräftepaar",
-            question: "Welche Kraft ist die Gegenkraft zur Normalkraft des Bodens auf einen Skater?",
-            answers: ["Die Gewichtskraft auf den Skater", "Die Kraft des Skaters auf den Boden", "Die Reibungskraft auf den Skater", "Seine Trägheit"],
-            correct: 1,
-            explanation: "Actio und Reactio wirken auf verschiedene Körper: Boden auf Skater und Skater auf Boden. Gewichtskraft und Normalkraft wirken dagegen beide auf den Skater."
-          }
-        ]
-      };
-
-      var params = {
-        inertia: { mass: 2, v0: 2, surface: "ideal", resistance: 0.8 },
-        dynamics: { mass: 2, forceRight: 8, forceLeft: 2, v0: 0, compare: true },
-        interaction: { massA: 40, massB: 80, force: 180, duration: 0.6 }
-      };
-
       var state = {
-        mode: "inertia",
-        time: 0,
-        running: false,
-        hasStarted: false,
-        lastFrame: 0,
-        frameToken: 0,
-        playback: 1,
-        quiz: {
-          inertia: { index: 0, score: 0, answered: false, selected: -1 },
-          dynamics: { index: 0, score: 0, answered: false, selected: -1 },
-          interaction: { index: 0, score: 0, answered: false, selected: -1 }
+        mode: 1, t: 0, running: false, speed: 1, forces: true, compare: false,
+        1: { v0: 3, mu: 0, m: 2 },
+        2: { m: 2, right: 4, left: 0, v0: 0 },
+        3: { mA: 45, mB: 90, f: 180 }
+      };
+
+      function fmt(x, digits) {
+        var text = (Math.abs(x) < 0.0005 ? 0 : x).toFixed(digits == null ? 1 : digits);
+        return text.replace(".", ",").replace("-", "−");
+      }
+      function sub(text) { return text.replace(/_(\{[^}]+\}|.)/g, function (_, s) { return "<tspan font-size='72%' dy='4'>" + s.replace(/[{}]/g, "") + "</tspan><tspan dy='-4'>&#8203;</tspan>"; }); }
+
+      // ---------------------------------------------------------------- Physik
+      // Liefert die bewegten Körper mit Ort, Geschwindigkeit und Beschleunigung zur Zeit t.
+      function bodies(t) {
+        var p = state[state.mode];
+        if (state.mode === 1) {
+          var a = p.mu * G;
+          var stop = a > 0 ? p.v0 / a : Infinity;
+          var s = Math.min(t, stop);
+          return [{ id: "A", color: C.a, x: 1 + p.v0 * s - a * s * s / 2, v: t < stop ? p.v0 - a * t : 0, a: t < stop ? -a : 0 }];
         }
-      };
+        if (state.mode === 2) {
+          var list = [make("A", C.a, p.m)];
+          if (state.compare) list.push(make("B", C.b, 2 * p.m));
+          return list;
+        }
+        var c = Math.min(t, CONTACT);
+        return [push("A", C.a, p.mA, -1), push("B", C.b, p.mB, 1)];
 
-      var els = {
-        backLink: document.getElementById("backLink"),
-        axiomPicker: document.getElementById("axiomPicker"),
-        controlsIntro: document.getElementById("controlsIntro"),
-        controlsBody: document.getElementById("controlsBody"),
-        sceneEyebrow: document.getElementById("sceneEyebrow"),
-        sceneTitle: document.getElementById("sceneTitle"),
-        sceneHint: document.getElementById("sceneHint"),
-        formulaBadge: document.getElementById("formulaBadge"),
-        experimentCanvas: document.getElementById("experimentCanvas"),
-        stageKey: document.getElementById("stageKey"),
-        playButton: document.getElementById("playButton"),
-        playIcon: document.getElementById("playIcon"),
-        playLabel: document.getElementById("playLabel"),
-        stepButton: document.getElementById("stepButton"),
-        resetButton: document.getElementById("resetButton"),
-        timeSlider: document.getElementById("timeSlider"),
-        timeOutput: document.getElementById("timeOutput"),
-        speedSelect: document.getElementById("speedSelect"),
-        metricGrid: document.getElementById("metricGrid"),
-        analysisIntro: document.getElementById("analysisIntro"),
-        lawLabel: document.getElementById("lawLabel"),
-        lawText: document.getElementById("lawText"),
-        equationLive: document.getElementById("equationLive"),
-        forceTitle: document.getElementById("forceTitle"),
-        forceRows: document.getElementById("forceRows"),
-        plotTitle: document.getElementById("plotTitle"),
-        historyCanvas: document.getElementById("historyCanvas"),
-        plotLegend: document.getElementById("plotLegend"),
-        observationText: document.getElementById("observationText"),
-        quizLevel: document.getElementById("quizLevel"),
-        quizScore: document.getElementById("quizScore"),
-        quizProgressTrack: document.getElementById("quizProgressTrack"),
-        quizProgress: document.getElementById("quizProgress"),
-        quizCounter: document.getElementById("quizCounter"),
-        quizKind: document.getElementById("quizKind"),
-        quizQuestion: document.getElementById("quizQuestion"),
-        quizAnswers: document.getElementById("quizAnswers"),
-        quizFeedback: document.getElementById("quizFeedback"),
-        nextQuestion: document.getElementById("nextQuestion"),
-        simulationStatus: document.getElementById("simulationStatus")
-      };
-
-      function clamp(value, min, max) {
-        return Math.min(max, Math.max(min, value));
+        function make(id, color, m) {
+          var acc = (p.right - p.left) / m;
+          return { id: id, color: color, m: m, x: p.v0 * t + acc * t * t / 2, v: p.v0 + acc * t, a: acc };
+        }
+        function push(id, color, m, dir) {
+          var acc = p.f / m, v = acc * c;
+          return { id: id, color: color, m: m, x: dir * (0.85 + acc * c * c / 2 + v * (t - c)), v: dir * v, a: t < CONTACT ? dir * acc : 0 };
+        }
+      }
+      // Die Bewegung endet nach der Beobachtungszeit oder wenn ein Körper den Rand erreicht.
+      function endTime() {
+        var meta = MODES[state.mode], margin = state.mode === 3 ? 0.7 : 1;
+        for (var t = 0; t <= meta.duration; t += 0.02) {
+          var out = bodies(t).some(function (b) { return b.x < meta.track[0] + (state.mode === 1 ? 0 : margin) || b.x > meta.track[1] - margin; });
+          if (out && t > 0) return t;
+        }
+        return meta.duration;
       }
 
-      function sign(value) {
-        if (Math.abs(value) < EPSILON) return 0;
-        return value > 0 ? 1 : -1;
+      // ---------------------------------------------------------------- Bühne
+      function arrow(x, y, dx, dy, color, label, opt) {
+        opt = opt || {};
+        var len = Math.hypot(dx, dy);
+        if (len < 0.5) return "";
+        var ux = dx / len, uy = dy / len, head = Math.min(13, len * 0.6), w = head * 0.46;
+        var ex = x + dx, ey = y + dy, bx = ex - ux * head, by = ey - uy * head;
+        var out = "<g>" + (opt.under ? "<line x1='" + x + "' y1='" + y + "' x2='" + ex + "' y2='" + ey + "' stroke='#fff' stroke-width='13'/>" : "") + "<line x1='" + x + "' y1='" + y + "' x2='" + bx + "' y2='" + by + "' stroke='" + color + "' stroke-width='" + (opt.width || 4.5) + "'" + (opt.dash ? " stroke-dasharray='7 6'" : "") + "/>" +
+          "<polygon points='" + ex + "," + ey + " " + (bx - uy * w) + "," + (by + ux * w) + " " + (bx + uy * w) + "," + (by - ux * w) + "' fill='" + color + "'/>";
+        if (label) {
+          var anchor = opt.anchor || (Math.abs(uy) > 0.5 ? "start" : ux > 0 ? "start" : "end");
+          var lx = opt.lx != null ? opt.lx : Math.abs(uy) > 0.5 ? x + 10 : ex + ux * 8;
+          var ly = opt.ly != null ? opt.ly : Math.abs(uy) > 0.5 ? ey + (uy > 0 ? 2 : 10) : ey + 6;
+          out += "<text class='halo' x='" + lx + "' y='" + ly + "' text-anchor='" + anchor + "' font-size='17' font-weight='700' fill='" + color + "'>" + sub(label) + "</text>";
+        }
+        return out + "</g>";
+      }
+      function ground(w, y, map, track, step) {
+        var out = "<rect x='0' y='" + y + "' width='" + w + "' height='110' fill='#e9edf2'/><line x1='0' y1='" + y + "' x2='" + w + "' y2='" + y + "' stroke='" + C.line + "' stroke-width='2'/>";
+        for (var x = track[0]; x <= track[1]; x += step) {
+          out += "<line x1='" + map(x) + "' y1='" + y + "' x2='" + map(x) + "' y2='" + (y + 10) + "' stroke='" + C.line + "' stroke-width='1.5'/><text x='" + map(x) + "' y='" + (y + 28) + "' text-anchor='middle' font-size='15' font-weight='500' fill='" + C.muted + "'>" + fmt(x, 0) + " m</text>";
+        }
+        return out;
+      }
+      function stone(x, y) {
+        return "<ellipse cx='" + x + "' cy='" + (y - 13) + "' rx='33' ry='13' fill='#7f93b0'/><rect x='" + (x - 33) + "' y='" + (y - 23) + "' width='66' height='11' fill='#9fb0c8'/><ellipse cx='" + x + "' cy='" + (y - 23) + "' rx='33' ry='9' fill='#b9c7da'/><path d='M" + (x - 12) + " " + (y - 26) + "v-10h26' fill='none' stroke='" + C.a + "' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>";
+      }
+      function cart(x, y, color, m) {
+        var h = 22 + 2.2 * Math.min(m, 20) * 0.9;
+        return "<rect x='" + (x - 36) + "' y='" + (y - 14 - h) + "' width='72' height='" + h + "' rx='7' fill='" + color + "'/><text x='" + x + "' y='" + (y - 14 - h / 2 + 6) + "' text-anchor='middle' font-size='16' font-weight='700' fill='#fff'>" + fmt(m, m % 1 ? 1 : 0) + " kg</text>" +
+          [-21, 21].map(function (d) { return "<circle cx='" + (x + d) + "' cy='" + (y - 8) + "' r='8' fill='#465268'/><circle cx='" + (x + d) + "' cy='" + (y - 8) + "' r='3' fill='#dbe4f1'/>"; }).join("");
+      }
+      // Person auf Schlittschuhen; dir ist die Blickrichtung, reach die Position der Hände.
+      function skater(x, y, color, m, dir, id, hand) {
+        var k = 0.86 + (m - 30) / 70 * 0.3, top = y - 128 * k, body = 26 * k;
+        return "<g stroke-linecap='round' stroke-linejoin='round'>" +
+          "<path d='M" + (x - 10) + " " + (y - 10) + "L" + (x - 5) + " " + (y - 58 * k) + "L" + (x + 11) + " " + (y - 10) + "' fill='none' stroke='#465268' stroke-width='" + 11 * k + "'/>" +
+          "<path d='M" + (x - 22) + " " + (y - 3) + "h24M" + (x + 1) + " " + (y - 3) + "h24' stroke='#8491a4' stroke-width='4'/>" +
+          "<rect x='" + (x - body / 2 - 4) + "' y='" + (y - 104 * k) + "' width='" + (body + 8) + "' height='" + 52 * k + "' rx='" + 12 * k + "' fill='" + color + "'/>" +
+          "<path d='M" + x + " " + (y - 92 * k) + "L" + hand + " " + (y - 88) + "' stroke='" + color + "' stroke-width='" + 9 * k + "' fill='none'/>" +
+          "<circle cx='" + x + "' cy='" + (top + 4) + "' r='" + 15 * k + "' fill='#f0c9a4'/></g>" +
+          "<text x='" + x + "' y='" + (y - 72 * k) + "' text-anchor='middle' font-size='17' font-weight='700' fill='#fff'>" + id + "</text>";
       }
 
-      function formatNumber(value, decimals) {
-        var clean = Math.abs(value) < Math.pow(10, -decimals) / 2 ? 0 : value;
-        return clean.toFixed(decimals).replace(".", ",").replace("-", "−");
-      }
+      function drawStage() {
+        var box = $("stage").getBoundingClientRect(), h = 300;
+        var w = Math.max(520, Math.min(1500, box.width / Math.max(box.height, 1) * h));
+        var meta = MODES[state.mode], p = state[state.mode], list = bodies(state.t), y = state.mode === 1 ? 208 : 250;
+        var map = function (x) { return 50 + (x - meta.track[0]) / (meta.track[1] - meta.track[0]) * (w - 100); };
+        var svg = ground(w, y, map, meta.track, state.mode === 1 ? 5 : state.mode === 2 ? 10 : 2);
 
-      function formatValue(value, unit, decimals) {
-        return formatNumber(value, decimals == null ? 1 : decimals) + " " + unit;
-      }
-
-      function valuesAt(mode, time) {
-        var t = clamp(time, 0, MAX_TIME);
-        var p;
-        var a;
-        var stopTime;
-        var movingTime;
-        var direction;
-        var net;
-        var contactTime;
-
-        if (mode === "inertia") {
-          p = params.inertia;
-          direction = sign(p.v0);
-          if (p.surface === "ideal" || direction === 0 || p.resistance <= 0) {
-            return {
-              t: t,
-              x: p.v0 * t,
-              v: p.v0,
-              a: 0,
-              friction: 0,
-              net: 0,
-              netY: 0,
-              normal: p.mass * 9.81,
-              gravity: -p.mass * 9.81,
-              stopTime: Infinity
-            };
+        if (state.mode === 1) {
+          // Spur: Ort nach jeder Sekunde
+          for (var s = 0; s < state.t - 0.02; s += 1) {
+            svg += "<circle cx='" + map(bodies(s)[0].x) + "' cy='" + y + "' r='6' fill='#fff' stroke='" + C.a + "' stroke-width='2.5'/>";
           }
-          a = -direction * p.resistance / p.mass;
-          stopTime = Math.abs(p.v0) / Math.abs(a);
-          movingTime = Math.min(t, stopTime);
-          return {
-            t: t,
-            x: p.v0 * movingTime + 0.5 * a * movingTime * movingTime,
-            v: t < stopTime ? p.v0 + a * t : 0,
-            a: t < stopTime ? a : 0,
-            friction: t < stopTime ? -direction * p.resistance : 0,
-            net: t < stopTime ? -direction * p.resistance : 0,
-            netY: 0,
-            normal: p.mass * 9.81,
-            gravity: -p.mass * 9.81,
-            stopTime: stopTime
-          };
+          var x = map(list[0].x), weight = p.m * G * 4.6;
+          svg += stone(x, y);
+          if (list[0].v > 0.01) svg += arrow(x, y - 120, list[0].v * 26, 0, C.a, "v", { width: 3.5 });
+          else svg += "<text x='" + x + "' y='" + (y - 116) + "' text-anchor='middle' font-size='17' font-weight='700' fill='" + C.a + "'>v = 0</text>";
+          if (state.forces) {
+            svg += arrow(x, y - 15, 0, -weight, C.normal, "F_N");
+            svg += arrow(x, y - 15, 0, weight, C.weight, "F_G", { lx: x + 12, ly: y + 62 });
+            if (list[0].a < 0) svg += arrow(x - 2, y - 4, -p.mu * p.m * G * 4.6, 0, C.friction, "F_R", { lx: x - 40, ly: y - 32, anchor: "end", width: 5 });
+          }
         }
-
-        if (mode === "dynamics") {
-          p = params.dynamics;
-          net = p.forceRight - p.forceLeft;
-          if (Math.abs(net) < EPSILON) net = 0;
-          a = net / p.mass;
-          return {
-            t: t,
-            x: p.v0 * t + 0.5 * a * t * t,
-            v: p.v0 + a * t,
-            a: a,
-            net: net,
-            netY: 0,
-            normal: p.mass * 9.81,
-            gravity: -p.mass * 9.81,
-            forceRight: p.forceRight,
-            forceLeft: -p.forceLeft,
-            ghostMass: p.mass * 2,
-            ghostA: net / (p.mass * 2),
-            ghostV: p.v0 + net / (p.mass * 2) * t,
-            ghostX: p.v0 * t + 0.5 * net / (p.mass * 2) * t * t
-          };
+        if (state.mode === 2) {
+          var two = list.length === 2;
+          if (two) svg += "<line x1='0' y1='128' x2='" + w + "' y2='128' stroke='#c3ccd8' stroke-width='2'/>";
+          list.forEach(function (b, i) {
+            var yy = two ? (i ? 250 : 128) : 250, bx = map(b.x), mid = yy - 32;
+            svg += cart(bx, yy, b.color, b.m);
+            if (state.forces) {
+              if (p.right) svg += arrow(bx + 36, mid, p.right * 7, 0, C.applied, "F_1");
+              if (p.left) svg += arrow(bx - 36, mid, -p.left * 7, 0, C.counter, "F_2");
+            }
+            var topY = yy - (two ? 92 : 112);
+            svg += Math.abs(b.v) > 0.01 ? arrow(bx, topY, Math.sign(b.v) * Math.min(Math.abs(b.v) * 9, 190), 0, b.color, "v", { width: 3.5 }) :
+              "<text x='" + bx + "' y='" + (topY + 6) + "' text-anchor='middle' font-size='16' font-weight='700' fill='" + b.color + "'>v = 0</text>";
+          });
         }
-
-        p = params.interaction;
-        contactTime = Math.min(t, p.duration);
-        var aA = -p.force / p.massA;
-        var aB = p.force / p.massB;
-        var vA = aA * contactTime;
-        var vB = aB * contactTime;
-        var xA = -0.75 + 0.5 * aA * contactTime * contactTime + vA * Math.max(0, t - p.duration);
-        var xB = 0.75 + 0.5 * aB * contactTime * contactTime + vB * Math.max(0, t - p.duration);
-        var active = state.hasStarted && t < p.duration;
-        return {
-          t: t,
-          xA: xA,
-          xB: xB,
-          vA: vA,
-          vB: vB,
-          aA: active ? aA : 0,
-          aB: active ? aB : 0,
-          forceA: active ? -p.force : 0,
-          forceB: active ? p.force : 0,
-          plannedForceA: -p.force,
-          plannedForceB: p.force,
-          pA: p.massA * vA,
-          pB: p.massB * vB,
-          pTotal: p.massA * vA + p.massB * vB,
-          active: active,
-          contactTime: contactTime
-        };
+        if (state.mode === 3) {
+          var xa = map(list[0].x), xb = map(list[1].x), touching = state.t < CONTACT, center = map(0);
+          var gap = Math.max(22, 0.4 * (map(0.85) - map(0)));
+          svg += skater(xa, y, C.a, p.mA, 1, "A", touching ? center : xa + gap + 14) + skater(xb, y, C.b, p.mB, -1, "B", touching ? center : xb - gap - 14);
+          if (state.forces && touching) {
+            var len = p.f * 0.45, dash = state.t === 0;
+            svg += arrow(center - 4, y - 88, -len, 0, C.b, "F_{B→A}", { dash: dash, under: true, lx: center - 60, ly: 62, anchor: "end", width: 6 });
+            svg += arrow(center + 4, y - 88, len, 0, C.a, "F_{A→B}", { dash: dash, under: true, lx: center + 60, ly: 62, anchor: "start", width: 6 });
+          }
+          if (!touching) {
+            svg += "<text x='" + center + "' y='48' text-anchor='middle' font-size='17' font-weight='600' fill='" + C.muted + "'>Kein Kontakt mehr: F = 0</text>";
+          }
+          list.forEach(function (b) {
+            if (!touching && Math.abs(b.v) > 0.01) svg += arrow(map(b.x), 92, b.v * 28, 0, b.color, "v_" + b.id, { width: 3.5 });
+          });
+        }
+        $("stage").innerHTML = "<svg viewBox='0 0 " + w + " " + h + "' role='img' aria-label='" + aria(list) + "'>" + svg + "</svg>";
+      }
+      function aria(list) {
+        return "Zeit " + fmt(state.t) + " Sekunden. " + list.map(function (b) { return "Körper " + b.id + ": Geschwindigkeit " + fmt(b.v) + " Meter pro Sekunde."; }).join(" ");
       }
 
-      function rangeControl(key, label, note, min, max, step, value, unit, disabled) {
-        return "<label class='control" + (disabled ? " disabled" : "") + "'>" +
-          "<span class='control-top'><span class='control-label'>" + label + "<small>" + note + "</small></span>" +
-          "<output class='value-chip' data-output='" + key + "'>" + formatValue(value, unit, step < 1 ? 1 : 0) + "</output></span>" +
-          "<input type='range' data-param='" + key + "' min='" + min + "' max='" + max + "' step='" + step + "' value='" + value + "'" + (disabled ? " disabled" : "") + " />" +
-          "</label>";
+      // ---------------------------------------------------------------- v-t-Diagramm
+      function niceStep(range, count) {
+        var raw = range / count, pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), n = raw / pow;
+        return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
       }
-
-      function presetMatches(preset) {
-        var p = params[state.mode];
-        return Object.keys(preset.values).every(function (key) {
-          return p[key] === preset.values[key];
+      function drawPlot() {
+        var box = $("plot").getBoundingClientRect(), h = 210, w = Math.max(420, Math.min(1500, box.width / Math.max(box.height, 1) * h));
+        var T = MODES[state.mode].duration, end = endTime(), lo = 0, hi = 1, t, i;
+        var max = state.mode === 1 ? 5 : 0;
+        for (t = 0; t <= end + 0.001; t += 0.05) bodies(Math.min(t, end)).forEach(function (b) { lo = Math.min(lo, b.v); hi = Math.max(hi, b.v, max); });
+        var step = niceStep(hi - lo, 4);
+        lo = Math.floor(lo / step + 0.001) * step; hi = Math.ceil(hi / step - 0.001) * step;
+        var X = function (v) { return 58 + v / T * (w - 100); }, Y = function (v) { return 14 + (hi - v) / (hi - lo) * (h - 46); };
+        var out = "";
+        for (i = lo; i <= hi + step / 2; i += step) out += "<line x1='58' x2='" + X(T) + "' y1='" + Y(i) + "' y2='" + Y(i) + "' stroke='#e6eaf0'/><text x='50' y='" + (Y(i) + 5) + "' text-anchor='end' font-size='14' fill='" + C.muted + "'>" + fmt(i, step < 1 ? 1 : 0) + "</text>";
+        for (i = 0; i <= T; i += 1) out += "<line y1='14' y2='" + (h - 32) + "' x1='" + X(i) + "' x2='" + X(i) + "' stroke='#e6eaf0'/><text x='" + X(i) + "' y='" + (h - 13) + "' text-anchor='middle' font-size='14' fill='" + C.muted + "'>" + i + "</text>";
+        out += "<path d='M58 " + (h - 32) + "V8M58 " + Y(0) + "H" + (X(T) + 14) + "' stroke='#33415a' stroke-width='2' fill='none'/><text x='" + (X(T) + 16) + "' y='" + (Y(0) - 8) + "' text-anchor='end' font-size='14' font-weight='700' fill='#33415a'>t / s</text><text transform='translate(15 " + (h / 2 + 14) + ") rotate(-90)' font-size='14' font-weight='700' fill='#33415a'>v / m/s</text>";
+        bodies(0).forEach(function (_, k) {
+          var d = "", color = bodies(0)[k].color;
+          for (t = 0; t < state.t; t += 0.02) d += (d ? "L" : "M") + X(t).toFixed(1) + " " + Y(bodies(t)[k].v).toFixed(1);
+          var now = bodies(state.t)[k];
+          d += (d ? "L" : "M") + X(state.t).toFixed(1) + " " + Y(now.v).toFixed(1);
+          out += "<path d='" + d + "' fill='none' stroke='" + color + "' stroke-width='3.5' stroke-linejoin='round'/><circle cx='" + X(state.t) + "' cy='" + Y(now.v) + "' r='6' fill='#fff' stroke='" + color + "' stroke-width='3'/>";
         });
+        $("plot").innerHTML = "<svg viewBox='0 0 " + w + " " + h + "' role='img' aria-label='Geschwindigkeit-Zeit-Diagramm'>" + out + "</svg>";
+        var names = state.mode === 3 ? ["v<sub>A</sub>", "v<sub>B</sub>"] : state.mode === 2 && state.compare ? ["m", "doppelte Masse"] : ["v"];
+        $("legend").innerHTML = names.map(function (n, k) { return "<span><i style='color:" + [C.a, C.b][k] + "'></i>" + n + "</span>"; }).join("");
       }
 
-      function presetMarkup() {
-        return "<span class='preset-label'>Versuchsvorschläge</span><div class='preset-row'>" +
-          PRESETS[state.mode].map(function (preset) {
-            return "<button class='preset-button" + (presetMatches(preset) ? " active" : "") + "' type='button' data-preset='" + preset.id + "'>" + preset.label + "</button>";
-          }).join("") + "</div>";
-      }
-
-      function renderControls() {
-        var p = params[state.mode];
-        var html = presetMarkup() + "<div class='control-stack'>";
-
-        if (state.mode === "inertia") {
-          html += rangeControl("mass", "Masse m", "kleinere Masse: stärkere Bewegungsänderung", 0.5, 5, 0.5, p.mass, "kg", false);
-          html += rangeControl("v0", "Anfangsgeschwindigkeit v₀", "negativ bedeutet Bewegung nach links", -6, 6, 0.5, p.v0, "m/s", false);
-          html += "<div class='control'><div class='control-top'><span class='control-label'>Bahn<small>ideal oder mit Widerstand</small></span></div>" +
-            "<div class='surface-picker'><button class='surface-button' type='button' data-surface='ideal' aria-pressed='" + (p.surface === "ideal") + "'>Ideal</button>" +
-            "<button class='surface-button' type='button' data-surface='rough' aria-pressed='" + (p.surface === "rough") + "'>Rau</button></div></div>";
-          html += rangeControl("resistance", "Widerstandskraft Fᵣ", "wirkt nur, solange der Gleiter fährt", 0.5, 6, 0.5, p.resistance, "N", p.surface !== "rough");
-          html += "</div><div class='formula-note'><strong>Versuchsidee</strong>Der Anstoß ist bei t = 0 bereits vorbei. Auf der idealen Bahn wirkt horizontal keine resultierende Kraft. Vertikal heben sich Normalkraft und Gewichtskraft auf. Bei gleicher Widerstandskraft ändert sich die Geschwindigkeit eines leichteren Gleiters stärker.</div>";
-        } else if (state.mode === "dynamics") {
-          html += rangeControl("mass", "Masse m", "Masse des Wagens", 0.5, 10, 0.5, p.mass, "kg", false);
-          html += rangeControl("forceRight", "Kraft nach rechts F→", "durchgezogener blauer Pfeil", 0, 20, 1, p.forceRight, "N", false);
-          html += rangeControl("forceLeft", "Kraft nach links F←", "durchgezogener oranger Pfeil", 0, 20, 1, p.forceLeft, "N", false);
-          html += rangeControl("v0", "Anfangsgeschwindigkeit v₀", "kann der Beschleunigung entgegenstehen", -5, 5, 0.5, p.v0, "m/s", false);
-          html += "<label class='switch-row'><input type='checkbox' data-toggle='compare'" + (p.compare ? " checked" : "") + " /><span>Vergleichswagen mit doppelter Masse einblenden</span></label>";
-          html += "</div><div class='formula-note'><strong>Wichtig</strong>Die gestrichelte resultierende Kraft ist die Vektorsumme F→ − F←. Sie ist keine dritte, zusätzliche Kraft.</div>";
-        } else {
-          html += rangeControl("massA", "Masse von A", "blauer Skater", 30, 100, 5, p.massA, "kg", false);
-          html += rangeControl("massB", "Masse von B", "oranger Skater", 30, 100, 5, p.massB, "kg", false);
-          html += rangeControl("force", "Wechselwirkungskraft F", "auf beide gleich groß", 50, 400, 10, p.force, "N", false);
-          html += rangeControl("duration", "Kontaktdauer Δt", "danach bewegen sich beide kräftefrei", 0.2, 1, 0.1, p.duration, "s", false);
-          html += "</div><div class='formula-note'><strong>Wichtig</strong>Die beiden Kräfte heben sich nicht auf: Sie wirken auf verschiedene Körper. Drücke Start, um den Abstoß auszulösen.</div>";
+      // ---------------------------------------------------------------- Oberfläche
+      function metric(label, value) { return "<div class='metric'><span>" + label + "</span><strong>" + value + "</strong></div>"; }
+      function drawMetrics() {
+        var p = state[state.mode], list = bodies(state.t), html = metric("Zeit t", fmt(state.t) + " s");
+        if (state.mode === 1) html += metric("Geschwindigkeit v", fmt(list[0].v) + " m/s") + metric("Resultierende F<sub>res</sub>", fmt(-list[0].a * p.m) + " N");
+        if (state.mode === 2) {
+          html += metric("Resultierende F<sub>res</sub>", fmt(p.right - p.left, 0) + " N") + metric("Beschleunigung a", fmt(list[0].a, 2) + " m/s²") + metric("Geschwindigkeit v", fmt(list[0].v) + " m/s");
+          if (state.compare) html += metric("a bei doppelter Masse", fmt(list[1].a, 2) + " m/s²");
         }
+        if (state.mode === 3) {
+          var force = state.t < CONTACT ? p.f : 0;
+          html += metric("Kraft auf A", fmt(force, 0) + " N") + metric("Kraft auf B", fmt(force, 0) + " N") + metric("v<sub>A</sub>", fmt(list[0].v) + " m/s") + metric("v<sub>B</sub>", fmt(list[1].v) + " m/s");
+        }
+        $("metrics").innerHTML = html;
+      }
+      function draw() {
+        drawStage(); drawPlot(); drawMetrics();
+        $("time").max = endTime(); $("time").value = state.t; $("timeOut").textContent = fmt(state.t) + " s";
+        $("play").textContent = state.running ? "❚❚ Pause" : state.t >= endTime() - 0.001 ? "↺ Nochmals" : "▶ Start";
+      }
+      function drawControls() {
+        var p = state[state.mode], meta = MODES[state.mode];
+        var html = "<div class='preset-row'>" + meta.presets.map(function (preset, i) {
+          var active = Object.keys(preset[1]).every(function (k) { return p[k] === preset[1][k]; });
+          return "<button class='preset-button" + (active ? " active" : "") + "' type='button' data-preset='" + i + "'>" + preset[0] + "</button>";
+        }).join("") + "</div><div class='control-stack'>";
+        if (state.mode === 1) html += "<div><div class='control-label' style='margin-bottom:6px'>Untergrund</div><div class='segmented'>" + SURFACES.map(function (s) {
+          return "<button type='button' data-mu='" + s[1] + "' aria-pressed='" + (p.mu === s[1]) + "'>" + s[0] + "</button>";
+        }).join("") + "</div></div>";
+        CONTROLS[state.mode].forEach(function (c) {
+          html += "<label><span class='control-top'><span class='control-label'>" + c[1] + "</span><span class='value-chip' id='out-" + c[0] + "'>" + fmt(p[c[0]], c[6]) + " " + c[5] + "</span></span><input type='range' data-key='" + c[0] + "' min='" + c[2] + "' max='" + c[3] + "' step='" + c[4] + "' value='" + p[c[0]] + "'></label>";
+        });
+        if (state.mode === 2) html += "<label class='switch-row' style='display:flex'><input type='checkbox' id='compare'" + (state.compare ? " checked" : "") + "> Mit doppelter Masse vergleichen</label>";
+        html += "<label class='switch-row' style='display:flex'><input type='checkbox' id='forces'" + (state.forces ? " checked" : "") + "> Kräfte zeigen</label></div>";
+        $("controls").innerHTML = html;
+      }
+      function selectMode(mode) {
+        state.mode = mode; state.t = 0; state.running = false;
+        document.querySelectorAll(".level-button").forEach(function (b) {
+          var on = Number(b.dataset.axiom) === mode;
+          b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
+        });
+        $("formula").innerHTML = MODES[mode].formula; $("caption").textContent = MODES[mode].caption; $("more").innerHTML = MODES[mode].more;
+        var query = new URLSearchParams(window.location.search); query.set("axiom", mode);
+        try { window.history.replaceState(null, "", window.location.pathname + "?" + query + window.location.hash); } catch (e) { /* lokale Datei */ }
+        drawControls(); draw();
+      }
+      function reset() { state.t = 0; state.running = false; draw(); }
 
-        els.controlsBody.innerHTML = html;
+      $("levelPicker").addEventListener("click", function (e) { var b = e.target.closest("[data-axiom]"); if (b) selectMode(Number(b.dataset.axiom)); });
+      $("levelPicker").addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault(); selectMode((state.mode - 1 + step + 3) % 3 + 1);
+        document.querySelector(".level-button[aria-checked='true']").focus();
+      });
+      $("controls").addEventListener("input", function (e) {
+        var key = e.target.dataset.key;
+        if (!key) return;
+        var c = CONTROLS[state.mode].filter(function (x) { return x[0] === key; })[0];
+        state[state.mode][key] = Number(e.target.value);
+        $("out-" + key).textContent = fmt(state[state.mode][key], c[6]) + " " + c[5];
+        document.querySelectorAll(".preset-button.active").forEach(function (b) { b.classList.remove("active"); });
+        reset();
+      });
+      $("controls").addEventListener("change", function (e) {
+        if (e.target.id === "forces") { state.forces = e.target.checked; draw(); }
+        if (e.target.id === "compare") { state.compare = e.target.checked; reset(); }
+      });
+      $("controls").addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.preset) Object.assign(state[state.mode], MODES[state.mode].presets[b.dataset.preset][1]);
+        if (b.dataset.mu) state[1].mu = Number(b.dataset.mu);
+        drawControls(); reset();
+      });
+      $("play").addEventListener("click", function () {
+        if (state.running) state.running = false;
+        else {
+          if (state.t >= endTime() - 0.001) state.t = 0;
+          state.running = true; last = null; requestAnimationFrame(tick);
+        }
+        draw();
+      });
+      $("reset").addEventListener("click", reset);
+      $("time").addEventListener("input", function () { state.running = false; state.t = Number(this.value); draw(); });
+      $("speed").addEventListener("change", function () { state.speed = Number(this.value); });
+      window.addEventListener("resize", draw);
+      var last = null;
+      function tick(now) {
+        if (!state.running) return;
+        if (last !== null) state.t += Math.min(0.1, (now - last) / 1000) * state.speed;
+        last = now;
+        var end = endTime();
+        if (state.t >= end) { state.t = end; state.running = false; }
+        draw();
+        if (state.running) requestAnimationFrame(tick);
       }
 
-      function setupBackLink() {
+      (function setup() {
         var targets = {
-          gymnasium: { href: "../gymi/simulationen/", label: "← Zurück zu Gymnasium-Simulationen" },
-          fms: { href: "../fms/simulationen/", label: "← Zurück zu FMS-Simulationen" }
+          gymnasium: { href: "https://alecstrassen.github.io/physik/gymi/simulationen/", label: "Zurück zu Gymnasium-Simulationen" },
+          fms: { href: "https://alecstrassen.github.io/physik/fms/simulationen/", label: "Zurück zu FMS-Simulationen" }
         };
-        var query = new URLSearchParams(window.location.search);
-        var source = document.body.getAttribute("data-audience") || query.get("from");
+        var query = new URLSearchParams(window.location.search), audience = document.body.getAttribute("data-audience");
+        var source = audience || query.get("from");
         if (!source && document.referrer.indexOf("/physik/gymi/simulationen") !== -1) source = "gymnasium";
         if (!source && document.referrer.indexOf("/physik/fms/simulationen") !== -1) source = "fms";
         if (targets[source]) {
-          els.backLink.href = document.body.getAttribute("data-audience") ? "./" : targets[source].href;
-          els.backLink.textContent = targets[source].label;
+          $("backLink").href = audience ? "./" : targets[source].href;
+          $("backLink").title = targets[source].label; $("backLink").setAttribute("aria-label", targets[source].label);
         }
-        var axiom = query.get("axiom");
-        if (axiom === "2") state.mode = "dynamics";
-        if (axiom === "3") state.mode = "interaction";
-      }
-
-      function selectMode(mode, focusButton) {
-        if (!MODE_META[mode]) return;
-        pauseSimulation();
-        state.mode = mode;
-        state.time = 0;
-        state.hasStarted = false;
-        document.querySelectorAll(".axiom-button").forEach(function (button) {
-          var active = button.getAttribute("data-mode") === mode;
-          button.setAttribute("aria-checked", active ? "true" : "false");
-          button.tabIndex = active ? 0 : -1;
-          if (active && focusButton) button.focus();
-        });
-        var meta = MODE_META[mode];
-        els.controlsIntro.textContent = meta.controls;
-        els.sceneEyebrow.textContent = meta.eyebrow;
-        els.sceneTitle.textContent = meta.title;
-        els.sceneHint.textContent = meta.hint;
-        els.formulaBadge.innerHTML = meta.formula;
-        els.analysisIntro.textContent = meta.analysis;
-        els.quizLevel.textContent = meta.number + ". Axiom";
-        var query = new URLSearchParams(window.location.search);
-        query.set("axiom", String(meta.number));
-        try {
-          window.history.replaceState(null, "", window.location.pathname + "?" + query.toString() + window.location.hash);
-        } catch (error) {
-          /* Lokale file:-Vorschauen dürfen die URL je nach Browser nicht ändern. */
-        }
-        renderControls();
-        renderQuiz();
-        renderAll();
-        els.simulationStatus.textContent = meta.title + " ausgewählt und auf t = 0 zurückgesetzt.";
-      }
-
-      function resetSimulation(announce) {
-        pauseSimulation();
-        state.time = 0;
-        state.hasStarted = false;
-        renderAll();
-        if (announce) els.simulationStatus.textContent = "Simulation zurückgesetzt.";
-      }
-
-      function pauseSimulation() {
-        state.running = false;
-        state.lastFrame = 0;
-        state.frameToken += 1;
-        updateTransport();
-      }
-
-      function toggleSimulation() {
-        if (state.running) {
-          pauseSimulation();
-          els.simulationStatus.textContent = "Simulation bei " + formatValue(state.time, "s", 1) + " pausiert.";
-          return;
-        }
-        if (state.time >= MAX_TIME - EPSILON) state.time = 0;
-        state.hasStarted = true;
-        state.running = true;
-        state.lastFrame = 0;
-        state.frameToken += 1;
-        var token = state.frameToken;
-        updateTransport();
-        requestAnimationFrame(function (timestamp) { animationFrame(timestamp, token); });
-      }
-
-      function animationFrame(timestamp, token) {
-        if (!state.running || token !== state.frameToken) return;
-        if (!state.lastFrame) state.lastFrame = timestamp;
-        var elapsed = Math.min(0.05, (timestamp - state.lastFrame) / 1000) * state.playback;
-        state.lastFrame = timestamp;
-        state.time = clamp(state.time + elapsed, 0, MAX_TIME);
-        renderAll();
-        if (state.time >= MAX_TIME - EPSILON) {
-          pauseSimulation();
-          els.simulationStatus.textContent = "Das Ende des Zeitfensters ist erreicht.";
-          return;
-        }
-        requestAnimationFrame(function (nextTimestamp) { animationFrame(nextTimestamp, token); });
-      }
-
-      function stepSimulation() {
-        pauseSimulation();
-        state.hasStarted = true;
-        state.time = clamp(state.time + 0.5, 0, MAX_TIME);
-        renderAll();
-        els.simulationStatus.textContent = "Zeit auf " + formatValue(state.time, "s", 1) + " gesetzt.";
-      }
-
-      function updateTransport() {
-        els.playIcon.textContent = state.running ? "❚❚" : "▶";
-        els.playLabel.textContent = state.running ? "Pause" : (state.mode === "interaction" && state.time === 0 ? "Abstoß" : "Start");
-        els.playButton.setAttribute("aria-label", state.running ? "Simulation pausieren" : "Simulation starten");
-        els.timeSlider.value = String(state.time);
-        els.timeOutput.value = formatValue(state.time, "s", 1);
-      }
-
-      function metric(label, value) {
-        return "<div class='metric'><span>" + label + "</span><strong>" + value + "</strong></div>";
-      }
-
-      function renderMetrics(values) {
-        var html;
-        if (state.mode === "inertia") {
-          html = metric("Zeit t", formatValue(values.t, "s", 1)) +
-            metric("Ort x", formatValue(values.x, "m", 2)) +
-            metric("Geschwindigkeit v", formatValue(values.v, "m/s", 2)) +
-            metric("Resultierende F<sub>res,x</sub>", formatValue(values.net, "N", 1));
-        } else if (state.mode === "dynamics") {
-          html = metric("Zeit t", formatValue(values.t, "s", 1)) +
-            metric("Geschwindigkeit v", formatValue(values.v, "m/s", 2)) +
-            metric("Beschleunigung a", formatValue(values.a, "m/s²", 2)) +
-            metric("Resultierende F<sub>res,x</sub>", formatValue(values.net, "N", 1));
-        } else {
-          html = metric("Geschwindigkeit A", formatValue(values.vA, "m/s", 2)) +
-            metric("Geschwindigkeit B", formatValue(values.vB, "m/s", 2)) +
-            metric("Gesamtimpuls", formatValue(values.pTotal, "kg·m/s", 1)) +
-            metric("Kontakt", values.active ? "aktiv" : (state.time === 0 ? "bereit" : "beendet"));
-        }
-        els.metricGrid.innerHTML = html;
-      }
-
-      function forceRow(label, value, max, color) {
-        var width = max > 0 ? clamp(Math.abs(value) / max * 48, 0, 48) : 0;
-        var direction = value < 0 ? "negative" : "positive";
-        return "<div class='force-row'><div class='force-meta'><span>" + label + "</span><strong>" + formatValue(value, "N", 1) + "</strong></div>" +
-          "<div class='force-track'><span class='force-fill " + direction + " " + color + "' style='width:" + width + "%'></span></div></div>";
-      }
-
-      function renderAnalysis(values) {
-        var p = params[state.mode];
-        var rows;
-        var max;
-        var observation;
-
-        if (state.mode === "inertia") {
-          els.lawLabel.textContent = "Newtons 1. Axiom";
-          els.lawText.textContent = "In einem Inertialsystem behält ein Körper seinen Bewegungszustand bei, solange die resultierende Kraft null ist. Qualitativ gilt: Dieselbe Widerstandskraft verändert die Geschwindigkeit eines leichteren Gleiters stärker.";
-          els.equationLive.innerHTML = "F<sub>res,x</sub> = " + formatValue(values.net, "N", 1) +
-            "<br>F<sub>res,y</sub> = F<sub>N</sub> + F<sub>G</sub> = +" + formatValue(values.normal, "N", 1) + " + (" + formatValue(values.gravity, "N", 1) + ") = " + formatValue(values.netY, "N", 1);
-          els.forceTitle.textContent = "Freikörperbild des Gleiters";
-          max = Math.max(values.normal, p.resistance, 1);
-          rows = forceRow("Normalkraft F<sub>N</sub>", values.normal, max, "green") +
-            forceRow("Gewichtskraft F<sub>G</sub>", values.gravity, max, "dark") +
-            forceRow("Widerstand Fᵣ", values.friction, max, "orange") +
-            forceRow("Resultierende F<sub>res,x</sub>", values.net, max, "cyan") +
-            forceRow("Resultierende F<sub>res,y</sub>", values.netY, max, "cyan");
-          if (p.surface === "ideal") {
-            observation = Math.abs(p.v0) < EPSILON ?
-              "Der Gleiter bleibt in Ruhe. Nicht weil keine Kräfte wirken, sondern weil ihre Summe null ist." :
-              "Die Abstände der Spurpunkte bleiben gleich: Ohne horizontale Kraft bleibt die Geschwindigkeit konstant.";
-          } else if (Math.abs(values.v) < EPSILON && Math.abs(p.v0) > EPSILON) {
-            observation = "Die Widerstandskraft hat den Gleiter nach " + formatValue(values.stopTime, "s", 1) + " gestoppt. Danach ist auch Fᵣ = 0. Ein leichterer Gleiter würde bei gleicher Widerstandskraft früher stoppen.";
-          } else if (Math.abs(p.v0) < EPSILON) {
-            observation = "Ohne Anfangsgeschwindigkeit gibt es in diesem Modell keine Rollbewegung und damit keine Widerstandskraft.";
-          } else {
-            observation = "Die Spurabstände werden kleiner: Fᵣ wirkt entgegen der Bewegung und verändert v. Bei kleinerer Masse ist diese Änderung stärker.";
-          }
-          els.plotTitle.textContent = "v(t) und Fᵣₑₛ,ₓ(t)";
-        } else if (state.mode === "dynamics") {
-          els.lawLabel.textContent = "Newtons 2. Axiom";
-          els.lawText.textContent = "Die Beschleunigung zeigt in Richtung der resultierenden Kraft. Bei gleicher Kraft beschleunigt eine kleinere Masse stärker.";
-          els.equationLive.innerHTML = "F<sub>res,x</sub> = " + formatNumber(p.forceRight, 0) + " N − " + formatNumber(p.forceLeft, 0) + " N = " + formatValue(values.net, "N", 1) +
-            "<br>F<sub>res,y</sub> = F<sub>N</sub> + F<sub>G</sub> = +" + formatValue(values.normal, "N", 1) + " + (" + formatValue(values.gravity, "N", 1) + ") = " + formatValue(values.netY, "N", 1) +
-            "<br>a<sub>x</sub> = F<sub>res,x</sub> / m = " + formatValue(values.a, "m/s²", 2) +
-            "<br>a<sub>y</sub> = F<sub>res,y</sub> / m = " + formatValue(values.netY / p.mass, "m/s²", 2);
-          els.forceTitle.textContent = "Kräfte am Wagen";
-          max = Math.max(p.forceRight, p.forceLeft, Math.abs(values.net), 1);
-          rows = forceRow("Kraft F→", values.forceRight, max, "blue") +
-            forceRow("Kraft F←", values.forceLeft, max, "orange") +
-            forceRow("Resultierende F<sub>res,x</sub>", values.net, max, "cyan") +
-            forceRow("Resultierende F<sub>res,y</sub>", values.netY, max, "cyan");
-          if (Math.abs(values.net) < EPSILON) {
-            observation = Math.abs(p.v0) < EPSILON ?
-              "Die Kräfte sind im Gleichgewicht. Der Wagen bleibt in Ruhe." :
-              "Trotz zweier Kräfte fährt der Wagen gleichförmig weiter: Entscheidend ist ihre Summe, nicht ihre Anzahl.";
-          } else if (p.compare) {
-            observation = "Der transparente Wagen hat 2m. Seine Beschleunigung ist bei derselben Kraft genau halb so groß.";
-          } else {
-            observation = "Beschleunigung und resultierende Kraft zeigen in dieselbe Richtung. Die Geschwindigkeit kann zunächst trotzdem anders gerichtet sein.";
-          }
-          els.plotTitle.textContent = "v(t) und a(t)";
-        } else {
-          var displayedForceA = state.hasStarted ? values.forceA : values.plannedForceA;
-          var displayedForceB = state.hasStarted ? values.forceB : values.plannedForceB;
-          var displayedAccelerationA = state.hasStarted ? values.aA : values.plannedForceA / p.massA;
-          var displayedAccelerationB = state.hasStarted ? values.aB : values.plannedForceB / p.massB;
-          els.lawLabel.textContent = "Newtons 3. Axiom";
-          els.lawText.textContent = "Kräfte treten paarweise auf: gleich groß, entgegengesetzt und auf zwei verschiedenen Körpern.";
-          els.equationLive.innerHTML = "F(B→A) = " + formatValue(displayedForceA, "N", 0) +
-            "<br>F(A→B) = " + formatValue(displayedForceB, "N", 0) +
-            "<br>a<sub>A</sub> = " + formatValue(displayedAccelerationA, "m/s²", 2) + "; a<sub>B</sub> = " + formatValue(displayedAccelerationB, "m/s²", 2) +
-            "<br>p<sub>ges</sub> = " + formatValue(values.pTotal, "kg·m/s", 1);
-          els.forceTitle.textContent = !state.hasStarted ? "Wechselwirkungspaar beim Abstoß" : (values.active ? "Kräfte während des Kontakts" : "Aktuelle Kräfte nach dem Kontakt");
-          max = p.force;
-          rows = forceRow("B auf A", displayedForceA, max, "cyan") +
-            forceRow("A auf B", displayedForceB, max, "cyan");
-          if (!state.hasStarted) {
-            observation = "Beim Start wirken beide Kraftpfeile gleich lang. Unterschiedliche Massen ändern nicht die Kräfte, sondern die Beschleunigungen.";
-          } else if (values.active) {
-            observation = "Beide Impulsänderungen sind gleich groß und entgegengesetzt. Der leichtere Skater beschleunigt stärker.";
-          } else {
-            observation = "Nach dem Kontakt sind die Kräfte null. Beide gleiten mit konstanter Geschwindigkeit weiter; p₍ges₎ bleibt null.";
-          }
-          els.plotTitle.textContent = "Kräfte und Impulse";
-        }
-
-        els.forceRows.innerHTML = rows;
-        els.observationText.textContent = observation;
-      }
-
-      function fitCanvas(canvas) {
-        var rect = canvas.getBoundingClientRect();
-        var width = Math.max(1, rect.width);
-        var height = Math.max(1, rect.height);
-        var ratio = Math.min(window.devicePixelRatio || 1, 2);
-        var pixelWidth = Math.round(width * ratio);
-        var pixelHeight = Math.round(height * ratio);
-        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-          canvas.width = pixelWidth;
-          canvas.height = pixelHeight;
-        }
-        var context = canvas.getContext("2d");
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        return { ctx: context, width: width, height: height };
-      }
-
-      function roundedRect(context, x, y, width, height, radius) {
-        var r = Math.min(radius, width / 2, height / 2);
-        context.beginPath();
-        context.moveTo(x + r, y);
-        context.lineTo(x + width - r, y);
-        context.quadraticCurveTo(x + width, y, x + width, y + r);
-        context.lineTo(x + width, y + height - r);
-        context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-        context.lineTo(x + r, y + height);
-        context.quadraticCurveTo(x, y + height, x, y + height - r);
-        context.lineTo(x, y + r);
-        context.quadraticCurveTo(x, y, x + r, y);
-        context.closePath();
-      }
-
-      function niceStep(raw) {
-        var power = Math.pow(10, Math.floor(Math.log(Math.max(raw, 0.0001)) / Math.LN10));
-        var normalized = raw / power;
-        if (normalized <= 1) return power;
-        if (normalized <= 2) return 2 * power;
-        if (normalized <= 5) return 5 * power;
-        return 10 * power;
-      }
-
-      function worldBounds(values) {
-        var positions;
-        if (state.mode === "inertia") {
-          positions = [0, values.x];
-        } else if (state.mode === "dynamics") {
-          positions = [0, values.x];
-          var dynamicsParams = params.dynamics;
-          var dynamicsNet = dynamicsParams.forceRight - dynamicsParams.forceLeft;
-          var dynamicsAcceleration = dynamicsNet / dynamicsParams.mass;
-          var dynamicsTurnTime = Math.abs(dynamicsAcceleration) > EPSILON ? -dynamicsParams.v0 / dynamicsAcceleration : -1;
-          if (dynamicsTurnTime > 0 && dynamicsTurnTime < state.time) {
-            positions.push(valuesAt("dynamics", dynamicsTurnTime).x);
-          }
-          if (params.dynamics.compare) positions.push(values.ghostX);
-          if (params.dynamics.compare) {
-            var ghostAcceleration = dynamicsNet / (dynamicsParams.mass * 2);
-            var ghostTurnTime = Math.abs(ghostAcceleration) > EPSILON ? -dynamicsParams.v0 / ghostAcceleration : -1;
-            if (ghostTurnTime > 0 && ghostTurnTime < state.time) {
-              positions.push(valuesAt("dynamics", ghostTurnTime).ghostX);
-            }
-          }
-        } else {
-          positions = [-0.75, 0.75, values.xA, values.xB];
-        }
-        var min = Math.min.apply(Math, positions);
-        var max = Math.max.apply(Math, positions);
-        var span = Math.max(14, max - min + 5);
-        var center = (min + max) / 2;
-        return { min: center - span / 2, max: center + span / 2, span: span };
-      }
-
-      function drawTrack(context, width, y, bounds, label) {
-        var left = 28;
-        var right = width - 28;
-        var scale = (right - left) / bounds.span;
-        context.save();
-        context.strokeStyle = "#cbd6e5";
-        context.lineWidth = 3;
-        context.beginPath();
-        context.moveTo(left, y);
-        context.lineTo(right, y);
-        context.stroke();
-        var step = niceStep(bounds.span / 8);
-        var tick = Math.ceil(bounds.min / step) * step;
-        context.font = "700 10px Inter, system-ui, sans-serif";
-        context.textAlign = "center";
-        context.fillStyle = COLORS.muted;
-        for (; tick <= bounds.max + EPSILON; tick += step) {
-          var px = left + (tick - bounds.min) * scale;
-          context.strokeStyle = "#d7dfeb";
-          context.lineWidth = 1;
-          context.beginPath();
-          context.moveTo(px, y - 7);
-          context.lineTo(px, y + 7);
-          context.stroke();
-          context.fillText(formatNumber(tick, Math.abs(step) < 1 ? 1 : 0) + " m", px, y + 21);
-        }
-        if (label) {
-          context.textAlign = "left";
-          context.fillStyle = COLORS.muted;
-          context.fillText(label, left, y - 14);
-        }
-        context.restore();
-        return function (worldX) {
-          return left + (worldX - bounds.min) * scale;
-        };
-      }
-
-      function drawCart(context, x, groundY, mass, color, label, ghost, clearCenter) {
-        var width = clamp(64 + mass * (mass > 15 ? 0.22 : 2.1), 66, 104);
-        var height = 38;
-        var top = groundY - height - 11;
-        context.save();
-        context.globalAlpha = ghost ? 0.42 : 1;
-        context.shadowColor = "rgba(72, 86, 112, 0.18)";
-        context.shadowBlur = ghost ? 0 : 13;
-        context.shadowOffsetY = 6;
-        roundedRect(context, x - width / 2, top, width, height, 12);
-        context.fillStyle = ghost ? "#eef2f8" : color;
-        context.fill();
-        context.shadowColor = "transparent";
-        context.strokeStyle = ghost ? COLORS.muted : "rgba(70, 82, 104, 0.3)";
-        context.lineWidth = ghost ? 2 : 1;
-        if (ghost) context.setLineDash([6, 5]);
-        context.stroke();
-        context.setLineDash([]);
-        [-width * 0.28, width * 0.28].forEach(function (offset) {
-          context.beginPath();
-          context.arc(x + offset, groundY - 6, 7, 0, Math.PI * 2);
-          context.fillStyle = ghost ? "#cfd8e6" : COLORS.dark;
-          context.fill();
-          context.beginPath();
-          context.arc(x + offset, groundY - 6, 2.4, 0, Math.PI * 2);
-          context.fillStyle = "#fff";
-          context.fill();
-        });
-        context.fillStyle = ghost ? COLORS.muted : "#fff";
-        if (clearCenter) {
-          context.font = "900 9px Inter, system-ui, sans-serif";
-          context.textAlign = "right";
-          context.fillText(label, x - 5, top + 16);
-          context.font = "800 9px Inter, system-ui, sans-serif";
-          context.textAlign = "left";
-          context.fillText(formatValue(mass, "kg", mass % 1 ? 1 : 0), x + 5, top + 29);
-        } else {
-          context.font = "900 11px Inter, system-ui, sans-serif";
-          context.textAlign = "center";
-          context.fillText(label, x, top + 16);
-          context.font = "800 9px Inter, system-ui, sans-serif";
-          context.fillText(formatValue(mass, "kg", mass % 1 ? 1 : 0), x, top + 29);
-        }
-        context.restore();
-        return { width: width, top: top, centerY: top + height / 2 };
-      }
-
-      function drawArrow(context, startX, startY, value, scale, color, label, dashed) {
-        if (Math.abs(value) < 0.001) return;
-        var length = clamp(Math.abs(value) * scale, 22, 118);
-        var direction = value > 0 ? 1 : -1;
-        var endX = startX + direction * length;
-        context.save();
-        context.strokeStyle = color;
-        context.fillStyle = color;
-        context.lineWidth = 3;
-        context.lineCap = "round";
-        if (dashed) context.setLineDash([7, 5]);
-        context.beginPath();
-        context.moveTo(startX, startY);
-        context.lineTo(endX, startY);
-        context.stroke();
-        context.setLineDash([]);
-        context.beginPath();
-        context.moveTo(endX, startY);
-        context.lineTo(endX - direction * 10, startY - 6);
-        context.lineTo(endX - direction * 10, startY + 6);
-        context.closePath();
-        context.fill();
-        context.font = "900 10px Inter, system-ui, sans-serif";
-        context.textAlign = direction > 0 ? "left" : "right";
-        context.fillText(label, endX + direction * 5, startY - 7);
-        context.restore();
-      }
-
-      function drawIndexedForceLabel(context, x, y, index) {
-        context.save();
-        context.textAlign = "left";
-        context.textBaseline = "alphabetic";
-        context.font = "900 11px Inter, system-ui, sans-serif";
-        context.fillText("F", x, y);
-        var baseWidth = context.measureText("F").width;
-        context.font = "900 7px Inter, system-ui, sans-serif";
-        context.fillText(index, x + baseWidth + 0.5, y + 3);
-        context.restore();
-      }
-
-      function drawVerticalArrow(context, x, startY, value, scale, color, labelIndex) {
-        if (Math.abs(value) < 0.001) return;
-        var length = clamp(Math.abs(value) * scale, 28, 68);
-        var direction = value > 0 ? -1 : 1;
-        var endY = startY + direction * length;
-        context.save();
-        context.strokeStyle = color;
-        context.fillStyle = color;
-        context.lineWidth = 2.7;
-        context.beginPath();
-        context.moveTo(x, startY);
-        context.lineTo(x, endY);
-        context.stroke();
-        context.beginPath();
-        context.moveTo(x, endY);
-        context.lineTo(x - 5, endY - direction * 9);
-        context.lineTo(x + 5, endY - direction * 9);
-        context.closePath();
-        context.fill();
-        drawIndexedForceLabel(context, x + 7, endY + (direction > 0 ? 4 : -3), labelIndex);
-        context.restore();
-      }
-
-      function drawTrail(context, worldToPixel, groundY, getter, color) {
-        context.save();
-        for (var t = 0; t <= state.time + EPSILON; t += 1) {
-          var x = worldToPixel(getter(valuesAt(state.mode, t)));
-          context.beginPath();
-          context.arc(x, groundY - 7, 3.2, 0, Math.PI * 2);
-          context.fillStyle = color;
-          context.globalAlpha = 0.18 + 0.55 * (t / Math.max(state.time, 1));
-          context.fill();
-        }
-        context.restore();
-      }
-
-      function drawStage(values) {
-        var fitted = fitCanvas(els.experimentCanvas);
-        var context = fitted.ctx;
-        var width = fitted.width;
-        var height = fitted.height;
-        var bounds = worldBounds(values);
-        context.clearRect(0, 0, width, height);
-
-        context.fillStyle = "rgba(83, 109, 168, 0.82)";
-        context.font = "900 11px Inter, system-ui, sans-serif";
-        context.textAlign = "left";
-        context.fillText("t = " + formatValue(state.time, "s", 1), 14, 20);
-
-        if (state.mode === "dynamics" && params.dynamics.compare) {
-          var ghostGround = height * 0.42;
-          var mainGround = height * 0.76;
-          var worldToGhost = drawTrack(context, width, ghostGround, bounds, "Vergleich: doppelte Masse 2m");
-          var worldToMain = drawTrack(context, width, mainGround, bounds, "Messwagen: Masse m");
-          drawTrail(context, worldToGhost, ghostGround, function (sample) { return sample.ghostX; }, "rgba(185,111,73,0.52)");
-          drawTrail(context, worldToMain, mainGround, function (sample) { return sample.x; }, "rgba(85,116,184,0.55)");
-          drawCart(context, worldToGhost(values.ghostX), ghostGround, values.ghostMass, COLORS.orange, "2m", true);
-          var mainCart = drawCart(context, worldToMain(values.x), mainGround, params.dynamics.mass, COLORS.blue, "m", false);
-          drawArrow(context, worldToMain(values.x), mainCart.top - 18, values.forceRight, 6, COLORS.blueDark, "F→ " + formatValue(values.forceRight, "N", 0), false);
-          drawArrow(context, worldToMain(values.x), mainCart.top - 40, values.forceLeft, 6, COLORS.orangeDark, "F← " + formatValue(params.dynamics.forceLeft, "N", 0), false);
-          drawArrow(context, worldToMain(values.x), mainCart.top - 63, values.net, 6, COLORS.cyanDark, "Fᵣₑₛ,ₓ " + formatValue(values.net, "N", 0), true);
-        } else if (state.mode === "dynamics") {
-          var dynamicsGround = height * 0.72;
-          var worldToDynamics = drawTrack(context, width, dynamicsGround, bounds, "horizontale Bewegung");
-          drawTrail(context, worldToDynamics, dynamicsGround, function (sample) { return sample.x; }, "rgba(85,116,184,0.55)");
-          var dynamicsCart = drawCart(context, worldToDynamics(values.x), dynamicsGround, params.dynamics.mass, COLORS.blue, "Wagen", false);
-          drawArrow(context, worldToDynamics(values.x), dynamicsCart.top - 22, values.forceRight, 6, COLORS.blueDark, "F→ " + formatValue(values.forceRight, "N", 0), false);
-          drawArrow(context, worldToDynamics(values.x), dynamicsCart.top - 47, values.forceLeft, 6, COLORS.orangeDark, "F← " + formatValue(params.dynamics.forceLeft, "N", 0), false);
-          drawArrow(context, worldToDynamics(values.x), dynamicsCart.top - 72, values.net, 6, COLORS.cyanDark, "Fᵣₑₛ,ₓ " + formatValue(values.net, "N", 0), true);
-        } else if (state.mode === "inertia") {
-          var inertiaGround = height * 0.72;
-          var worldToInertia = drawTrack(context, width, inertiaGround, bounds, params.inertia.surface === "ideal" ? "ideale Bahn" : "raue Bahn");
-          drawTrail(context, worldToInertia, inertiaGround, function (sample) { return sample.x; }, "rgba(85,116,184,0.55)");
-          var inertiaX = worldToInertia(values.x);
-          var inertiaCart = drawCart(context, inertiaX, inertiaGround, params.inertia.mass, COLORS.blue, "Gleiter", false, true);
-          drawVerticalArrow(context, inertiaX, inertiaCart.centerY, values.normal, 1.2, COLORS.greenDark, "N");
-          drawVerticalArrow(context, inertiaX, inertiaCart.centerY, values.gravity, 1.2, COLORS.dark, "G");
-          drawArrow(context, inertiaX, inertiaCart.top - 36, values.friction, 22, COLORS.orangeDark, "Fᵣ " + formatValue(values.friction, "N", 1), false);
-          if (Math.abs(values.net) < EPSILON) {
-            context.fillStyle = "rgba(255,255,255,0.92)";
-            roundedRect(context, 14, height - 48, 202, 26, 13);
-            context.fill();
-            context.strokeStyle = "rgba(99,184,135,0.45)";
-            context.stroke();
-            context.fillStyle = COLORS.greenDark;
-            context.font = "900 10px Inter, system-ui, sans-serif";
-            context.textAlign = "center";
-            context.fillText("Fᵣₑₛ,ₓ = 0 N  ·  Fᵣₑₛ,ᵧ = 0 N", 115, height - 31);
-          }
-        } else {
-          var interactionGround = height * 0.72;
-          var worldToInteraction = drawTrack(context, width, interactionGround, bounds, "reibungsfreie Fläche");
-          drawTrail(context, worldToInteraction, interactionGround, function (sample) { return sample.xA; }, "rgba(85,116,184,0.5)");
-          drawTrail(context, worldToInteraction, interactionGround, function (sample) { return sample.xB; }, "rgba(185,111,73,0.5)");
-          var cartA = drawCart(context, worldToInteraction(values.xA), interactionGround, params.interaction.massA, COLORS.blue, "A", false);
-          var cartB = drawCart(context, worldToInteraction(values.xB), interactionGround, params.interaction.massB, COLORS.orange, "B", false);
-          var forceA = state.hasStarted ? values.forceA : values.plannedForceA;
-          var forceB = state.hasStarted ? values.forceB : values.plannedForceB;
-          var dashed = !state.hasStarted;
-          drawArrow(context, worldToInteraction(values.xA), cartA.top - 28, forceA, 0.27, COLORS.cyanDark, "B auf A", dashed);
-          drawArrow(context, worldToInteraction(values.xB), cartB.top - 28, forceB, 0.27, COLORS.cyanDark, "A auf B", dashed);
-          if (!state.hasStarted) {
-            context.fillStyle = COLORS.muted;
-            context.font = "800 10px Inter, system-ui, sans-serif";
-            context.textAlign = "center";
-            context.fillText("gestrichelt: Kräfte beim Start", width / 2, 24);
-          }
-        }
-
-        updateStageAccessibility(values);
-      }
-
-      function updateStageAccessibility(values) {
-        var label;
-        if (state.mode === "inertia") {
-          label = "Trägheitsgleiter bei t gleich " + formatNumber(state.time, 1) + " Sekunden, Geschwindigkeit " + formatNumber(values.v, 2) + " Meter pro Sekunde. Normalkraft und Gewichtskraft greifen im Mittelpunkt an. Die resultierende Kraft hat die x-Komponente " + formatNumber(values.net, 1) + " Newton und die y-Komponente " + formatNumber(values.netY, 1) + " Newton.";
-          els.stageKey.innerHTML = "<span><i style='background:" + COLORS.greenDark + "'></i>Normalkraft</span><span><i style='background:" + COLORS.dark + "'></i>Gewichtskraft</span><span><i style='background:" + COLORS.orangeDark + "'></i>Widerstand</span>";
-        } else if (state.mode === "dynamics") {
-          label = "Kraft-Masse-Wagen bei t gleich " + formatNumber(state.time, 1) + " Sekunden. Die resultierende Kraft hat die x-Komponente " + formatNumber(values.net, 1) + " Newton und die y-Komponente " + formatNumber(values.netY, 1) + " Newton. Beschleunigung " + formatNumber(values.a, 2) + " Meter pro Sekunde zum Quadrat.";
-          els.stageKey.innerHTML = "<span><i style='background:" + COLORS.blueDark + "'></i>Kraft rechts</span><span><i style='background:" + COLORS.orangeDark + "'></i>Kraft links</span><span><i style='background:" + COLORS.cyanDark + "'></i>F<sub>res,x</sub> gestrichelt</span>";
-        } else {
-          label = "Zwei Skater nach einem Abstoß. Skater A hat Geschwindigkeit " + formatNumber(values.vA, 2) + ", Skater B " + formatNumber(values.vB, 2) + " Meter pro Sekunde. Die Wechselwirkungskräfte sind gleich groß und entgegengesetzt.";
-          els.stageKey.innerHTML = "<span><i style='background:" + COLORS.blue + "'></i>Körper A</span><span><i style='background:" + COLORS.orange + "'></i>Körper B</span><span><i style='background:" + COLORS.cyanDark + "'></i>Wechselwirkungspaar</span>";
-        }
-        els.experimentCanvas.setAttribute("aria-label", label);
-      }
-
-      function samplesUntilCurrent() {
-        var end = Math.max(state.time, 0);
-        var count = end === 0 ? 1 : Math.min(241, Math.max(2, Math.ceil(end / 0.05) + 1));
-        var samples = [];
-        for (var i = 0; i < count; i += 1) {
-          var t = count === 1 ? 0 : end * i / (count - 1);
-          samples.push(valuesAt(state.mode, t));
-        }
-        return samples;
-      }
-
-      function niceLimit(raw, fallback) {
-        var value = Math.max(raw, fallback || 1, 0.001);
-        var power = Math.pow(10, Math.floor(Math.log(value) / Math.LN10));
-        var normalized = value / power;
-        if (normalized <= 1) return power;
-        if (normalized <= 2) return 2 * power;
-        if (normalized <= 5) return 5 * power;
-        return 10 * power;
-      }
-
-      function drawPlotPanel(context, rect, samples, config) {
-        var left = rect.x + 37;
-        var right = rect.x + rect.width - 8;
-        var top = rect.y + 20;
-        var bottom = rect.y + rect.height - 18;
-        var maxAbs = config.minimum || 1;
-        config.series.forEach(function (series) {
-          samples.forEach(function (sample) {
-            maxAbs = Math.max(maxAbs, Math.abs(series.get(sample)));
-          });
-        });
-        var limit = niceLimit(maxAbs * 1.08, config.minimum || 1);
-        var mapX = function (t) { return left + t / MAX_TIME * (right - left); };
-        var mapY = function (value) { return top + (limit - value) / (2 * limit) * (bottom - top); };
-
-        context.save();
-        context.fillStyle = "#fbfcff";
-        roundedRect(context, rect.x, rect.y, rect.width, rect.height, 10);
-        context.fill();
-        context.strokeStyle = "#e3e8f1";
-        context.lineWidth = 1;
-        context.stroke();
-        context.font = "900 10px Inter, system-ui, sans-serif";
-        context.fillStyle = COLORS.dark;
-        context.textAlign = "left";
-        context.fillText(config.title, rect.x + 8, rect.y + 13);
-        context.font = "700 8px Inter, system-ui, sans-serif";
-        context.fillStyle = COLORS.muted;
-        context.textAlign = "right";
-        context.fillText(config.unit, right, rect.y + 13);
-
-        [-1, 0, 1].forEach(function (fraction) {
-          var y = mapY(fraction * limit);
-          context.strokeStyle = fraction === 0 ? "#bdc8d8" : "#e7ebf2";
-          context.beginPath();
-          context.moveTo(left, y);
-          context.lineTo(right, y);
-          context.stroke();
-          context.fillStyle = COLORS.muted;
-          context.textAlign = "right";
-          context.fillText(formatNumber(fraction * limit, limit < 2 ? 1 : 0), left - 5, y + 3);
-        });
-        [0, 3, 6, 9, 12].forEach(function (t) {
-          var x = mapX(t);
-          context.strokeStyle = "#edf0f5";
-          context.beginPath();
-          context.moveTo(x, top);
-          context.lineTo(x, bottom);
-          context.stroke();
-          context.fillStyle = COLORS.muted;
-          context.textAlign = "center";
-          context.fillText(String(t), x, bottom + 12);
-        });
-
-        context.save();
-        context.beginPath();
-        context.rect(left, top, right - left, bottom - top);
-        context.clip();
-        config.series.forEach(function (series) {
-          context.beginPath();
-          context.strokeStyle = series.color;
-          context.lineWidth = 2.2;
-          context.lineJoin = "round";
-          context.lineCap = "round";
-          if (series.dashed) context.setLineDash([6, 4]);
-          samples.forEach(function (sample, index) {
-            var x = mapX(sample.t);
-            var y = mapY(series.get(sample));
-            if (index === 0) context.moveTo(x, y);
-            else context.lineTo(x, y);
-          });
-          context.stroke();
-          context.setLineDash([]);
-          if (samples.length === 1) {
-            context.beginPath();
-            context.arc(mapX(samples[0].t), mapY(series.get(samples[0])), 2.8, 0, Math.PI * 2);
-            context.fillStyle = series.color;
-            context.fill();
-          }
-        });
-        context.restore();
-        context.restore();
-      }
-
-      function renderPlot() {
-        var fitted = fitCanvas(els.historyCanvas);
-        var context = fitted.ctx;
-        var width = fitted.width;
-        var height = fitted.height;
-        var samples = samplesUntilCurrent();
-        var gap = 7;
-        var panelHeight = (height - gap) / 2;
-        var configs;
-        var legends;
-
-        context.clearRect(0, 0, width, height);
-        if (state.mode === "inertia") {
-          configs = [
-            { title: "Geschwindigkeit", unit: "v [m/s]", minimum: 2, series: [{ color: COLORS.blueDark, get: function (s) { return s.v; } }] },
-            { title: "Resultierende Kraft (x-Komponente)", unit: "Fᵣₑₛ,ₓ [N]", minimum: 1, series: [{ color: COLORS.cyanDark, get: function (s) { return s.net; } }] }
-          ];
-          legends = [{ label: "Gleiter", color: COLORS.blueDark }, { label: "F<sub>res,x</sub>", color: COLORS.cyanDark }];
-          els.historyCanvas.setAttribute("aria-label", "Diagramme der Geschwindigkeit und der x-Komponente der resultierenden Kraft über der Zeit.");
-        } else if (state.mode === "dynamics") {
-          var velocitySeries = [{ color: COLORS.blueDark, get: function (s) { return s.v; } }];
-          var accelerationSeries = [{ color: COLORS.cyanDark, get: function (s) { return s.a; } }];
-          legends = [{ label: "Wagen m", color: COLORS.blueDark }, { label: "Beschleunigung", color: COLORS.cyanDark }];
-          if (params.dynamics.compare) {
-            velocitySeries.push({ color: COLORS.orangeDark, dashed: true, get: function (s) { return s.ghostV; } });
-            accelerationSeries.push({ color: COLORS.orangeDark, dashed: true, get: function (s) { return s.ghostA; } });
-            legends.push({ label: "Vergleich 2m", color: COLORS.orangeDark });
-          }
-          configs = [
-            { title: "Geschwindigkeit", unit: "v [m/s]", minimum: 2, series: velocitySeries },
-            { title: "Beschleunigung", unit: "a [m/s²]", minimum: 1, series: accelerationSeries }
-          ];
-          els.historyCanvas.setAttribute("aria-label", "Diagramme der Geschwindigkeit und Beschleunigung des Wagens über der Zeit.");
-        } else {
-          configs = [
-            { title: "Wechselwirkungskräfte", unit: "F [N]", minimum: 50, series: [
-              { color: COLORS.blueDark, get: function (s) { return s.forceA; } },
-              { color: COLORS.orangeDark, get: function (s) { return s.forceB; } }
-            ] },
-            { title: "Impulse", unit: "p [kg·m/s]", minimum: 20, series: [
-              { color: COLORS.blueDark, get: function (s) { return s.pA; } },
-              { color: COLORS.orangeDark, get: function (s) { return s.pB; } }
-            ] }
-          ];
-          legends = [{ label: "Körper A", color: COLORS.blueDark }, { label: "Körper B", color: COLORS.orangeDark }];
-          els.historyCanvas.setAttribute("aria-label", "Diagramme der entgegengesetzten Wechselwirkungskräfte und Impulse beider Skater.");
-        }
-
-        drawPlotPanel(context, { x: 0, y: 0, width: width, height: panelHeight }, samples, configs[0]);
-        drawPlotPanel(context, { x: 0, y: panelHeight + gap, width: width, height: panelHeight }, samples, configs[1]);
-        els.plotLegend.innerHTML = legends.map(function (item) {
-          return "<span style='--legend-color:" + item.color + "'>" + item.label + "</span>";
-        }).join("");
-      }
-
-      function renderQuiz() {
-        var quizState = state.quiz[state.mode];
-        var questions = QUIZZES[state.mode];
-        var question = questions[quizState.index];
-        var completed = quizState.index + (quizState.answered ? 1 : 0);
-        var progress = completed / questions.length * 100;
-        els.quizScore.textContent = quizState.score + " / " + questions.length;
-        els.quizCounter.textContent = "Frage " + (quizState.index + 1) + " von " + questions.length;
-        els.quizKind.textContent = question.kind;
-        els.quizQuestion.textContent = question.question;
-        els.quizProgress.style.width = progress + "%";
-        els.quizProgressTrack.setAttribute("aria-valuenow", String(Math.round(progress)));
-        els.quizAnswers.innerHTML = question.answers.map(function (answer, index) {
-          var className = "answer-button";
-          if (quizState.answered && index === question.correct) className += " correct";
-          if (quizState.answered && index === quizState.selected && index !== question.correct) className += " wrong";
-          return "<button class='" + className + "' type='button' data-answer='" + index + "'" + (quizState.answered ? " disabled" : "") + ">" + answer + "</button>";
-        }).join("");
-        if (quizState.answered) {
-          var correct = quizState.selected === question.correct;
-          els.quizFeedback.className = "quiz-feedback " + (correct ? "good" : "bad");
-          els.quizFeedback.innerHTML = "<strong>" + (correct ? "Richtig." : "Noch nicht.") + "</strong> " + question.explanation;
-          els.nextQuestion.disabled = false;
-          els.nextQuestion.textContent = quizState.index === questions.length - 1 ? "Quiz neu starten" : "Nächste Frage";
-        } else {
-          els.quizFeedback.className = "quiz-feedback";
-          els.quizFeedback.textContent = "Wähle eine Antwort. Du erhältst sofort eine Begründung.";
-          els.nextQuestion.disabled = true;
-          els.nextQuestion.textContent = "Nächste Frage";
-        }
-      }
-
-      function answerQuiz(index) {
-        var quizState = state.quiz[state.mode];
-        var question = QUIZZES[state.mode][quizState.index];
-        if (quizState.answered) return;
-        quizState.answered = true;
-        quizState.selected = index;
-        if (index === question.correct) quizState.score += 1;
-        renderQuiz();
-        els.quizFeedback.focus();
-      }
-
-      function nextQuizQuestion() {
-        var quizState = state.quiz[state.mode];
-        var questions = QUIZZES[state.mode];
-        if (!quizState.answered) return;
-        if (quizState.index >= questions.length - 1) {
-          quizState.index = 0;
-          quizState.score = 0;
-        } else {
-          quizState.index += 1;
-        }
-        quizState.answered = false;
-        quizState.selected = -1;
-        renderQuiz();
-      }
-
-      function renderAll() {
-        var values = valuesAt(state.mode, state.time);
-        updateTransport();
-        renderMetrics(values);
-        renderAnalysis(values);
-        drawStage(values);
-        renderPlot();
-      }
-
-      function handleControlInput(event) {
-        var input = event.target.closest("[data-param]");
-        if (!input) return;
-        var key = input.getAttribute("data-param");
-        params[state.mode][key] = Number(input.value);
-        var output = els.controlsBody.querySelector("[data-output='" + key + "']");
-        if (output) output.textContent = formatValue(Number(input.value), key === "duration" ? "s" : (key.indexOf("mass") === 0 ? "kg" : key === "v0" ? "m/s" : "N"), Number(input.step) < 1 ? 1 : 0);
-        els.controlsBody.querySelectorAll(".preset-button").forEach(function (button) { button.classList.remove("active"); });
-        resetSimulation(false);
-      }
-
-      function handleControlClick(event) {
-        var presetButton = event.target.closest("[data-preset]");
-        var surfaceButton = event.target.closest("[data-surface]");
-        if (presetButton) {
-          var preset = PRESETS[state.mode].find(function (item) { return item.id === presetButton.getAttribute("data-preset"); });
-          if (preset) {
-            Object.keys(preset.values).forEach(function (key) { params[state.mode][key] = preset.values[key]; });
-            renderControls();
-            resetSimulation(false);
-            els.simulationStatus.textContent = "Versuchsvorschlag " + preset.label + " geladen.";
-          }
-          return;
-        }
-        if (surfaceButton && state.mode === "inertia") {
-          params.inertia.surface = surfaceButton.getAttribute("data-surface");
-          renderControls();
-          resetSimulation(false);
-        }
-      }
-
-      function bindEvents() {
-        els.axiomPicker.addEventListener("click", function (event) {
-          var button = event.target.closest("[data-mode]");
-          if (button) selectMode(button.getAttribute("data-mode"), false);
-        });
-        els.axiomPicker.addEventListener("keydown", function (event) {
-          var buttons = Array.prototype.slice.call(els.axiomPicker.querySelectorAll(".axiom-button"));
-          var current = buttons.indexOf(document.activeElement);
-          if (current < 0) return;
-          var next = current;
-          if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (current + 1) % buttons.length;
-          else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (current - 1 + buttons.length) % buttons.length;
-          else if (event.key === "Home") next = 0;
-          else if (event.key === "End") next = buttons.length - 1;
-          else return;
-          event.preventDefault();
-          selectMode(buttons[next].getAttribute("data-mode"), true);
-        });
-        els.controlsBody.addEventListener("input", handleControlInput);
-        els.controlsBody.addEventListener("click", handleControlClick);
-        els.controlsBody.addEventListener("change", function (event) {
-          var toggle = event.target.closest("[data-toggle='compare']");
-          if (!toggle || state.mode !== "dynamics") return;
-          params.dynamics.compare = toggle.checked;
-          resetSimulation(false);
-        });
-        els.playButton.addEventListener("click", toggleSimulation);
-        els.stepButton.addEventListener("click", stepSimulation);
-        els.resetButton.addEventListener("click", function () { resetSimulation(true); });
-        els.timeSlider.addEventListener("input", function () {
-          pauseSimulation();
-          state.time = clamp(Number(els.timeSlider.value), 0, MAX_TIME);
-          state.hasStarted = state.time > 0;
-          renderAll();
-        });
-        els.speedSelect.addEventListener("change", function () { state.playback = Number(els.speedSelect.value); });
-        els.quizAnswers.addEventListener("click", function (event) {
-          var button = event.target.closest("[data-answer]");
-          if (button) answerQuiz(Number(button.getAttribute("data-answer")));
-        });
-        els.nextQuestion.addEventListener("click", nextQuizQuestion);
-        window.addEventListener("resize", renderAll);
-        document.addEventListener("visibilitychange", function () {
-          if (document.hidden && state.running) pauseSimulation();
-        });
-        if (window.ResizeObserver) {
-          var observer = new ResizeObserver(function () { renderAll(); });
-          observer.observe(els.experimentCanvas);
-          observer.observe(els.historyCanvas);
-        }
-      }
-
-      setupBackLink();
-      bindEvents();
-      selectMode(state.mode, false);
+        selectMode(query.get("axiom") === "2" ? 2 : query.get("axiom") === "3" ? 3 : 1);
+      }());
+    }());
+  </script>
+  <script>
+    (function () {
+      var check = document.getElementById("checkLink");
+      check.addEventListener("click", function () {
+        var here = new URLSearchParams(window.location.search);
+        var target = new URLSearchParams();
+        ["from", "level"].forEach(function (key) { if (here.get(key)) target.set(key, here.get(key)); });
+        check.href = check.getAttribute("href").split("?")[0] + (target.toString() ? "?" + target.toString() : "");
+      });
+      var full = document.getElementById("fullscreenButton");
+      if (!document.fullscreenEnabled) { full.hidden = true; return; }
+      full.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        full.textContent = document.fullscreenElement ? "Vollbild beenden" : "Vollbild";
+      });
     }());
   </script>
 </body>

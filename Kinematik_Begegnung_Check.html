@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f3f5f8" />
+  <title>Begegnen und Überholen · Verständnis-Check</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFzLWdyYWRpZW50IiB4MT0iOCIgeTE9IjgiIHgyPSI1NiIgeTI9IjU2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM2ZjgzZDYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzU2YjhiMiIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2FzLWdyYWRpZW50KSIgLz4KICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjE1IiByPSIxMCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC4xMyIgLz4KICA8dGV4dCB4PSIzMSIgeT0iNDIiIGZpbGw9IiNmZmZmZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iLTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFTPC90ZXh0Pgo8L3N2Zz4K">
+  <style>
+    /* Gemeinsame Gestaltung der Labore: grosse Bühne, wenige Regler, beamertauglich. */
+    :root {
+      --bg: #f3f5f8; --surface: #ffffff; --card: #ffffff; --card-solid: #ffffff;
+      --text: #1f2b3d; --dark: #1f2b3d; --muted: #586579; --line: #dce2ea;
+      --blue: #3f6fc4; --blue-dark: #2c57a5; --blue-soft: #e9f0fb;
+      --green: #3f9a6b; --green-dark: #2a7a50; --orange: #d9824f; --orange-dark: #b05c2a;
+      --cyan: #3b93a6; --cyan-dark: #1f7486; --red: #cf6a5a; --red-dark: #ab4535;
+      --purple: #8a68b8; --purple-dark: #68479a; --yellow: #d6a13c; --yellow-dark: #8d6212;
+      --force-weight: #b64c38; --force-normal: #4969b2; --force-tension: #28754d;
+      --force-friction: #70479e; --force-applied: #986000; --force-resultant: #176c7c; --force-component: #596980;
+      --radius: 0.875rem;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { font-size: 100%; }
+    html, body { margin: 0; min-height: 100%; }
+    @media (min-width: 1500px) and (min-height: 800px) { html { font-size: clamp(16PX, 1.04vw, 22PX); } }
+    body {
+      color: var(--text); background: var(--bg); line-height: 1.4;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    :focus-visible { outline: 3px solid rgba(63, 111, 196, 0.45); outline-offset: 2px; }
+    sub { font-size: 0.72em; line-height: 0; vertical-align: -0.3em; }
+    .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+      overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+
+    .app-shell { max-width: 2400px; margin: 0 auto; padding: 0.75rem 1rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+
+    /* Kopfzeile: Titel, Themen, Aktionen */
+    .app-header { display: flex; align-items: center; gap: 0.75rem 1.125rem; flex-wrap: wrap; }
+    .app-header h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; white-space: nowrap; }
+    .back-link { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; color: var(--muted);
+      text-decoration: none; font-size: 1.25rem; }
+    .back-link:hover { background: #e6eaf0; color: var(--text); }
+    .title-wrap { display: flex; align-items: center; gap: 6px; }
+    .level-picker { display: flex; max-width: 100%; gap: 4px; padding: 4px; border-radius: 0.75rem; background: #e6eaf0; overflow-x: auto; scrollbar-width: none; }
+    .level-button { min-height: 2.5rem; padding: 6px 1rem; border: 0; border-radius: 9px; background: transparent; color: var(--muted);
+      font-weight: 600; white-space: nowrap; }
+    .level-button:hover { color: var(--text); }
+    .level-button[aria-checked="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .quiet-button { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 6px 0.875rem; border: 1px solid var(--line);
+      border-radius: 0.625rem; background: #fff; color: var(--blue-dark); font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .quiet-button:hover { border-color: #b4c2d8; }
+
+    /* Arbeitsfläche */
+    .workspace { display: grid; grid-template-columns: 18.5rem minmax(0, 1fr); gap: 0.75rem; min-height: 0; }
+    .main-column { display: grid; gap: 0.75rem; min-width: 0; min-height: 0; }
+    .panel { min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .controls-panel { display: flex; flex-direction: column; }
+    .panel-scroll { padding: 1rem; overflow: hidden auto; min-height: 0; scrollbar-width: thin; }
+    .stage-title { display: flex; align-items: baseline; gap: 8px 1.25rem; flex-wrap: wrap; }
+
+    /* Regler */
+    .control-stack { display: grid; gap: 1.125rem; }
+    .control-top { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; }
+    .control-top > :first-child { min-width: 0; }
+    .control-label { font-weight: 600; font-size: 0.95rem; hyphens: auto; -webkit-hyphens: auto; }
+    .control-label small { display: none; }
+    .value-chip { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input[type="range"] { width: 100%; height: 1.75rem; margin: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; --thumb: var(--blue); }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.375rem; height: 1.375rem; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="range"]::-moz-range-thumb { width: 1.0625rem; height: 1.0625rem; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="checkbox"] { width: 1.125rem; height: 1.125rem; accent-color: var(--blue); }
+    input[type="number"], select { min-height: 2.25rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; }
+    select { width: 100%; }
+    .switch-row { display: flex; align-items: center; gap: 0.625rem; font-weight: 500; cursor: pointer; }
+    .preset-label { display: none; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.125rem; }
+    .preset-button { min-height: 2.25rem; padding: 5px 0.75rem; border: 1px solid var(--line); border-radius: 62.4375rem; background: #fff; font-size: 0.9rem; font-weight: 500; }
+    .preset-button:hover { border-color: #a9b9d3; }
+    .preset-button.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+    .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 0.625rem; background: #e9edf2; }
+    .segmented button { min-height: 2.25rem; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+    .segmented button[aria-pressed="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+
+    /* Abspielen */
+    .transport { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0.625rem 0.875rem; border-top: 1px solid var(--line); }
+    .transport-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 2.625rem; padding: 6px 0.875rem;
+      border: 1px solid var(--line); border-radius: 0.625rem; background: #fff; font-weight: 600; white-space: nowrap; }
+    .transport-button:hover, .secondary-button:hover { border-color: #a9b9d3; }
+    .transport-button.primary { min-width: 7rem; border-color: var(--blue); background: var(--blue); color: #fff; }
+    .transport-button.primary:hover { background: var(--blue-dark); }
+    .transport-spacer { flex: 1; }
+    .time-control { display: flex; align-items: center; gap: 0.625rem; flex: 1 1 10rem; min-width: 0; }
+    .time-control output, .time-readout { min-width: 3.625rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+    .speed-select { width: auto; min-height: 2.625rem; }
+
+    /* Messwerte */
+    .metric-grid { display: flex; flex-wrap: wrap; gap: 6px 1.625rem; }
+    .metric { white-space: nowrap; }
+    .metric span:first-child { color: var(--muted); font-size: 0.86rem; }
+    .metric strong, .metric-value { display: block; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .formula-badge { margin-left: auto; font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 1.12rem; color: var(--blue-dark); white-space: nowrap; }
+
+    details.more { border-top: 1px solid var(--line); margin-top: 1.125rem; padding-top: 0.75rem; }
+    details.more summary { cursor: pointer; font-weight: 600; color: var(--blue-dark); }
+    details.more p { margin: 8px 0 0; font-size: 0.92rem; }
+
+    @media (min-width: 1000px) and (min-height: 600px) {
+      .app-shell { height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
+    }
+    @media (max-width: 999px) {
+      .workspace { display: flex; flex-direction: column; }
+      .workspace > .main-column { order: -1; }
+      .panel-scroll { overflow: visible; }
+      .control-stack { grid-template-columns: repeat(auto-fit, minmax(14.375rem, 1fr)); }
+      .formula-badge { margin-left: 0; }
+    }
+    @media (max-width: 620px) {
+      .app-shell { padding: 8px; }
+      .header-actions { margin-left: 0; }
+      .level-picker { width: 100%; }
+      .level-button { padding-inline: 0.6875rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    /* Verständnis-Check */
+    .shell { width: min(56.25rem, calc(100vw - 2rem)); margin: 0 auto; padding: 0.75rem 0 3rem; }
+    .level-picker { order: 3; width: 100%; }
+    .level-button { flex: 1 0 auto; }
+    .lead { margin: 0.875rem 0 0; color: var(--muted); }
+    .progress { position: sticky; top: 0; z-index: 5; margin: 0.875rem 0; padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line); border-radius: var(--radius); display: flex; align-items: center; gap: 0.875rem; font-weight: 600; }
+    .bar { flex: 1; height: 8px; background: #e2e7ee; border-radius: 6.1875rem; overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 0; background: var(--blue); transition: width 0.3s; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 0.875rem; }
+    .qhead { display: flex; gap: 0.625rem; align-items: baseline; margin-bottom: 6px; color: var(--muted); font-size: 0.92rem; font-weight: 600; }
+    .qnum { color: var(--blue-dark); }
+    .qtext { font-size: 1.2rem; line-height: 1.4; margin: 0 0 0.875rem; }
+    .given { color: var(--muted); font-size: 1.05rem; margin: 0 0 6px; }
+    .sketch { display: flex; flex-direction: column; align-items: center; margin: 4px 0 1rem; }
+    .sketch svg { width: 100%; max-width: 28.75rem; height: auto; }
+    .solcap { font-size: 0.9rem; color: var(--green-dark); font-weight: 600; margin-top: 2px; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .options.tf button { flex: 1 1 8.75rem; text-align: center; font-weight: 700; }
+    .options.mc { flex-direction: column; }
+    .options button { text-align: left; padding: 0.75rem 1rem; border-radius: 0.625rem; border: 1.5px solid var(--line); background: #fff;
+      font-size: 1.05rem; font-weight: 500; opacity: 1; transition: border-color 0.15s, background 0.15s; }
+    .options button:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+    .options button:disabled { cursor: default; }
+    .options button.correct { border-color: var(--green-dark); background: #e8f5ee; }
+    .options button.wrong { border-color: var(--red-dark); background: #fbebe8; }
+    .options button.dim { opacity: 0.55; }
+    .feedback { display: none; margin-top: 0.875rem; padding: 0.75rem 1rem; border-radius: 0.625rem; font-size: 1.05rem; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #e8f5ee; }
+    .feedback.no { background: #fbebe8; }
+    .feedback strong { display: block; margin-bottom: 2px; }
+    .result { text-align: center; }
+    .result h2 { margin: 0 0 6px; font-size: 1.4rem; }
+    .result p { margin: 0 0 0.875rem; color: var(--muted); }
+    .reset { min-height: 2.75rem; padding: 8px 1.25rem; border-radius: 0.625rem; border: none; background: var(--blue); color: #fff; font-weight: 700; }
+    .reset:hover { background: var(--blue-dark); }
+    i.v { font-family: "Cambria Math", Cambria, Georgia, serif; }
+    @media (max-width: 620px) { .app-header:not(:has(.level-picker)) { flex-wrap: nowrap; } .title-wrap { min-width: 0; } .title-wrap h1 { white-space: normal; font-size: 1.15rem; line-height: 1.25; } .card { padding: 16px; } .qtext { font-size: 1.1rem; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="app-header">
+      <div class="title-wrap">
+        <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/" title="Zurück zur Physik-Seite" aria-label="Zurück zur Physik-Seite">←</a>
+        <h1>Begegnen und Überholen: Verständnis-Check</h1>
+      </div>
+      <div class="header-actions"><a class="quiet-button" id="labLink" href="Kinematik_Begegnung.html">Zum Labor</a></div>
+    </header>
+    <div class="progress" aria-live="polite">
+      <span id="progressText">0 von 0 beantwortet</span>
+      <div class="bar"><span id="progressBar"></span></div>
+      <span id="scoreText">0 richtig</span>
+    </div>
+    <main id="quiz"></main>
+    <section class="card result" id="result" hidden>
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+      <button class="reset" id="resetBtn" type="button">Nochmals von vorne</button>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Fragen ----------
+    var QUESTIONS = [
+      {"type": "mc", "kind": "Diagramm lesen", "text": "Was bedeutet der Schnittpunkt zweier x-t-Linien?", "options": ["Beide sind zur selben Zeit am selben Ort.", "Beide haben dort dieselbe Geschwindigkeit.", "Beide wechseln dort ihre Richtung."], "correct": 0, "explain": "Am Schnittpunkt stimmen sowohl die Zeit- als auch die Ortskoordinate beider Objekte überein.", "svg": "<svg viewBox='0 0 240 72' preserveAspectRatio='xMidYMid meet' aria-hidden='true'><defs><marker id='quizArrow' markerWidth='5' markerHeight='5' refX='4' refY='2.5' orient='auto'><path d='M0,0 L5,2.5 L0,5 Z' fill='#8794a8' /></marker></defs><path d='M 28 62 V 8' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 36 H 231' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 14 H 228 M 28 58 H 228' fill='none' stroke='#e7ebf2' stroke-width='1' stroke-dasharray='4 4' /><text x='23' y='39' text-anchor='end' fill='#68768d' font-size='7.5' font-weight='800'>0</text><text x='229' y='32' text-anchor='end' fill='#68768d' font-size='8' font-weight='900'>t</text><text x='10' y='13' fill='#68768d' font-size='8' font-weight='900'>x</text><path d='M 36 54 L 218 14' fill='none' stroke='#5574b8' stroke-width='3' /><path d='M 36 17 L 218 49' fill='none' stroke='#b96f49' stroke-width='3' /><circle cx='129.5' cy='33.4' r='4' fill='#fff' stroke='#39845b' stroke-width='2.5' /><text x='216' y='12' text-anchor='end' fill='#5574b8' font-size='7.5' font-weight='900'>x<tspan baseline-shift='sub' font-size='72%'>A</tspan></text><text x='216' y='58' text-anchor='end' fill='#b96f49' font-size='7.5' font-weight='900'>x<tspan baseline-shift='sub' font-size='72%'>B</tspan></text></svg>"},
+      {"type": "mc", "kind": "Diagramm lesen", "text": "Was bedeuten parallele x-t-Linien?", "options": ["Der Abstand wird immer grösser.", "Die Geschwindigkeiten sind gleich und der Abstand bleibt konstant.", "Die Objekte treffen sich am Ende."], "correct": 1, "explain": "Gleiche Steigungen bedeuten gleiche Geschwindigkeiten. Der vertikale Abstand der Linien bleibt gleich.", "svg": "<svg viewBox='0 0 240 72' preserveAspectRatio='xMidYMid meet' aria-hidden='true'><defs><marker id='quizArrow' markerWidth='5' markerHeight='5' refX='4' refY='2.5' orient='auto'><path d='M0,0 L5,2.5 L0,5 Z' fill='#8794a8' /></marker></defs><path d='M 28 62 V 8' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 36 H 231' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 14 H 228 M 28 58 H 228' fill='none' stroke='#e7ebf2' stroke-width='1' stroke-dasharray='4 4' /><text x='23' y='39' text-anchor='end' fill='#68768d' font-size='7.5' font-weight='800'>0</text><text x='229' y='32' text-anchor='end' fill='#68768d' font-size='8' font-weight='900'>t</text><text x='10' y='13' fill='#68768d' font-size='8' font-weight='900'>x</text><path d='M 36 47 L 218 18' fill='none' stroke='#5574b8' stroke-width='3' /><path d='M 36 57 L 218 28' fill='none' stroke='#b96f49' stroke-width='3' /><text x='216' y='15' text-anchor='end' fill='#5574b8' font-size='7.5' font-weight='900'>x<tspan baseline-shift='sub' font-size='72%'>A</tspan></text><text x='216' y='39' text-anchor='end' fill='#b96f49' font-size='7.5' font-weight='900'>x<tspan baseline-shift='sub' font-size='72%'>B</tspan></text></svg>"},
+      {"type": "mc", "kind": "Neuer Fall", "text": "A startet hinter B, seine x-t-Linie ist aber steiler. Was geschieht?", "options": ["Beide wechseln die Richtung.", "B wird plötzlich beschleunigt.", "A holt B am Schnittpunkt ein."], "correct": 2, "explain": "Die steilere Linie gehört zur grösseren Geschwindigkeit. Ihr Schnittpunkt ist der Zeitpunkt des Einholens.", "svg": "<svg viewBox='0 0 240 72' preserveAspectRatio='xMidYMid meet' aria-hidden='true'><defs><marker id='quizArrow' markerWidth='5' markerHeight='5' refX='4' refY='2.5' orient='auto'><path d='M0,0 L5,2.5 L0,5 Z' fill='#8794a8' /></marker></defs><path d='M 28 62 V 8' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 36 H 231' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 14 H 228 M 28 58 H 228' fill='none' stroke='#e7ebf2' stroke-width='1' stroke-dasharray='4 4' /><text x='23' y='39' text-anchor='end' fill='#68768d' font-size='7.5' font-weight='800'>0</text><text x='229' y='32' text-anchor='end' fill='#68768d' font-size='8' font-weight='900'>t</text><text x='10' y='13' fill='#68768d' font-size='8' font-weight='900'>x</text><path d='M 36 55 L 218 13' fill='none' stroke='#5574b8' stroke-width='3' /><path d='M 36 29 L 218 20' fill='none' stroke='#b96f49' stroke-width='3' /><circle cx='179.4' cy='21.9' r='4' fill='#fff' stroke='#39845b' stroke-width='2.5' /><text x='45' y='57' fill='#5574b8' font-size='7.5' font-weight='900'>x<tspan baseline-shift='sub' font-size='72%'>A</tspan></text><text x='45' y='26' fill='#b96f49' font-size='7.5' font-weight='900'>x<tspan baseline-shift='sub' font-size='72%'>B</tspan></text></svg>"},
+      {"type": "tf", "kind": "Wahr oder falsch?", "text": "A und B haben im v-t-Diagramm dieselbe Linie. Sie sind also immer am selben Ort.", "answer": false, "explain": "Das v-t-Diagramm zeigt nur, dass beide gleich schnell in dieselbe Richtung fahren. Startet B weiter vorne, bleibt B immer gleich weit vorne. Den Ort liest man im x-t-Diagramm ab.", "svg": "<svg viewBox=\"0 0 340 178\" role=\"img\" aria-label=\"v-t-Diagramm\"><line x1=\"108.5\" y1=\"24\" x2=\"108.5\" y2=\"146\" stroke=\"#e7ebf2\"/><line x1=\"171.0\" y1=\"24\" x2=\"171.0\" y2=\"146\" stroke=\"#e7ebf2\"/><line x1=\"233.5\" y1=\"24\" x2=\"233.5\" y2=\"146\" stroke=\"#e7ebf2\"/><line x1=\"296.0\" y1=\"24\" x2=\"296.0\" y2=\"146\" stroke=\"#e7ebf2\"/><line x1=\"46\" y1=\"146.0\" x2=\"296\" y2=\"146.0\" stroke=\"#e7ebf2\"/><line x1=\"46\" y1=\"111.1\" x2=\"296\" y2=\"111.1\" stroke=\"#e7ebf2\"/><line x1=\"46\" y1=\"76.3\" x2=\"296\" y2=\"76.3\" stroke=\"#e7ebf2\"/><line x1=\"46\" y1=\"41.4\" x2=\"296\" y2=\"41.4\" stroke=\"#e7ebf2\"/><path d=\"M46 150V12M42 146.0 H310\" fill=\"none\" stroke=\"#4d5a6e\" stroke-width=\"1.5\"/><path d=\"M46 6l-4 9h8zM318 146.0l-9 -4v8z\" fill=\"#4d5a6e\"/><text x=\"108.5\" y=\"161.0\" text-anchor=\"middle\" font-size=\"11\" fill=\"#4d5a6e\">2</text><text x=\"171.0\" y=\"161.0\" text-anchor=\"middle\" font-size=\"11\" fill=\"#4d5a6e\">4</text><text x=\"233.5\" y=\"161.0\" text-anchor=\"middle\" font-size=\"11\" fill=\"#4d5a6e\">6</text><text x=\"296.0\" y=\"161.0\" text-anchor=\"middle\" font-size=\"11\" fill=\"#4d5a6e\">8</text><text x=\"40\" y=\"150.0\" text-anchor=\"end\" font-size=\"11\" fill=\"#4d5a6e\">0</text><text x=\"40\" y=\"115.1\" text-anchor=\"end\" font-size=\"11\" fill=\"#4d5a6e\">2</text><text x=\"40\" y=\"80.3\" text-anchor=\"end\" font-size=\"11\" fill=\"#4d5a6e\">4</text><text x=\"40\" y=\"45.4\" text-anchor=\"end\" font-size=\"11\" fill=\"#4d5a6e\">6</text><text x=\"54\" y=\"16\" font-size=\"12\" fill=\"#4d5a6e\">v in m/s</text><text x=\"318\" y=\"174.0\" text-anchor=\"end\" font-size=\"12\" fill=\"#4d5a6e\">t in s</text><polyline points=\"46.0,76.3 296.0,76.3\" fill=\"none\" stroke=\"#4969b2\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"244.0\" y=\"68.3\" font-size=\"14\" font-weight=\"700\" fill=\"#4969b2\">A und B</text></svg>"},
+      {"type": "mc", "kind": "Diagramme vorhersagen", "text": "A bewegt sich in positive, B in negative x-Richtung. Beide Geschwindigkeiten sind konstant. Wie sieht v-t aus?", "options": ["Beide Linien liegen waagrecht oberhalb von null.", "A liegt waagrecht oberhalb, B waagrecht unterhalb von null.", "Beide Linien sind schräg."], "correct": 1, "explain": "Konstante Geschwindigkeiten ergeben waagrechte Linien; ihre Richtung erkennt man am Vorzeichen.", "svg": "<svg viewBox='0 0 240 72' preserveAspectRatio='xMidYMid meet' aria-hidden='true'><defs><marker id='quizArrow' markerWidth='5' markerHeight='5' refX='4' refY='2.5' orient='auto'><path d='M0,0 L5,2.5 L0,5 Z' fill='#8794a8' /></marker></defs><path d='M 28 62 V 8' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 36 H 231' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 14 H 228 M 28 58 H 228' fill='none' stroke='#e7ebf2' stroke-width='1' stroke-dasharray='4 4' /><text x='23' y='39' text-anchor='end' fill='#68768d' font-size='7.5' font-weight='800'>0</text><text x='229' y='32' text-anchor='end' fill='#68768d' font-size='8' font-weight='900'>t</text><text x='10' y='13' fill='#68768d' font-size='8' font-weight='900'>v</text><path d='M 36 18 H 218' fill='none' stroke='#5574b8' stroke-width='3' /><path d='M 36 50 H 218' fill='none' stroke='#b96f49' stroke-width='3' /><text x='215' y='15' text-anchor='end' fill='#5574b8' font-size='7.5' font-weight='900'>v<tspan baseline-shift='sub' font-size='72%'>A</tspan></text><text x='215' y='59' text-anchor='end' fill='#b96f49' font-size='7.5' font-weight='900'>v<tspan baseline-shift='sub' font-size='72%'>B</tspan></text></svg>"},
+      {"type": "mc", "kind": "Fortsetzung vorhersagen", "text": "Die geraden Linien werden mit unveränderten Steigungen fortgesetzt. Was folgt aus der Skizze?", "options": ["Die Objekte treffen sich nie.", "Sie treffen sich erst nach dem dargestellten Zeitfenster.", "Ihre Geschwindigkeiten sind gleich."], "correct": 1, "explain": "A startet weiter hinten, seine x-t-Linie ist aber steiler. Bei gleichförmiger Fortsetzung erreicht A die Linie von B erst ausserhalb des gezeigten Zeitfensters.", "svg": "<svg viewBox='0 0 240 72' preserveAspectRatio='xMidYMid meet' aria-hidden='true'><defs><marker id='quizArrow' markerWidth='5' markerHeight='5' refX='4' refY='2.5' orient='auto'><path d='M0,0 L5,2.5 L0,5 Z' fill='#8794a8' /></marker></defs><path d='M 28 62 V 8' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 36 H 231' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 14 H 228 M 28 58 H 228' fill='none' stroke='#e7ebf2' stroke-width='1' stroke-dasharray='4 4' /><text x='23' y='39' text-anchor='end' fill='#68768d' font-size='7.5' font-weight='800'>0</text><text x='229' y='32' text-anchor='end' fill='#68768d' font-size='8' font-weight='900'>t</text><text x='10' y='13' fill='#68768d' font-size='8' font-weight='900'>x</text><path d='M 36 54 L 218 35' fill='none' stroke='#5574b8' stroke-width='3' /><path d='M 36 23 L 218 14' fill='none' stroke='#b96f49' stroke-width='3' /><text x='44' y='57' fill='#5574b8' font-size='7.5' font-weight='900'>x<tspan baseline-shift='sub' font-size='72%'>A</tspan></text><text x='44' y='20' fill='#b96f49' font-size='7.5' font-weight='900'>x<tspan baseline-shift='sub' font-size='72%'>B</tspan></text></svg>"},
+      {"type": "mc", "kind": "Diagramm vorhersagen", "text": "A und B laufen vom gleichen Ort x = 0 los, B startet aber 5 s später. Wo beginnt die Linie von B im x-t-Diagramm zu steigen?", "options": ["im Ursprung, wie die Linie von A", "bei x = 5 m auf der Ortsachse", "bei t = 5 s auf der Zeitachse"], "correct": 2, "explain": "B wartet bis t = 5 s am Ort x = 0. Erst dann ändert sich der Ort von B. Die Linie steigt deshalb ab dem Punkt (5 s, 0 m)."},
+      {"type": "mc", "kind": "Vergleichen", "text": "Die beiden waagrechten v-t-Linien liegen weiter auseinander als vorher. Was bedeutet das?", "options": ["Die Geschwindigkeiten unterscheiden sich stärker und der Abstand der Objekte ändert sich schneller.", "Nur die Anfangsorte wurden verändert.", "Die Geschwindigkeiten sind nun gleich."], "correct": 0, "explain": "Der senkrechte Abstand der beiden Linien zeigt, um wie viele Meter sich der Abstand der Objekte in jeder Sekunde ändert.", "svg": "<svg viewBox='0 0 240 72' preserveAspectRatio='xMidYMid meet' aria-hidden='true'><defs><marker id='quizArrow' markerWidth='5' markerHeight='5' refX='4' refY='2.5' orient='auto'><path d='M0,0 L5,2.5 L0,5 Z' fill='#8794a8' /></marker></defs><path d='M 28 62 V 8' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 36 H 231' fill='none' stroke='#8794a8' stroke-width='1.35' marker-end='url(#quizArrow)' /><path d='M 28 14 H 228 M 28 58 H 228' fill='none' stroke='#e7ebf2' stroke-width='1' stroke-dasharray='4 4' /><text x='23' y='39' text-anchor='end' fill='#68768d' font-size='7.5' font-weight='800'>0</text><text x='229' y='32' text-anchor='end' fill='#68768d' font-size='8' font-weight='900'>t</text><text x='10' y='13' fill='#68768d' font-size='8' font-weight='900'>v</text><path d='M 36 18 H 202' fill='none' stroke='#5574b8' stroke-width='3' /><path d='M 36 50 H 202' fill='none' stroke='#b96f49' stroke-width='3' /><path d='M 207 18 V 50 M 203 18 H 211 M 203 50 H 211' stroke='#39845b' stroke-width='2' /></svg>"},
+      {"type": "mc", "kind": "Abstand deuten", "text": "Der Abstand fällt bis auf null und wächst danach wieder. Was ist am Tiefpunkt geschehen?", "options": ["Die Objekte hatten dort dieselbe Geschwindigkeit.", "Die Objekte waren zur selben Zeit am selben Ort und bewegten sich danach wieder auseinander.", "Beide Objekte blieben dort stehen."], "correct": 1, "explain": "Abstand null bedeutet gleicher Ort zur gleichen Zeit: Die Objekte begegnen sich. Der anschliessend wachsende Abstand zeigt, dass sie sich wieder voneinander entfernen.", "svg": "<svg viewBox='0 0 240 72' preserveAspectRatio='xMidYMid meet' aria-hidden='true'><path d='M 28 62 V 8 M 28 58 H 231' fill='none' stroke='#8794a8' stroke-width='1.35' /><path d='M 36 17 L 130 58 L 222 19' fill='none' stroke='#39845b' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' /><circle cx='130' cy='58' r='3.8' fill='#fff' stroke='#b96f49' stroke-width='2.2' /><text x='8' y='12' fill='#68768d' font-size='8' font-weight='900'>Abstand</text><text x='229' y='68' text-anchor='end' fill='#68768d' font-size='8' font-weight='900'>t</text><text x='23' y='61' text-anchor='end' fill='#68768d' font-size='7.5'>0</text></svg>"},
+      {"type": "mc", "kind": "Rechnen", "given": "Gegeben: x<sub>A0</sub> = 0 m, v<sub>A</sub> = 7.0 m/s, x<sub>B0</sub> = 90 m, v<sub>B</sub> = −5.0 m/s.", "text": "Wie gross ist der Abstand von A und B bei t = 0?", "options": ["90.0 m", "100.0 m", "80.0 m"], "correct": 0, "explain": "Der Anfangsabstand ist |x<sub>B0</sub> − x<sub>A0</sub>| = |90.0 m − 0.0 m| = 90.0 m."},
+      {"type": "mc", "kind": "Rechnen", "given": "Gegeben: x<sub>A0</sub> = 0 m, v<sub>A</sub> = 7.0 m/s, x<sub>B0</sub> = 90 m, v<sub>B</sub> = −5.0 m/s.", "text": "Um wie viele Meter kommen sich A und B in jeder Sekunde näher?", "options": ["12.0 m", "2.0 m", "5.0 m"], "correct": 0, "explain": "A fährt in jeder Sekunde 7.0 m auf B zu, B fährt 5.0 m auf A zu. Zusammen sind es 12.0 m."},
+      {"type": "mc", "kind": "Rechnen", "given": "Gegeben: x<sub>A0</sub> = 0 m, v<sub>A</sub> = 7.0 m/s, x<sub>B0</sub> = 90 m, v<sub>B</sub> = −5.0 m/s.", "text": "Wie gross ist der Abstand nach 4.0 s?", "options": ["138.0 m", "42.0 m", "66.0 m"], "correct": 1, "explain": "Zuerst: x<sub>A</sub> = 28.0 m und x<sub>B</sub> = 70.0 m. Dann ist |x<sub>B</sub> − x<sub>A</sub>| = |70.0 − 28.0| m = 42.0 m."},
+      {"type": "mc", "kind": "Rechnen", "given": "Gegeben: x<sub>A0</sub> = 0 m, v<sub>A</sub> = 7.0 m/s, x<sub>B0</sub> = 90 m, v<sub>B</sub> = −5.0 m/s.", "text": "Nach welcher Zeit begegnen sich A und B?", "options": ["9.50 s", "7.50 s", "6.43 s"], "correct": 1, "explain": "Aus x<sub>A</sub>(t) = x<sub>B</sub>(t) folgt t<sub>T</sub> = (x<sub>B0</sub> − x<sub>A0</sub>)/(v<sub>A</sub> − v<sub>B</sub>) ≈ 7.50 s."},
+      {"type": "mc", "kind": "Rechnen", "given": "Gegeben: x<sub>A0</sub> = 0 m, v<sub>A</sub> = 7.0 m/s, x<sub>B0</sub> = 90 m, v<sub>B</sub> = −5.0 m/s.", "text": "An welchem Ort begegnen sich A und B?", "options": ["45.0 m", "−37.5 m", "52.5 m"], "correct": 2, "explain": "Einsetzen der Begegnungszeit in x<sub>A</sub>(t) ergibt x<sub>T</sub> = x<sub>A0</sub> + v<sub>A</sub>·t<sub>T</sub> ≈ 52.5 m. Mit x<sub>B</sub>(t) erhält man denselben Ort."},
+      {"type": "mc", "kind": "Rechnen", "text": "Nach welcher Zeit holt A das Objekt B ein?", "options": ["2.7 s", "3.8 s", "6.0 s"], "correct": 2, "explain": "Orte gleichsetzen: 8.0 m/s · t = 30 m + 3.0 m/s · t. A kommt B in jeder Sekunde um 5.0 m näher, also t = 30 m / 5.0 m/s = 6.0 s. Beide sind dann bei x = 48 m.", "given": "Neue Situation: x<sub>A0</sub> = 0 m, v<sub>A</sub> = 8.0 m/s, x<sub>B0</sub> = 30 m, v<sub>B</sub> = 3.0 m/s."}
+    ];
+
+    // ---------- Ablauf ----------
+    var answered = 0, correct = 0;
+    var quiz = document.getElementById("quiz");
+
+    function render() {
+      answered = 0; correct = 0;
+      quiz.innerHTML = "";
+      QUESTIONS.forEach(function (q, i) {
+        var card = document.createElement("article");
+        card.className = "card";
+        var opts = q.type === "tf" ? ["wahr", "falsch"] : q.options;
+        var html = '<div class="qhead"><span class="qnum">Frage ' + (i + 1) + '</span><span class="qtype">' +
+          q.kind + '</span></div>' +
+          (q.given ? '<p class="given">' + q.given + '</p>' : "") + '<p class="qtext">' + q.text + '</p>';
+        if (q.svg) html += '<div class="sketch">' + q.svg + '</div>';
+        html += '<div class="options ' + q.type + '">';
+        opts.forEach(function (o, k) { html += '<button type="button" data-k="' + k + '">' + o + '</button>'; });
+        html += '</div><div class="feedback"></div>';
+        card.innerHTML = html;
+        var buttons = card.querySelectorAll(".options button");
+        buttons.forEach(function (btn) {
+          btn.addEventListener("click", function () { choose(q, card, buttons, +btn.dataset.k); });
+        });
+        quiz.appendChild(card);
+      });
+      document.getElementById("result").hidden = true;
+      update();
+    }
+
+    function choose(q, card, buttons, k) {
+      var right = q.type === "tf" ? (q.answer ? 0 : 1) : q.correct;
+      var ok = k === right;
+      buttons.forEach(function (b, j) {
+        b.disabled = true;
+        if (j === right) b.classList.add("correct");
+        else if (j === k) b.classList.add("wrong");
+        else b.classList.add("dim");
+      });
+      var fb = card.querySelector(".feedback");
+      fb.className = "feedback show " + (ok ? "ok" : "no");
+      fb.innerHTML = "<strong>" + (ok ? "Richtig." : "Leider falsch.") + "</strong>" + (!ok && q.reasons && q.reasons[k] ? q.reasons[k] + " " : "") + q.explain;
+      answered++; if (ok) correct++;
+      update();
+    }
+
+    function update() {
+      var n = QUESTIONS.length;
+      document.getElementById("progressText").textContent = answered + " von " + n + " beantwortet";
+      document.getElementById("scoreText").textContent = correct + " richtig";
+      document.getElementById("progressBar").style.width = (100 * answered / n) + "%";
+      if (answered === n) {
+        var r = document.getElementById("result");
+        r.hidden = false;
+        var share = correct / n;
+        document.getElementById("resultTitle").textContent = correct + " von " + n + " richtig";
+        document.getElementById("resultText").textContent =
+          share >= 0.85 ? "Sehr gut. Sie haben die wichtigsten Ideen des Kapitels verstanden." :
+          share >= 0.6 ? "Gut. Lesen Sie die Erklärungen zu den falschen Antworten noch einmal genau." :
+          "Gehen Sie die Erklärungen durch und schauen Sie die Abschnitte im Skript noch einmal an.";
+      }
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      render(); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    (function setupBackLink() {
+      var link = document.getElementById("backLink");
+      var targets = {
+        gymnasium: { href: "https://alecstrassen.github.io/physik/gymi/simulationen/", label: "Zurück zu Gymnasium-Simulationen" },
+        fms: { href: "https://alecstrassen.github.io/physik/fms/simulationen/", label: "Zurück zu FMS-Simulationen" }
+      };
+      var source = new URLSearchParams(window.location.search).get("from");
+      if (!source && document.referrer.indexOf("/physik/fms/") !== -1) source = "fms";
+      if (!source && document.referrer.indexOf("/physik/gymi/") !== -1) source = "gymnasium";
+      if (targets[source]) { link.href = targets[source].href; link.title = targets[source].label; link.setAttribute("aria-label", link.title); }
+      // Herkunft ans Labor weitergeben, damit der Zurück-Pfeil dort stimmt
+      var lab = document.getElementById("labLink");
+      if (source) lab.href += (lab.getAttribute("href").indexOf("?") === -1 ? "?" : "&") + "from=" + source;
+    })();
+
+    render();
+  </script>
+</body>
+</html>

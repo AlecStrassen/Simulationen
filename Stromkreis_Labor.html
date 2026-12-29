@@ -63,7 +63,7 @@
       color: #536da8;
       box-shadow: 0 10px 24px rgba(72, 86, 112, 0.08);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.99rem;
       font-weight: 900;
       white-space: nowrap;
     }
@@ -114,7 +114,7 @@
     .small {
       margin: 0;
       color: var(--muted);
-      font-size: 0.94rem;
+      font-size: 1.00rem;
       line-height: 1.48;
     }
 
@@ -135,7 +135,7 @@
       background: linear-gradient(145deg, #ffffff, #edf5fb);
       color: var(--text);
       font: inherit;
-      font-size: 0.86rem;
+      font-size: 0.95rem;
       font-weight: 850;
       line-height: 1.15;
       text-align: left;
@@ -148,7 +148,7 @@
       margin-top: 2px;
       color: var(--muted);
       font-weight: 700;
-      font-size: 0.72rem;
+      font-size: 0.88rem;
     }
 
     .level-btn:hover { transform: translateY(-1px); border-color: rgba(127, 159, 227, 0.58); }
@@ -171,16 +171,16 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.88rem;
+      font-size: 0.97rem;
       font-weight: 800;
       color: #334155;
       margin-bottom: 6px;
     }
 
     .seg { margin-top: 10px; }
-    .seg > span { display: block; margin-bottom: 5px; font-size: 0.82rem; font-weight: 800; color: #334155; }
+    .seg > span { display: block; margin-bottom: 5px; font-size: 0.90rem; font-weight: 800; color: #334155; }
     .seg > div { display: flex; gap: 6px; }
-    .seg button { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; background: #f8fbff; color: var(--text); font: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+    .seg button { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; background: #f8fbff; color: var(--text); font: inherit; font-size: 0.90rem; font-weight: 800; cursor: pointer; }
     .seg button.active { border-color: rgba(111, 145, 216, 0.78); background: #e6edff; }
 
     .slider-card output { color: #536da8; font-variant-numeric: tabular-nums; }
@@ -197,7 +197,7 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       background: var(--card-solid);
-      font-size: 0.9rem;
+      font-size: 0.99rem;
       line-height: 1.25;
     }
 
@@ -218,7 +218,7 @@
       background: #ffffff;
       color: var(--text);
       font: inherit;
-      font-size: 0.74rem;
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
       display: grid;
@@ -246,7 +246,7 @@
       border-radius: 16px;
       padding: 10px 12px;
       font: inherit;
-      font-size: 0.86rem;
+      font-size: 0.95rem;
       font-weight: 900;
       cursor: pointer;
     }
@@ -269,11 +269,11 @@
       border-radius: 18px;
       background: #f8fbff;
       padding: 12px 13px;
-      font-size: 0.88rem;
+      font-size: 0.97rem;
       line-height: 1.4;
     }
 
-    .info-card h3 { margin: 0 0 6px; font-size: 0.92rem; }
+    .info-card h3 { margin: 0 0 6px; font-size: 1.00rem; }
 
     .info-card table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 
@@ -304,7 +304,7 @@
       margin: 0;
       padding-left: 19px;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.88rem;
       line-height: 1.28;
     }
 
@@ -388,7 +388,7 @@
       border: 1px solid #e8a6a6;
       color: #b34d4d;
       font-weight: 900;
-      font-size: 0.92rem;
+      font-size: 1.00rem;
       box-shadow: 0 10px 24px rgba(180, 80, 80, 0.14);
       display: none;
     }
@@ -401,7 +401,7 @@
       right: 12px;
       bottom: 10px;
       color: var(--muted);
-      font-size: 0.76rem;
+      font-size: 0.88rem;
       background: rgba(255, 255, 255, 0.85);
       padding: 4px 9px;
       border-radius: 10px;
@@ -427,7 +427,7 @@
 
     #plotSvg { flex: 1 1 0; width: 100%; height: 0; min-height: 0; }
 
-    .plot-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 0.84rem; }
+    .plot-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 0.92rem; }
 
     .plot-controls label { display: inline-flex; align-items: center; gap: 6px; }
 
@@ -465,6 +465,29 @@
       .sim-task ol { grid-template-columns: 1fr; }
       .law-bar { height: auto; min-height: 104px; flex-wrap: wrap; }
     }
+
+    /* ---------- Gemeinsame, ruhige Gestaltung aller Simulationen ---------- */
+    :root { --bg: #f3f5f8; --card: #fff; --card-solid: #fff; --text: #1f2b3d; --dark: #1f2b3d; --muted: #586579; --line: #dce2ea; --shadow: none; --radius: 14px; }
+    body { background: #f3f5f8 !important; color: #1f2b3d; }
+    .panel { background: #fff; border-color: #dce2ea; border-radius: 14px; box-shadow: none; }
+    header, .app-header { display: flex; align-items: center; justify-content: flex-start; gap: 8px 18px; margin: 0 0 12px; padding: 0; background: none; border: 0; box-shadow: none; }
+    header > :last-child:not(.back-link):not(:first-child) { margin-left: auto; }
+    header h1, .app-header h1 { margin: 0; font-size: 1.35rem; line-height: 1.2; letter-spacing: -0.02em; }
+    header .subtitle, .eyebrow, .kicker { display: none; }
+    .back-link, header .back-link { order: -1; flex: none; display: flex; align-items: center; justify-content: center; gap: 0; width: 40px; height: 40px; min-height: 0; margin: 0 -10px 0 0; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; color: #586579; font-size: 0; text-decoration: none; }
+    .back-link::before { content: "←"; font-size: 20px; }
+    .back-link:hover { background: #e6eaf0; color: #1f2b3d; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; min-width: 0; min-height: 0; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: #3f6fc4; box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="range"]::-moz-range-thumb { width: 17px; height: 17px; border: 3px solid #fff; border-radius: 50%; background: #3f6fc4; box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="range"]:disabled { opacity: 0.4; }
+    button.primary { background: #3f6fc4; border-color: #3f6fc4; color: #fff; box-shadow: none; }
+    button.primary:hover:not(:disabled) { background: #2c57a5; }
+    details.sim-task { padding: 8px 16px; background: #fff; border-bottom: 1px solid #dce2ea; }
+    details.sim-task summary { width: fit-content; cursor: pointer; font-size: 1rem; font-weight: 600; color: #2c57a5; }
+    details.sim-task ol { margin: 6px 0 4px; font-size: 1rem; line-height: 1.4; color: #1f2b3d; }
   </style>
 </head>
 <body>
@@ -523,10 +546,10 @@
       </section>
 
       <section class="panel sim-panel">
-        <div class="sim-task">
-          <h2>Arbeitsauftrag</h2>
+        <details class="sim-task">
+          <summary>Arbeitsauftrag</summary>
           <ol id="taskList"></ol>
-        </div>
+        </details>
         <div class="law-bar" id="lawBar"></div>
         <div class="stage" id="stage">
           <svg id="circuitSvg" viewBox="0 0 860 560" role="img" aria-label="Stromkreis"></svg>

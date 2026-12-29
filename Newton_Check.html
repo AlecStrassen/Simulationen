@@ -3,113 +3,180 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f3f5fb" />
+  <meta name="theme-color" content="#f3f5f8" />
   <title>Newtonsche Gesetze · Verständnis-Check</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFzLWdyYWRpZW50IiB4MT0iOCIgeTE9IjgiIHgyPSI1NiIgeTI9IjU2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM2ZjgzZDYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzU2YjhiMiIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2FzLWdyYWRpZW50KSIgLz4KICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjE1IiByPSIxMCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC4xMyIgLz4KICA8dGV4dCB4PSIzMSIgeT0iNDIiIGZpbGw9IiNmZmZmZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iLTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFTPC90ZXh0Pgo8L3N2Zz4K">
   <style>
+    /* Gemeinsame Gestaltung der Labore: grosse Bühne, wenige Regler, beamertauglich. */
     :root {
-      --bg: #f3f5fb;
-      --card: #fcfdff;
-      --text: #354158;
-      --muted: #68768d;
-      --line: #dce3ef;
-      --blue: #7f9fe3;
-      --blue-dark: #5574b8;
-      --green-dark: #39845b;
-      --green-soft: #e3f3ea;
-      --red-dark: #b64c38;
-      --red-soft: #f9e6e3;
-      --shadow: 0 16px 40px rgba(72, 86, 112, 0.09);
-      --radius: 20px;
+      --bg: #f3f5f8; --surface: #ffffff; --card: #ffffff; --card-solid: #ffffff;
+      --text: #1f2b3d; --dark: #1f2b3d; --muted: #586579; --line: #dce2ea;
+      --blue: #3f6fc4; --blue-dark: #2c57a5; --blue-soft: #e9f0fb;
+      --green: #3f9a6b; --green-dark: #2a7a50; --orange: #d9824f; --orange-dark: #b05c2a;
+      --cyan: #3b93a6; --cyan-dark: #1f7486; --red: #cf6a5a; --red-dark: #ab4535;
+      --purple: #8a68b8; --purple-dark: #68479a; --yellow: #d6a13c; --yellow-dark: #8d6212;
+      --force-weight: #b64c38; --force-normal: #4969b2; --force-tension: #28754d;
+      --force-friction: #70479e; --force-applied: #986000; --force-resultant: #176c7c; --force-component: #596980;
+      --radius: 0.875rem;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { font-size: 100%; }
+    html, body { margin: 0; min-height: 100%; }
+    @media (min-width: 1500px) and (min-height: 800px) { html { font-size: clamp(16PX, 1.04vw, 22PX); } }
     body {
-      margin: 0;
-      color: var(--text);
+      color: var(--text); background: var(--bg); line-height: 1.4;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.5;
-      background:
-        radial-gradient(circle at 8% 10%, rgba(163, 184, 230, 0.25), transparent 34%),
-        radial-gradient(circle at 95% 5%, rgba(169, 215, 222, 0.24), transparent 30%),
-        linear-gradient(180deg, #fafbff 0%, var(--bg) 100%);
-      background-attachment: fixed;
-      min-height: 100vh;
     }
-    button { font: inherit; color: inherit; }
-    button:focus-visible, a:focus-visible { outline: 3px solid rgba(127, 159, 227, 0.42); outline-offset: 2px; }
-    .shell { width: min(820px, calc(100vw - 32px)); margin: 0 auto; padding: 20px 0 48px; }
-    .back-link {
-      display: inline-block; margin-bottom: 14px; color: var(--blue-dark); text-decoration: none;
-      font-size: 0.92rem; font-weight: 600;
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    :focus-visible { outline: 3px solid rgba(63, 111, 196, 0.45); outline-offset: 2px; }
+    sub { font-size: 0.72em; line-height: 0; vertical-align: -0.3em; }
+    .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+      overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+
+    .app-shell { max-width: 2400px; margin: 0 auto; padding: 0.75rem 1rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+
+    /* Kopfzeile: Titel, Themen, Aktionen */
+    .app-header { display: flex; align-items: center; gap: 0.75rem 1.125rem; flex-wrap: wrap; }
+    .app-header h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; white-space: nowrap; }
+    .back-link { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; color: var(--muted);
+      text-decoration: none; font-size: 1.25rem; }
+    .back-link:hover { background: #e6eaf0; color: var(--text); }
+    .title-wrap { display: flex; align-items: center; gap: 6px; }
+    .level-picker { display: flex; max-width: 100%; gap: 4px; padding: 4px; border-radius: 0.75rem; background: #e6eaf0; overflow-x: auto; scrollbar-width: none; }
+    .level-button { min-height: 2.5rem; padding: 6px 1rem; border: 0; border-radius: 9px; background: transparent; color: var(--muted);
+      font-weight: 600; white-space: nowrap; }
+    .level-button:hover { color: var(--text); }
+    .level-button[aria-checked="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .quiet-button { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 6px 0.875rem; border: 1px solid var(--line);
+      border-radius: 0.625rem; background: #fff; color: var(--blue-dark); font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .quiet-button:hover { border-color: #b4c2d8; }
+
+    /* Arbeitsfläche */
+    .workspace { display: grid; grid-template-columns: 18.5rem minmax(0, 1fr); gap: 0.75rem; min-height: 0; }
+    .main-column { display: grid; gap: 0.75rem; min-width: 0; min-height: 0; }
+    .panel { min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .controls-panel { display: flex; flex-direction: column; }
+    .panel-scroll { padding: 1rem; overflow: hidden auto; min-height: 0; scrollbar-width: thin; }
+    .stage-title { display: flex; align-items: baseline; gap: 8px 1.25rem; flex-wrap: wrap; }
+
+    /* Regler */
+    .control-stack { display: grid; gap: 1.125rem; }
+    .control-top { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; }
+    .control-top > :first-child { min-width: 0; }
+    .control-label { font-weight: 600; font-size: 0.95rem; hyphens: auto; -webkit-hyphens: auto; }
+    .control-label small { display: none; }
+    .value-chip { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input[type="range"] { width: 100%; height: 1.75rem; margin: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; --thumb: var(--blue); }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #d5dce6; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.375rem; height: 1.375rem; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="range"]::-moz-range-thumb { width: 1.0625rem; height: 1.0625rem; border: 3px solid #fff; border-radius: 50%; background: var(--thumb); box-shadow: 0 1px 4px rgba(31, 43, 61, 0.4); }
+    input[type="checkbox"] { width: 1.125rem; height: 1.125rem; accent-color: var(--blue); }
+    input[type="number"], select { min-height: 2.25rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; }
+    select { width: 100%; }
+    .switch-row { display: flex; align-items: center; gap: 0.625rem; font-weight: 500; cursor: pointer; }
+    .preset-label { display: none; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.125rem; }
+    .preset-button { min-height: 2.25rem; padding: 5px 0.75rem; border: 1px solid var(--line); border-radius: 62.4375rem; background: #fff; font-size: 0.9rem; font-weight: 500; }
+    .preset-button:hover { border-color: #a9b9d3; }
+    .preset-button.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+    .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 0.625rem; background: #e9edf2; }
+    .segmented button { min-height: 2.25rem; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+    .segmented button[aria-pressed="true"] { background: #fff; color: var(--blue-dark); box-shadow: 0 1px 3px rgba(31, 43, 61, 0.16); }
+
+    /* Abspielen */
+    .transport { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0.625rem 0.875rem; border-top: 1px solid var(--line); }
+    .transport-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 2.625rem; padding: 6px 0.875rem;
+      border: 1px solid var(--line); border-radius: 0.625rem; background: #fff; font-weight: 600; white-space: nowrap; }
+    .transport-button:hover, .secondary-button:hover { border-color: #a9b9d3; }
+    .transport-button.primary { min-width: 7rem; border-color: var(--blue); background: var(--blue); color: #fff; }
+    .transport-button.primary:hover { background: var(--blue-dark); }
+    .transport-spacer { flex: 1; }
+    .time-control { display: flex; align-items: center; gap: 0.625rem; flex: 1 1 10rem; min-width: 0; }
+    .time-control output, .time-readout { min-width: 3.625rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+    .speed-select { width: auto; min-height: 2.625rem; }
+
+    /* Messwerte */
+    .metric-grid { display: flex; flex-wrap: wrap; gap: 6px 1.625rem; }
+    .metric { white-space: nowrap; }
+    .metric span:first-child { color: var(--muted); font-size: 0.86rem; }
+    .metric strong, .metric-value { display: block; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .formula-badge { margin-left: auto; font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 1.12rem; color: var(--blue-dark); white-space: nowrap; }
+
+    details.more { border-top: 1px solid var(--line); margin-top: 1.125rem; padding-top: 0.75rem; }
+    details.more summary { cursor: pointer; font-weight: 600; color: var(--blue-dark); }
+    details.more p { margin: 8px 0 0; font-size: 0.92rem; }
+
+    @media (min-width: 1000px) and (min-height: 600px) {
+      .app-shell { height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
     }
-    .back-link:hover { text-decoration: underline; }
-    header { margin-bottom: 18px; }
-    .eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue-dark); }
-    h1 { margin: 4px 0 6px; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; letter-spacing: -0.01em; }
-    .lead { margin: 0; color: var(--muted); max-width: 60ch; }
-    .progress {
-      position: sticky; top: 0; z-index: 5; margin: 18px 0; padding: 10px 14px;
-      background: rgba(252, 253, 255, 0.92); backdrop-filter: blur(6px);
-      border: 1px solid var(--line); border-radius: 14px; display: flex; align-items: center; gap: 12px;
-      font-size: 0.9rem; font-weight: 600;
+    @media (max-width: 999px) {
+      .workspace { display: flex; flex-direction: column; }
+      .workspace > .main-column { order: -1; }
+      .panel-scroll { overflow: visible; }
+      .control-stack { grid-template-columns: repeat(auto-fit, minmax(14.375rem, 1fr)); }
+      .formula-badge { margin-left: 0; }
     }
-    .bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+    @media (max-width: 620px) {
+      .app-shell { padding: 8px; }
+      .header-actions { margin-left: 0; }
+      .level-picker { width: 100%; }
+      .level-button { padding-inline: 0.6875rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    /* Verständnis-Check */
+    .shell { width: min(56.25rem, calc(100vw - 2rem)); margin: 0 auto; padding: 0.75rem 0 3rem; }
+    .level-picker { order: 3; width: 100%; }
+    .level-button { flex: 1 0 auto; }
+    .lead { margin: 0.875rem 0 0; color: var(--muted); }
+    .progress { position: sticky; top: 0; z-index: 5; margin: 0.875rem 0; padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line); border-radius: var(--radius); display: flex; align-items: center; gap: 0.875rem; font-weight: 600; }
+    .bar { flex: 1; height: 8px; background: #e2e7ee; border-radius: 6.1875rem; overflow: hidden; }
     .bar span { display: block; height: 100%; width: 0; background: var(--blue); transition: width 0.3s; }
-    .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-      box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px;
-    }
-    .qhead { display: flex; gap: 10px; align-items: baseline; margin-bottom: 8px; }
-    .qnum {
-      flex: none; font-size: 0.78rem; font-weight: 700; color: var(--blue-dark);
-      background: #eaf0fc; border-radius: 99px; padding: 2px 10px;
-    }
-    .qtype { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .qtext { font-size: 1.05rem; margin: 0 0 12px; }
-    .sketch { display: flex; justify-content: center; margin: 4px 0 14px; }
-    .sketch svg { width: 100%; max-width: 380px; height: auto; }
-    .sketch { flex-direction: column; align-items: center; }
-    .solcap { font-size: 0.8rem; color: var(--green-dark); font-weight: 600; letter-spacing: 0.03em; margin-top: 2px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 0.875rem; }
+    .qhead { display: flex; gap: 0.625rem; align-items: baseline; margin-bottom: 6px; color: var(--muted); font-size: 0.92rem; font-weight: 600; }
+    .qnum { color: var(--blue-dark); }
+    .qtext { font-size: 1.2rem; line-height: 1.4; margin: 0 0 0.875rem; }
+    .given { color: var(--muted); font-size: 1.05rem; margin: 0 0 6px; }
+    .sketch { display: flex; flex-direction: column; align-items: center; margin: 4px 0 1rem; }
+    .sketch svg { width: 100%; max-width: 28.75rem; height: auto; }
+    .solcap { font-size: 0.9rem; color: var(--green-dark); font-weight: 600; margin-top: 2px; }
     .options { display: flex; flex-wrap: wrap; gap: 8px; }
-    .options.tf button { flex: 1 1 140px; }
+    .options.tf button { flex: 1 1 8.75rem; text-align: center; font-weight: 700; }
     .options.mc { flex-direction: column; }
-    .options button {
-      text-align: left; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line);
-      background: #fff; cursor: pointer; font-weight: 500; transition: border-color 0.15s, background 0.15s;
-    }
-    .options.tf button { text-align: center; font-weight: 700; }
-    .options button:hover:not(:disabled) { border-color: var(--blue); background: #f5f8ff; }
+    .options button { text-align: left; padding: 0.75rem 1rem; border-radius: 0.625rem; border: 1.5px solid var(--line); background: #fff;
+      font-size: 1.05rem; font-weight: 500; opacity: 1; transition: border-color 0.15s, background 0.15s; }
+    .options button:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
     .options button:disabled { cursor: default; }
-    .options button.correct { border-color: var(--green-dark); background: var(--green-soft); }
-    .options button.wrong { border-color: var(--red-dark); background: var(--red-soft); }
+    .options button.correct { border-color: var(--green-dark); background: #e8f5ee; }
+    .options button.wrong { border-color: var(--red-dark); background: #fbebe8; }
     .options button.dim { opacity: 0.55; }
-    .feedback { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 0.97rem; }
+    .feedback { display: none; margin-top: 0.875rem; padding: 0.75rem 1rem; border-radius: 0.625rem; font-size: 1.05rem; }
     .feedback.show { display: block; }
-    .feedback.ok { background: var(--green-soft); border-left: 4px solid var(--green-dark); }
-    .feedback.no { background: var(--red-soft); border-left: 4px solid var(--red-dark); }
+    .feedback.ok { background: #e8f5ee; }
+    .feedback.no { background: #fbebe8; }
     .feedback strong { display: block; margin-bottom: 2px; }
     .result { text-align: center; }
-    .result h2 { margin: 0 0 6px; font-size: 1.3rem; }
-    .result p { margin: 0 0 14px; color: var(--muted); }
-    .reset {
-      padding: 10px 18px; border-radius: 12px; border: none; background: var(--blue-dark); color: #fff;
-      font-weight: 700; cursor: pointer;
-    }
-    .reset:hover { background: #46639f; }
+    .result h2 { margin: 0 0 6px; font-size: 1.4rem; }
+    .result p { margin: 0 0 0.875rem; color: var(--muted); }
+    .reset { min-height: 2.75rem; padding: 8px 1.25rem; border-radius: 0.625rem; border: none; background: var(--blue); color: #fff; font-weight: 700; }
+    .reset:hover { background: var(--blue-dark); }
     i.v { font-family: "Cambria Math", Cambria, Georgia, serif; }
-    @media (max-width: 520px) {
-      .card { padding: 16px; }
-      .qtext { font-size: 1rem; }
-    }
+    @media (max-width: 620px) { .app-header:not(:has(.level-picker)) { flex-wrap: nowrap; } .title-wrap { min-width: 0; } .title-wrap h1 { white-space: normal; font-size: 1.15rem; line-height: 1.25; } .card { padding: 16px; } .qtext { font-size: 1.1rem; } }
   </style>
 </head>
 <body>
   <div class="shell">
-    <a class="back-link" id="backLink" href="../">← Zurück zur Physik-Seite</a>
-    <header>
-      <div class="eyebrow">Dynamik · Kapitel 2</div>
-      <h1>Newtonsche Gesetze: Verständnis-Check</h1>
-      <p class="lead">Kurze Fragen zu Trägheitsprinzip, Aktionsprinzip und Wechselwirkungsprinzip. Wählen Sie eine Antwort, danach erscheint die Erklärung.</p>
+    <header class="app-header">
+      <div class="title-wrap">
+        <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/" title="Zurück zur Physik-Seite" aria-label="Zurück zur Physik-Seite">←</a>
+        <h1>Newtonsche Gesetze: Verständnis-Check</h1>
+      </div>
+      <div class="header-actions"><a class="quiet-button" id="labLink" href="Newton_Labor.html">Zum Labor</a></div>
     </header>
     <div class="progress" aria-live="polite">
       <span id="progressText">0 von 0 beantwortet</span>
@@ -188,6 +255,17 @@
     explain: "Trägheitsprinzip: Ohne resultierende Kraft bewegt sich ein Körper gleichförmig weiter. Eine Kraft braucht es nur, um die Geschwindigkeit zu ändern."
   },
   {
+      "type": "mc",
+      "text": "Eine Velofahrerin hört auf zu treten und wird langsamer. Weshalb?",
+      "options": [
+          "Ihre Antriebskraft ist aufgebraucht.",
+          "Jeder Körper kommt von selbst zur Ruhe.",
+          "Luftwiderstand und Reibung bremsen sie."
+      ],
+      "correct": 2,
+      "explain": "Eine Kraft kann nicht gespeichert oder aufgebraucht werden. Ohne Treten zeigt die resultierende Kraft nach hinten, weil Luftwiderstand und Reibung wirken. Ohne sie würde das Velo gleichförmig weiterrollen."
+  },
+  {
     type: "tf",
     text: "Ein Gleiter gleitet auf der Luftkissenbahn gleichförmig nach rechts. Damit er nicht langsamer wird, muss eine Kraft nach rechts auf ihn wirken.",
     answer: false,
@@ -225,6 +303,17 @@
         arr(120, 59, 88, 59, C.b) + txt(92, 49, "4 N", "middle", 12, C.b) +
         (sol ? arr(150, 112, 198, 112, C.o) + lab(142, 117, "F", "res", C.o, "end") + txt(205, 117, "= 6 N", "start", 12, C.o) : ""));
     }
+  },
+  {
+      "type": "mc",
+      "text": "Ein Auto (1200 kg) beschleunigt in 10 s aus dem Stand auf 20 m/s. Wie gross ist die resultierende Kraft?",
+      "options": [
+          "600 N",
+          "2400 N",
+          "24 000 N"
+      ],
+      "correct": 1,
+      "explain": "Zuerst die Beschleunigung: <i class='v'>a</i> = 20 m/s / 10 s = 2.0 m/s². Damit ist <i class='v'>F</i><sub>res</sub> = <i class='v'>m</i> · <i class='v'>a</i> = 1200 kg · 2.0 m/s² = 2400 N. Wer mit 20 m/s statt mit der Beschleunigung rechnet, erhält 24 000 N."
   },
   {
     type: "tf",
@@ -289,6 +378,23 @@
                arr(240, 94, 195, 94, C.b) + lab(218, 86, "F", "", C.b, "middle") +
                txt(160, 40, "gleich grosse Kräfte auf A und B", "middle", 12, C.b) +
                varr(40, 56, 70, 56) + varr(280, 56, 250, 56) : ""));
+    }
+  },
+  {
+    "type": "mc",
+    "text": "Weshalb kann eine Rakete auch im luftleeren Weltraum beschleunigen?",
+    "options": [
+        "Sie stösst sich an der Luft hinter ihr ab.",
+        "Sie stösst Gas nach hinten aus und das Gas stösst sie nach vorne.",
+        "Im Weltraum braucht es zum Beschleunigen keine Kraft."
+    ],
+    "correct": 1,
+    "explain": "Rakete und Gas bilden ein Kräftepaar: Die Rakete stösst das Gas nach hinten, das Gas stösst die Rakete gleich stark nach vorne. Luft braucht es dafür nicht.",
+    "sketch": function (sol) {
+      return svg(300, 110, '<path d="M120,40 L200,40 Q232,55 200,70 L120,70 Z" fill="#eef1f6" stroke="' + C.k + '" stroke-width="1.4"/>' +
+        '<polygon points="120,40 104,28 138,40" fill="#d5dbe5" stroke="' + C.k + '"/><polygon points="120,70 104,82 138,70" fill="#d5dbe5" stroke="' + C.k + '"/>' +
+        '<path d="M118,46 L70,38 L82,55 L70,72 L118,64 Z" fill="#f2d3a8" stroke="#b96f49"/>' + txt(82, 96, "Gas", "middle", 12) + txt(165, 59, "Rakete", "middle", 12) +
+        (sol ? arr(216, 55, 270, 55, C.b) + txt(246, 44, "Gas auf Rakete", "middle", 11, C.b) + arr(76, 55, 22, 55, C.o) + txt(52, 26, "Rakete auf Gas", "middle", 11, C.o) : ""));
     }
   },
   {
@@ -378,7 +484,8 @@
       fb.innerHTML = "<strong>" + (ok ? "Richtig." : "Leider falsch.") + "</strong>" + q.explain;
       if (q.sketch) {
         var sk = card.querySelector(".sketch");
-        sk.innerHTML = q.sketch(true) + '<div class="solcap">Lösungsskizze</div>';
+        var solution = q.sketch(true);
+        if (solution !== q.sketch(false)) sk.innerHTML = solution + '<div class="solcap">Lösungsskizze</div>';
         sk.classList.add("sol");
       }
       answered++; if (ok) correct++;
@@ -409,13 +516,16 @@
     (function setupBackLink() {
       var link = document.getElementById("backLink");
       var targets = {
-        gymnasium: { href: "../gymi/simulationen/", label: "← Zurück zu Gymnasium-Simulationen" },
-        fms: { href: "../fms/simulationen/", label: "← Zurück zu FMS-Simulationen" }
+        gymnasium: { href: "https://alecstrassen.github.io/physik/gymi/simulationen/", label: "Zurück zu Gymnasium-Simulationen" },
+        fms: { href: "https://alecstrassen.github.io/physik/fms/simulationen/", label: "Zurück zu FMS-Simulationen" }
       };
       var source = new URLSearchParams(window.location.search).get("from");
       if (!source && document.referrer.indexOf("/physik/fms/") !== -1) source = "fms";
       if (!source && document.referrer.indexOf("/physik/gymi/") !== -1) source = "gymnasium";
-      if (targets[source]) { link.href = targets[source].href; link.textContent = targets[source].label; }
+      if (targets[source]) { link.href = targets[source].href; link.title = targets[source].label; link.setAttribute("aria-label", link.title); }
+      // Herkunft ans Labor weitergeben, damit der Zurück-Pfeil dort stimmt
+      var lab = document.getElementById("labLink");
+      if (source) lab.href += (lab.getAttribute("href").indexOf("?") === -1 ? "?" : "&") + "from=" + source;
     })();
 
     render();
