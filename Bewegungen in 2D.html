@@ -219,7 +219,7 @@
 <main class="app-shell">
   <header class="app-header">
     <div><span class="eyebrow">Interaktive Simulation</span><h1>2D-Bewegungslabor</h1><p class="subtitle">Zwei Richtungen. Eine gemeinsame Bewegung.</p></div>
-    <a class="back-link" id="backLink" href="https://alecstrassen.github.io/astrassen/physik/">← Zurück zur Physik-Seite</a>
+    <a class="back-link" id="backLink" href="https://alecstrassen.github.io/physik/">← Zurück zur Physik-Seite</a>
   </header>
   <nav class="level-picker" aria-label="Lernlevel auswählen">
     <button class="level-button" type="button" data-level="river" aria-pressed="true"><span class="level-number">1</span><span class="level-copy"><strong>Über den Fluss</strong><small>Boot und Strömung · Draufsicht</small></span></button>
@@ -486,7 +486,7 @@
     const match = path.match(/^(.*\/physik\/)/);
     const base = window.location.protocol !== 'file:' && match
       ? new URL(match[1], window.location.href).href
-      : 'https://alecstrassen.github.io/astrassen/physik/';
+      : 'https://alecstrassen.github.io/physik/';
     $('backLink').href = base + (section ? section + '/simulationen/' : '');
     $('backLink').textContent = section ? '← Zurück zu ' + (section === 'gymi' ? 'Gymnasium' : 'FMS') + '-Simulationen' : '← Zurück zur Physik-Seite';
     if (params.get('level') === '2') selectLevel('fall');
